@@ -9,13 +9,15 @@ From Godot 4.8's optimization and idle/physics processing pages. Performance is 
 
 ## Budgets
 
-Set by the first architecture decision; until then each row says NOT SET. A budget nobody measured says NOT MEASURED, never "pass".
+Set by [ADR 0010](../../docs/adr/0010-performance-budgets.md), which holds the why; this table is the numbers' only home, changed only by an ADR that supersedes it. Reference device: Google Play's 4 GB RAM tier. No mobile builds yet: mobile is checked by the Mac low-end run (`AGENTS.md`) until phone builds exist.
+
+Every row is NOT MEASURED until `perf-check` exists (and, for build size, a mobile export). A budget nobody measured says NOT MEASURED, never "pass".
 
 | Budget | Desktop | Mobile | Measured how |
 |---|---|---|---|
-| Frame time | NOT SET | NOT SET | NOT SET |
-| Memory while playing | NOT SET | NOT SET | NOT SET |
-| Build size | NOT SET | NOT SET | NOT SET |
+| Frame time | 16.6 ms (60 fps) | 33.3 ms (30 fps) | A windowed run, never headless: CPU from the `Performance` time monitors, GPU from `RenderingServer` render time, sampled for ≥ 10 s after load; desktop, and the Mac low-end flags for mobile |
+| Memory while playing | ≤ 1.5 GB | ≤ 1.5 GB | `MEMORY_STATIC` peak in a debug run; the OS figure (RSS) on the phone run |
+| Build size | none (no mobile build yet) | none (no mobile build yet) | Size of the exported package |
 
 ## Rules
 

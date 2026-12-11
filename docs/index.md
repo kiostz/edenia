@@ -13,6 +13,7 @@ How a feature works now is on its own page, `<feature>/AGENTS.md`, not here. Gam
 - `adr/0007-interact-input-action.md` — E uses the nearest thing, as its own input action.
 - `adr/0008-npc-ai-on-the-device.md` — the NPC's AI model runs on the player's device.
 - `adr/0009-own-ai-add-on.md` — our own C++ add-on runs that model, instead of a ready-made plugin.
+- `adr/0010-performance-budgets.md` — frame time and memory limits for desktop and mobile.
 - `plan.md` — the game's slices in build order.
 - `tasks/` — one build task per slice.
 - `mockups/` — pictures the user picked from, linked from the ruling they belong to.

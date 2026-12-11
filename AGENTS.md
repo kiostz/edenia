@@ -1,0 +1,48 @@
+# edenia: team rules
+
+For everyone working on edenia, people and AI tools alike. Keep this file short; detailed rules live in the files named under "Rule files".
+
+## The game
+
+- Engine: Godot 4.8 (4.8 beta 3 now), GDScript only. Check an API against the 4.8 docs (docs.godotengine.org/en/4.8) before using it.
+- Renderer: GL Compatibility on desktop and mobile (`renderer/rendering_method` and its `.mobile` override). 3D physics: Jolt.
+- Platforms: desktop and mobile. Every feature settles both desktop and touch controls.
+
+## How we decide
+
+- Costs, in order: 1. performance (frame time on the target devices), 2. size (build size and memory while playing; the project folder doesn't count), 3. maintainability.
+- Budgets (frame time, memory, build size): the table in `.claude/rules/performance.md`.
+- Hard to undo, so decided in an ADR (`docs/adr/`) before building: save format, scene and autoload structure, renderer, physics engine, input map.
+- Gameplay formulas and state machines get boundary tests.
+- Low-end run on a Mac for every slice: `--rendering-method mobile`, `--frame-delay <ms>`, `--single-threaded-scene`, a phone-sized `--resolution`, `--max-fps`. A run on a real phone (heat included) closes each milestone.
+
+## Folder layout
+
+- Grouped by feature: `<feature>/` holds that feature's scenes, scripts, `Resource` files and tests (for example `player/`, `combat/`, `ui/`). Code moves to a shared folder only once two features need it.
+- Third-party code in `addons/`.
+- snake_case for folder and file names; PascalCase for node names and `class_name`.
+- `docs/`: game specs, ADRs, the game's plan and backlog (`docs/index.md`). Godot skips it (`.gdignore`).
+- `.claude/rules/features/<feature>.md`: one feature's standing decisions, loaded when that feature's files are touched.
+- Version control: commit `.import` and `.uid` files; never commit `.godot/`.
+
+## Commands
+
+`GODOT` = the Godot 4.8 binary (macOS: `/Applications/Godot.app/Contents/MacOS/Godot`). Run from the folder that holds `edenia/`, or use `--path .` inside it.
+
+- Parse check one script: `"$GODOT" --headless --path edenia --check-only --script res://<path>.gd`. Clean: only the version line. Bad: `SCRIPT ERROR: Parse Error: …`. The exit code is 0 either way, so read the output.
+- Import everything (after any hand edit of `.tscn`, `.tres`, `.uid` or `project.godot`): `"$GODOT" --headless --path edenia --import`, then read the output for `ERROR`.
+- Untyped code is an error: `project.godot` sets `debug/gdscript/warnings/untyped_declaration` to Error, so the parse check fails on it (`addons/` excluded).
+- Tests and exports: not set up yet.
+
+## Rule files
+
+Each loads by file type in Claude Code; other tools and people read them directly.
+
+- `.claude/rules/gdscript.md` (`.gd`): static typing, naming and code order, signals up and calls down, few autoloads, tuning values in `Resource` files, how to search code.
+- `.claude/rules/scenes.md` (`.tscn`, `.tres`, `.uid`, `project.godot`): hand-edit rules, UIDs, project settings, re-import afterwards.
+- `.claude/rules/performance.md` (`.gd`): no allocation every frame, `delta`, pooling, the budgets, what review always treats as Critical.
+
+## Working rules
+
+- Open scenes and project settings in the Godot editor when you can; hand-edit only small, exact changes, then run the import command.
+- One commit per finished, reviewed slice.

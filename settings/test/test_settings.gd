@@ -1,6 +1,6 @@
 extends Node
 ## Automatic checks of the settings: changing, swapping and resetting keys in the real
-## input map, and reading good and bad files. A wrong result is a push_error(), which
+## input map, the size of the touch controls, and reading good and bad files. A wrong result is a push_error(), which
 ## `smoke` catches. They use a file of their own, never the player's.
 
 const FILE: String = "user://test_settings.cfg"
@@ -33,6 +33,8 @@ func _ready() -> void:
 	_check_files()
 	_check_written()
 	_check_cannot_write()
+	_check_touch_size()
+	_check_touch_size_files()
 	_finished = true
 	print("settings: %d checks done" % _checks)
 
@@ -264,3 +266,98 @@ func _check_cannot_write() -> void:
 	_expect_keys(JUMP_ON_J, "a file that can't be written")
 	_settings.use_file(FILE)
 	_expect_keys(START, "back to the file")
+
+
+# The size of the touch controls
+
+
+func _expect_size(percent: int, what: String) -> void:
+	_expect(_settings.touch_size() == percent, "%s: the size is %d, not %d" % [what, _settings.touch_size(), percent])
+
+
+func _expect_size_written(percent: int, what: String) -> void:
+	var file: ConfigFile = ConfigFile.new()
+	_expect(file.load(FILE) == OK, what + ": the file can't be read")
+	var value: Variant = file.get_value("touch", "size", 0)
+	_expect(value is int and value == percent, "%s: the size is written as %s" % [what, value])
+
+
+func _check_touch_size() -> void:
+	_delete_file()
+	_settings.use_file(FILE)
+	_expect_size(100, "no file")
+	_expect(not FileAccess.file_exists(FILE), "reading no file wrote one")
+	_changes = 0
+	for percent: int in [100, 74, 151, 0, -100]:
+		_settings.set_touch_size(percent)
+		_expect_size(100, "the same size, or %d" % percent)
+	_expect(_changes == 0 and not FileAccess.file_exists(FILE), "no new size was reported or written")
+
+	for percent: int in [75, 105, 150]:
+		_changes = 0
+		_settings.set_touch_size(percent)
+		_expect_size(percent, "chosen")
+		_expect(_changes == 1, "%d was reported %d times" % [percent, _changes])
+		_expect_size_written(percent, "chosen")
+		_settings.use_file(FILE)
+		_expect_size(percent, "read again")
+
+	# As while dragging: nothing is written until the end.
+	_changes = 0
+	_settings.set_touch_size(120, false)
+	_expect_size(120, "dragged")
+	_expect(_changes == 1, "a dragged size was reported %d times" % _changes)
+	_expect_size_written(150, "dragged")
+	_settings.save()
+	_expect_size_written(120, "saved")
+	_expect(_changes == 1, "saving was reported")
+
+	# Both kinds of settings stay when the other one changes.
+	_settings.set_key(&"jump", KEY_J)
+	_expect_size(120, "after a changed key")
+	_expect_size_written(120, "after a changed key")
+	_settings.set_touch_size(80)
+	_expect_keys(JUMP_ON_J, "after a changed size")
+	_expect_written(JUMP_ON_J, "after a changed size")
+	_changes = 0
+	_settings.reset()
+	_expect_size(100, "Reset")
+	_expect_keys(START, "Reset with a size")
+	_expect(_changes == 1, "Reset with a size was reported %d times" % _changes)
+	_expect_size_written(100, "Reset")
+
+	Engine.print_error_messages = false
+	_settings.use_file("user://missing_folder/x.cfg")
+	_settings.set_touch_size(150)
+	Engine.print_error_messages = true
+	_expect_size(150, "a file that can't be written")
+	_settings.use_file(FILE)
+	_expect_size(100, "back to the file")
+
+
+func _check_touch_size_files() -> void:
+	var with_key: String = HEADER + "jump=74\n"
+	_expect_file(with_key, JUMP_ON_J, "keys only")
+	_expect_size(100, "keys only")
+	var values: Dictionary[String, int] = {
+		"75": 75, "100": 100, "112": 112, "150": 150,
+		"74": 100, "151": 100, "0": 100, "-90": 100, "99999999999": 100,
+		"120.0": 100, "nan": 100, "\"120\"": 100, "\"large\"": 100, "[120]": 100, "true": 100,
+	}
+	for value: String in values:
+		# From another size, so that a file that isn't read shows.
+		_settings.set_touch_size(90)
+		_changes = 0
+		_expect_file(with_key + "[touch]\nsize=%s\n" % value, JUMP_ON_J, "size " + value)
+		_expect_size(values[value], "size " + value)
+		_expect(_changes == 1, "a file with size %s was reported %d times" % [value, _changes])
+	var touch: String = "[touch]\nsize=150\n"
+	var broken: Dictionary[String, String] = {
+		"version 2": "[file]\nversion=2\n" + touch,
+		"damaged": HEADER + touch + "x = [[",
+		"a bracket": HEADER + touch + "x=Object(Node)\n",
+	}
+	for what: String in broken:
+		_settings.set_touch_size(90)
+		_expect_file(broken[what], START, what + " with a size")
+		_expect_size(100, what)

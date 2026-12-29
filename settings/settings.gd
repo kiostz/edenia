@@ -1,8 +1,9 @@
 class_name GameSettings
 extends Node
-## What the player can change in the menu, for the whole game: today the main key of each
-## action. It puts the keys in the input map and keeps them in a small file. The autoload
-## is called `Settings`; reach it through a typed reference to `/root/Settings`.
+## What the player can change in the menu, for the whole game: the main key of each action
+## and the size of the touch controls. It puts the keys in the input map and keeps
+## everything in a small file. The autoload is called `Settings`; reach it through a typed
+## reference to `/root/Settings`.
 
 ## Something changed, or a file was read.
 signal changed
@@ -18,12 +19,17 @@ const ACTIONS: Array[StringName] = [
 const REFUSED: Array[Key] = [
 	KEY_ESCAPE, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT, KEY_KP_ENTER, KEY_META, KEY_QUOTELEFT,
 ]
+## The size of the touch controls, in percent of the size they are drawn for.
+const LEAST_TOUCH_SIZE: int = 75
+const MOST_TOUCH_SIZE: int = 150
+const START_TOUCH_SIZE: int = 100
 
 var _path: String = FILE_PATH
 var _start_keys: Dictionary[StringName, Key] = {}
 ## The event in the input map that holds each action's main key. A changed one is no
 ## longer the action's first event, so it can't be looked up there.
 var _events: Dictionary[StringName, InputEventKey] = {}
+var _touch_size: int = START_TOUCH_SIZE
 
 
 ## Whether `key` is a real key without a fixed job.
@@ -49,7 +55,10 @@ func _ready() -> void:
 ## Reads the settings from `path` and writes them there from now on.
 func use_file(path: String) -> void:
 	_path = path
-	_apply(_complete(_read()))
+	var file: ConfigFile = _read()
+	_apply(_complete(_keys_in(file)))
+	_touch_size = _touch_size_in(file)
+	changed.emit()
 
 
 ## The main key, by its place on the keyboard.
@@ -71,16 +80,41 @@ func set_key(action: StringName, key: Key) -> StringName:
 	if other != &"":
 		keys[other] = old
 	_apply(keys)
+	changed.emit()
 	_write()
 	return other
+
+
+## In percent, from `LEAST_TOUCH_SIZE` to `MOST_TOUCH_SIZE`.
+func touch_size() -> int:
+	return _touch_size
+
+
+## A size out of range, or the one it already is, changes nothing. While a slider is being
+## dragged, pass `keep` as false and call `save()` at the end: one write instead of many.
+func set_touch_size(percent: int, keep: bool = true) -> void:
+	if percent == _touch_size or not _is_touch_size(percent):
+		return
+	_touch_size = percent
+	changed.emit()
+	if keep:
+		_write()
+
+
+## Writes what was changed without keeping it.
+func save() -> void:
+	_write()
 
 
 ## Puts every setting back to its start.
 func reset() -> void:
 	_apply(_start_keys)
+	_touch_size = START_TOUCH_SIZE
+	changed.emit()
 	_write()
 
 
+## Puts `keys` in the input map. The caller reports the change.
 func _apply(keys: Dictionary[StringName, Key]) -> void:
 	for action: StringName in ACTIONS:
 		if key_of(action) == keys[action]:
@@ -91,7 +125,6 @@ func _apply(keys: Dictionary[StringName, Key]) -> void:
 		InputMap.action_erase_event(action, _events[action])
 		InputMap.action_add_event(action, event)
 		_events[action] = event
-	changed.emit()
 
 
 ## The action that has `key` in `keys`, or none.
@@ -102,28 +135,42 @@ func _user_of(key: Key, keys: Dictionary[StringName, Key]) -> StringName:
 	return &""
 
 
-## The usable keys in the file. None when the file is missing, damaged or of another
-## version.
-func _read() -> Dictionary[StringName, Key]:
-	var keys: Dictionary[StringName, Key] = {}
+## What the file holds. Nothing when it is missing, damaged or of another version.
+func _read() -> ConfigFile:
 	if not FileAccess.file_exists(_path):
-		return keys
+		return ConfigFile.new()
 	var text: String = FileAccess.get_file_as_string(_path)
 	# Godot's file format can make objects from text such as `Object(...)`. Our own file
 	# never holds a bracket.
 	if "(" in text:
-		return keys
+		return ConfigFile.new()
 	var file: ConfigFile = ConfigFile.new()
 	if file.parse(text) != OK:
-		return keys
+		return ConfigFile.new()
 	var version: Variant = file.get_value("file", "version", 0)
 	if not version is int or version != FILE_VERSION:
-		return keys
+		return ConfigFile.new()
+	return file
+
+
+## The usable keys in `file`.
+func _keys_in(file: ConfigFile) -> Dictionary[StringName, Key]:
+	var keys: Dictionary[StringName, Key] = {}
 	for action: StringName in ACTIONS:
 		var value: Variant = file.get_value("keys", action, 0)
 		if value is int and can_use(value) and _user_of(value, keys) == &"":
 			keys[action] = value
 	return keys
+
+
+## The size in `file`, or the start size if there is none that can be used.
+func _touch_size_in(file: ConfigFile) -> int:
+	var value: Variant = file.get_value("touch", "size", START_TOUCH_SIZE)
+	return value if value is int and _is_touch_size(value) else START_TOUCH_SIZE
+
+
+func _is_touch_size(percent: int) -> bool:
+	return percent >= LEAST_TOUCH_SIZE and percent <= MOST_TOUCH_SIZE
 
 
 ## Gives each action without a key its start key. If another action has that one, it gets
@@ -147,6 +194,7 @@ func _write() -> void:
 	file.set_value("file", "version", FILE_VERSION)
 	for action: StringName in ACTIONS:
 		file.set_value("keys", action, int(key_of(action)))
+	file.set_value("touch", "size", _touch_size)
 	var error: Error = file.save(_path)
 	if error != OK:
 		push_warning("The settings can't be written to %s: %s" % [_path, error_string(error)])

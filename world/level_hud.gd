@@ -11,11 +11,12 @@ signal covered_top_changed(height: float)
 @export var player: Player
 
 var _is_typing: bool = false
+## The menu shows the real touch controls below its touch page.
+var _is_touch_page_open: bool = false
 ## The last value the level knows: from `covered_top_changed`, or read at the start.
 var _covered: float = 0.0
 
-@onready var _touch_controls: CanvasLayer = $TouchControls
-@onready var _jump_button: TouchScreenButton = $TouchControls/JumpCorner/JumpButton
+@onready var _touch_controls: TouchControls = $TouchControls
 @onready var _chat_field: ChatField = $ChatField
 @onready var _chat_panel: ChatPanel = $ChatPanel
 @onready var _top_bar: TopBar = $TopBar
@@ -30,6 +31,7 @@ func _ready() -> void:
 	_top_bar.chat_pressed.connect(_chat_field.toggle)
 	_top_bar.menu_pressed.connect(_menu.open.bind(false))
 	_menu.opened_changed.connect(_on_menu_opened_changed)
+	_menu.touch_page_changed.connect(_on_touch_page_changed)
 	_menu.quit_chosen.connect(get_tree().quit)
 	_top_bar.moved.connect(_on_top_bar_moved)
 	# The bar found its place before anything was connected.
@@ -51,12 +53,18 @@ func covered_top() -> float:
 
 
 func _on_top_bar_moved() -> void:
-	_chat_panel.place(_top_bar.top_inset(), _top_bar.panel_height())
+	_place_chat_panel()
 	player.set_bubble_top_margin(covered_top())
 	_update_touch_controls.call_deferred()
 	if covered_top() != _covered:
 		_covered = covered_top()
 		covered_top_changed.emit(_covered)
+
+
+## Hidden while the touch page is open. The bar keeps the panel's height meanwhile.
+func _place_chat_panel() -> void:
+	var height: float = 0.0 if _is_touch_page_open else _top_bar.panel_height()
+	_chat_panel.place(_top_bar.top_inset(), height)
 
 
 func _on_chat_typing_changed(typing: bool) -> void:
@@ -67,6 +75,14 @@ func _on_chat_typing_changed(typing: bool) -> void:
 func _on_menu_opened_changed(open: bool) -> void:
 	_chat_field.set_enabled(not open)
 	_update_controls()
+
+
+func _on_touch_page_changed(open: bool) -> void:
+	_is_touch_page_open = open
+	_touch_controls.set_editing(open)
+	_top_bar.visible = not open
+	_place_chat_panel()
+	_update_touch_controls.call_deferred()
 
 
 ## The one place that switches the controls: typing and the menu each keep them off.
@@ -80,12 +96,14 @@ func _on_chat_message_posted(_sender_id: int, text: String) -> void:
 	_chat_panel.add_message(ChatPanel.LOCAL_NAME, text)
 
 
-## Hidden while typing, behind the menu, and while the bar covers part of the jump button: a
-## `TouchScreenButton` also reacts to a press on something above it. Called deferred:
-## hidden in the middle of a touch, the joystick would let go of the finger holding it.
+## Shown on the touch page. Otherwise hidden while typing, behind the menu, and while the
+## bar covers part of the jump button: a `TouchScreenButton` also reacts to a press on
+## something above it. On the touch page it does too, but there the player ignores it.
+## Called deferred: hidden in the middle of a touch, the joystick would let go of the
+## finger holding it.
 func _update_touch_controls() -> void:
-	_touch_controls.visible = (
+	_touch_controls.visible = _is_touch_page_open or (
 		not _is_typing
 		and not _menu.is_open()
-		and _top_bar.bottom() <= _jump_button.global_position.y
+		and _top_bar.bottom() <= _touch_controls.jump_top()
 	)

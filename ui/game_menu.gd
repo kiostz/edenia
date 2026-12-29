@@ -7,6 +7,12 @@ extends CanvasLayer
 ## The menu opened (true) or closed (false).
 signal opened_changed(open: bool)
 signal quit_chosen
+## The page for touch controls opened (true) or closed (false). It has no window and no
+## dimming, so the scene that holds the menu can show the real controls below it. When the
+## whole menu closes, this comes before `opened_changed`.
+signal touch_page_changed(open: bool)
+
+enum Page { FIRST, KEYS, TOUCH }
 
 ## `_outside` while nothing is pressed outside the window, and for the mouse. Fingers
 ## count from 0.
@@ -16,28 +22,35 @@ const MOUSE: int = -1
 ## The one thing that decides whether the menu is open. Set before anything is shown,
 ## hidden or sent.
 var _open: bool = false
+## The one thing that says which page is shown. Only an open menu has another than the
+## first.
+var _page: Page = Page.FIRST
+## Phones show the touch controls' page instead of the keys.
+var _is_phone: bool = false
 ## The pointer that went down outside the window. The menu closes when it is let go:
 ## closed on the way down, the same press would reach the menu button and open it again.
 var _outside: int = NOBODY
 
 @onready var _screen: Control = $Screen
+@onready var _dim: Control = $Screen/Dim
+@onready var _window: Control = $Screen/Window
 @onready var _rows: Control = $Screen/Window/Rows
 @onready var _resume: Button = $Screen/Window/Rows/Resume
 @onready var _controls: Button = $Screen/Window/Rows/Controls
 @onready var _quit: Button = $Screen/Window/Rows/Quit
-@onready var _page: ControlsPage = $Screen/Window/ControlsPage
+@onready var _keys_page: ControlsPage = $Screen/Window/ControlsPage
+@onready var _touch_page: TouchPage = $Screen/TouchPage
 
 
 func _ready() -> void:
 	_screen.hide()
-	# Phones close apps themselves, and the page has only keys so far.
-	_quit.visible = OS.has_feature("pc")
-	_controls.visible = OS.has_feature("pc")
+	set_phone(not OS.has_feature("pc"))
 	_screen.gui_input.connect(_on_screen_gui_input)
 	_resume.pressed.connect(close)
 	_controls.pressed.connect(_open_page)
 	_quit.pressed.connect(quit_chosen.emit)
-	_page.back_chosen.connect(go_back)
+	_keys_page.back_chosen.connect(go_back)
+	_touch_page.back_chosen.connect(go_back)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -50,11 +63,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		go_back()
 	elif _open and get_viewport().gui_get_focus_owner() == null and _is_first_step(event):
 		get_viewport().set_input_as_handled()
-		(_page.first() if _page.visible else _resume).grab_focus()
+		_first_button().grab_focus()
 
 
 func is_open() -> bool:
 	return _open
+
+
+## On a phone Controls opens the page for touch controls, and there is no Quit: phones
+## close apps themselves. Called again, it replaces what the device says, for trying it.
+func set_phone(phone: bool) -> void:
+	_is_phone = phone
+	_quit.visible = not phone
 
 
 ## `highlight` marks the first button, for keys and gamepads. Without it nothing is
@@ -83,9 +103,9 @@ func close() -> void:
 
 ## What Esc, Start, B, Back and a phone's back button do: one step back, or open.
 func go_back() -> void:
-	if _page.is_waiting():
-		_page.stop_waiting()
-	elif _page.visible:
+	if _keys_page.is_waiting():
+		_keys_page.stop_waiting()
+	elif _page != Page.FIRST:
 		var highlight: bool = _shows_focus()
 		_show_first_page()
 		if highlight:
@@ -99,13 +119,41 @@ func go_back() -> void:
 func _open_page() -> void:
 	# Asked first, because hiding the buttons takes the focus away.
 	var highlight: bool = _shows_focus()
-	_rows.hide()
-	_page.open_page(highlight)
+	if _is_phone:
+		_page = Page.TOUCH
+		# A press outside the window from before must not close the menu now.
+		_outside = NOBODY
+		_window.hide()
+		_dim.hide()
+		_touch_page.open_page(highlight)
+		touch_page_changed.emit(true)
+	else:
+		_page = Page.KEYS
+		_rows.hide()
+		_keys_page.open_page(highlight)
 
 
 func _show_first_page() -> void:
-	_page.close_page()
-	_rows.show()
+	var left: Page = _page
+	_page = Page.FIRST
+	if left == Page.KEYS:
+		_keys_page.close_page()
+		_rows.show()
+	elif left == Page.TOUCH:
+		_touch_page.close_page()
+		_window.show()
+		_dim.show()
+		touch_page_changed.emit(false)
+
+
+## What the first step with a key or gamepad highlights.
+func _first_button() -> Control:
+	match _page:
+		Page.KEYS:
+			return _keys_page.first()
+		Page.TOUCH:
+			return _touch_page.first()
+	return _resume
 
 
 ## Whether something is highlighted. After a click a button has focus without showing it.
@@ -122,8 +170,11 @@ func _is_first_step(event: InputEvent) -> bool:
 	)
 
 
-## The window lies on top, so these presses are outside it.
+## The window lies on top, so these presses are outside it. The touch page has no window:
+## there they do nothing.
 func _on_screen_gui_input(event: InputEvent) -> void:
+	if _page == Page.TOUCH:
+		return
 	# Godot also makes mouse events from the first finger; the real touch follows them.
 	if event.device == InputEvent.DEVICE_ID_EMULATION:
 		return

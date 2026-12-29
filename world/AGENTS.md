@@ -7,11 +7,16 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - `height_rules.gd`: `HeightRules.blocks()` says whether an object stops the player at a feet height; a mark always does. `CLIMBABLE` lists the heights that can be climbed and their physics layers; `CLIMB_LIMIT` (32) is where objects become tall.
 - `some_tiles.tres`, `sprites/some_tiles.png`: the tile set, with every drawing of the sheet, and the sheet.
 - `level_hud.tscn`, `level_hud.gd`: `LevelHud`, the on-screen controls every level shares: touch controls, the [top bar and menu](../ui/AGENTS.md) and [chat](../chat/AGENTS.md). It connects them to each other and to the `player` the level gives it.
+- `touch_controls.gd`: `TouchControls`, on that node of `level_hud.tscn`: sizes and places the joystick and jump button.
+- `touch_joystick.gd`: `TouchJoystick`, Godot's joystick with its ring kept on the screen.
+- `touch_tuning.gd` / `touch_tuning.tres`: the sizes at 100%, and the places. Change numbers here, never in code.
 - `testplay_full_level.tscn`, `testplay_full_level.gd`: the full test level, and the one to open for trying the game: one map of 72 by 20 squares with a grass, water, cave and brick area. Open it on its own; it is for testing and isn't the main scene. The script sets where the camera stops.
-- `testplay_small_map.tscn`: the small map of the first jump checks, without a camera. The checks of the bar and chat run on it too.
+- `testplay_phone.tscn`, `testplay_phone.gd`: the full test level as on a phone, for trying the touch controls on a computer: the mouse is one finger, the menu shows the touch page, and the window has a phone's shape. It uses the player's real settings.
+- `testplay_small_map.tscn`: the small map of the first jump checks, without a camera. The checks of the bar, menu, chat and touch controls run on it too.
 - `collision_outline.gd`: in both maps, the ` key (left of 1) outlines each base in its `layers` (red), its height above that base (yellow) and the player's body on the ground (white). Debug builds only, and not an input action. Players can't choose this key for anything ([settings](../settings/AGENTS.md)).
 - `test/test_height_rules.tscn`, `test/test_height_rules.gd`: automatic checks of the rules, the jump maths, the tile data and the real player on `testplay_small_map.tscn`. A wrong result prints an error.
 - `test/test_level_rules.tscn`, `test/test_level_rules.gd`: the same for the full level: every tile is there, what blocks, landing on each low object, drawing order, camera and bubble.
+- `test/test_touch_controls.tscn`, `test/test_touch_controls.gd`: the same for the touch controls: places for each view, notch and size, and walking with simulated fingers.
 - `test/test_load_level.tscn`, `test/test_load_level.gd`: load test; `--count` is the number of squares, 1440 or 5760. The command is in task 02.
 
 ## How it works
@@ -35,8 +40,12 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - Fence corners at the bottom are alternative tile 1 of 0,18 and 2,18. With the plain tile a gap stays open that the player fits through.
 - Sort line (`y_sort_origin`): low, 0.75 sheet pixels above the top of the base; tall, the middle of the base; a fence with a post, the middle of its rail. The checks fail if the player would be drawn on the wrong side. Someone pressed against a low object from behind stops 1 game pixel short of the line: Godot treats a gap under about 0.001 as a tie and drew the player in front.
 - A tile larger than one square is placed on the square that touches the ground (the long table: its left one). `texture_origin` moves the drawing there; positive moves it up and left.
-- `LevelHud` is the only one that switches the player's controls: on when neither the chat field nor the menu is open. It also turns the chat field off behind the menu, quits the game, and makes Android's back button work like Esc, one step back at a time on the menu's Controls page (Quit On Go Back is off in `project.godot`).
-- The joystick and jump button hide while typing, behind the menu, and while the top bar is lower than the top of the jump button: a `TouchScreenButton` also reacts to a press on something above it. They hide at the end of the frame, because a joystick hidden in the middle of a touch lets go of the finger holding it.
+- `LevelHud` is the only one that switches the player's controls: on when neither the chat field nor the menu is open. It also turns the chat field off behind the menu, quits the game, and makes Android's back button work like Esc, one step back at a time on the menu's pages (Quit On Go Back is off in `project.godot`).
+- While the menu's touch page is open, `LevelHud` shows the joystick and jump button and hides the top bar and the chat panel. The bar keeps the panel's height meanwhile. The player ignores the jump button there, because the menu keeps the controls off.
+- Otherwise the joystick and jump button hide while typing, behind the menu, and while the top bar is lower than the top of the jump button: a `TouchScreenButton` also reacts to a press on something above it. They hide at the end of the frame, because a joystick hidden in the middle of a touch lets go of the finger holding it.
+- `TouchControls.place()` runs at the start, when [settings](../settings/AGENTS.md) report a change, and when the view changes size. Its maths are static functions, so the checks can give them any view and notch.
+- The joystick's rectangle is where a thumb can start it, up to the screen's edges, and stays the same at every size. `limits` is where the ring's middle may be: `TouchJoystick` moves a press to there before Godot's own code sees it. The docs don't promise that order; the checks fail if it changes.
+- The joystick grows right and down only (`grow_*` End). With Both, setting its size also moves it.
 - The camera is a child of the player in `testplay_full_level.tscn`, not in the player scene, so with several players only the local one gets one. It runs in the physics step like the player; otherwise bubbles trail by a frame.
 - The camera stops at the map's edges, and at the top higher by what the closed bar covers. `LevelHud` reports a change of that, such as a notch, with `covered_top_changed`.
 - `LevelHud` stands below the player in a level's scene, so the player is ready first.
@@ -59,6 +68,10 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - Tall objects are never climbable, even from on top of another. Walls always hold. Cost if wrong: standing and drawing rules for roofs. (2026-12-29)
 - Fences are tall. They protect an area. Cost if wrong: one stored number and its shape. (2026-12-29)
 - Default: the touch controls hide once the top bar reaches the jump button, and come back when it is higher. Cost if wrong: one condition. (2026-12-29)
+- Close to an edge the joystick's ring moves in, so all of it shows and every direction works ([mockup](../docs/mockups/2026-12-29-joystick-near-the-edge.html), A). A still thumb there doesn't walk; its first small move does. Cost if wrong: one function. (2026-12-29)
+- Players change the size of the touch controls and will drag each one to its place, instead of choosing a side ([mockup](../docs/mockups/2026-12-29-touch-bar-and-dragging.html), B). Dragging is task 08. Cost if wrong: saved places, limits and overlap to look after. (2026-12-29)
+- Default: the joystick stays hidden until touched; only the touch page shows it at rest. Cost if wrong: one setting. (2026-12-29)
+- Default: the jump button keeps 48 pixels to the edges at every size, and 16 to a notch if that is more. The area that starts the joystick isn't shown. Cost if wrong: one number each. (2026-12-29)
 - Objects are tiles with a height ([0002](../docs/adr/0002-map-objects-as-tiles.md)). Cost if wrong: rebuild the map data. (2026-12-29)
 - Android's back button closes the text field, else closes or opens the menu, and never quits. Cost if wrong: one setting. (2026-12-29)
 
@@ -77,7 +90,9 @@ Load test on the desktop PC, time per frame, median of two runs each:
 
 Map size costs nothing measurable here. Many objects changing in one frame break first, as when a map arrives: spread them over frames once a batch takes too much of the frame-time budget (NOT SET). Split the map into pieces before a few hundred thousand squares. Each climbable height uses one of Godot's 32 collision layers, and at most 7 heights fit below 32. Phones: NOT MEASURED.
 
+Two touch controls, without `_process`. The right thumb's reach runs out first: at 150% a button is 144 pixels wide, so only one fits in the corner. With a third, give each its own entry in one list.
+
 ## More
 
 - [Spec](../docs/specs/2026-12-29-block-heights-and-jump.md), [task 01](../docs/tasks/01-jump-and-height-rules.md), [task 02](../docs/tasks/02-full-test-level.md)
-- Top bar and chat: [task 04](../docs/tasks/04-top-bar-and-chat-panel.md); menu: [task 05](../docs/tasks/05-menu-and-wasd.md)
+- Top bar and chat: [task 04](../docs/tasks/04-top-bar-and-chat-panel.md); menu: [task 05](../docs/tasks/05-menu-and-wasd.md); touch controls: [task 07](../docs/tasks/07-touch-size.md)

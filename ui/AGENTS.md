@@ -6,12 +6,15 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 
 - `top_bar.tscn`, `top_bar.gd`: `TopBar`, the bar with its menu and chat buttons, tap and drag, and the height of the panel above it. Place it in a level.
 - `game_menu.tscn`, `game_menu.gd`: `GameMenu`, the window with Resume, Controls and Quit. Place it in a level.
-- `controls_page.tscn`, `controls_page.gd`: `ControlsPage`, the menu's second page, where the player changes keys. `GameMenu` holds it.
+- `controls_page.tscn`, `controls_page.gd`: `ControlsPage`, the menu's second page on a computer, where the player changes keys. `GameMenu` holds it.
+- `touch_page.tscn`, `touch_page.gd`: `TouchPage`, the second page on a phone: a bar across the top with a slider for the size of the touch controls, Reset and Back. `GameMenu` holds it.
+- `touch_slider.gd`: `TouchSlider`, a slider that any finger can drag. Use it for every slider on a phone.
 - `top_bar_tuning.gd` / `top_bar_tuning.tres`: bar height, when a press becomes a drag, first height, and the lowest height that is remembered. Change numbers here, never in code.
 - `safe_area.gd`: `SafeArea`, the space to keep free at each screen edge for a phone's notch. No nodes.
 - `test/test_top_bar.tscn`, `test/test_top_bar.gd`: automatic checks with a simulated mouse, on the real map with chat and touch controls. A wrong result prints an error. Fingers aren't covered here.
 - `test/test_game_menu.tscn`, `test/test_game_menu.gd`: the same for the menu, with simulated keys, gamepad, mouse and fingers, and for walking and jumping around it. A real quit, resizing and the look need a real window.
 - `test/test_controls_page.tscn`, `test/test_controls_page.gd`: the same for the Controls page, and for changed keys in the game.
+- `test/test_touch_page.tscn`, `test/test_touch_page.gd`: the same for the touch page as on a phone, with the bar, the chat panel and the touch controls. The look needs a real window.
 
 ## How it works
 
@@ -23,24 +26,27 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - One pointer at a time; others are ignored. Mouse events that Godot makes from the first finger are ignored too, or each move would count twice.
 - A new button goes in `Bar/Buttons`, with mouse filter Pass and no focus. Pass lets a drag start on it; a focused button would react to Enter and Space.
 - The bar and panel are on canvas layer 3, above the game, the touch controls (1) and the text field (2). The menu is on layer 4, so it takes every press while open.
-- `GameMenu` knows nothing about the game either. It reports `opened_changed` and `quit_chosen`; the game keeps running behind it.
+- `GameMenu` knows nothing about the game either. It reports `opened_changed`, `touch_page_changed` and `quit_chosen`; the game keeps running behind it.
 - Esc and Start (`menu`) open and close it, from unhandled input: a text field being typed in uses up Esc itself, so the first Esc only closes the field. Esc is also in `ui_cancel`, so `menu` is tested first.
 - A press outside the window closes it when let go, by the same finger. Closed on the way down, the same press reached the menu button and opened it again.
 - Opened by key or gamepad, Resume has the focus. Opened by mouse or finger nothing has, so Enter presses nothing until Up, Down or Tab. Godot moves the highlight and presses the button with the `ui_*` actions.
 - A focused button doesn't use up Enter, so `world/level_hud.gd` also keeps the chat field closed while the menu is open.
-- Quit and Controls show on Windows, macOS and Linux only; the window shrinks without them.
-- The window shows one of two pages: the buttons, or `ControlsPage`. `go_back()` takes one step: stop waiting, first page, closed. Closing always goes back to the first page.
+- `set_phone()` decides what differs on a phone: no Quit, and Controls opens `TouchPage` instead of `ControlsPage`. `GameMenu` calls it at the start; `world/testplay_phone.tscn` and the checks call it again.
+- `_page` in `GameMenu` is the one thing that says which page is shown: the buttons, `ControlsPage` or `TouchPage`. `go_back()` takes one step: stop waiting, first page, closed. Closing always goes back to the first page.
+- `TouchPage` has no window and no dimming: `world/level_hud.gd` shows the real touch controls below it. `Screen` still takes every press, but there a press closes nothing.
+- `TouchPage` only changes the setting. The slider, the percentage and the controls follow when [settings](../settings/AGENTS.md) reports `changed`. The file is written when a drag ends or the page closes, not at each step.
+- Godot's own slider follows only the mouse and the first finger, so with a thumb on the joystick a second finger couldn't move it. `TouchSlider` handles touches itself and ignores the events Godot makes from them.
 - `_waiting` in `ControlsPage` is the one thing that says which key box waits. The keys themselves are in [settings](../settings/AGENTS.md).
 - While a box waits, `_input()` takes every key, gamepad and stick event before the buttons see it. It also takes the repeats and the release of the key just chosen, or Enter would press the box again.
 - While a box waits, `Catcher` covers the screen, so a press and its release both land there and nothing below reacts. It is `top_level`, and its size is set in code: the editor doesn't save anchors inside a container.
-- A click leaves a button with focus that isn't shown, and Enter would press it. Key boxes and Reset drop that focus when let go.
+- A click leaves a button with focus that isn't shown, and Enter would press it. Key boxes, the slider and Reset drop that focus when let go.
 - Key names are looked up each time the page opens, from the letter printed on the key. Headless there is no keyboard to ask, so the checks see US names.
 
 ## Used by other features
 
 - `world/level_hud.tscn` holds the `TopBar` and the `GameMenu`, and connects them ([its page](../world/AGENTS.md)).
-- `ControlsPage` changes the keys in [settings](../settings/AGENTS.md).
-- `ChatPanel` of [chat](../chat/AGENTS.md) uses `SafeArea`; the bar uses chat's button picture.
+- `ControlsPage` changes the keys in [settings](../settings/AGENTS.md), and `TouchPage` the size of the touch controls.
+- `ChatPanel` of [chat](../chat/AGENTS.md) and `TouchControls` of [world](../world/AGENTS.md) use `SafeArea`; the bar uses chat's button picture.
 
 ## Decisions
 
@@ -56,9 +62,12 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - Gamepad A confirms and B goes back, in Godot's own menu actions ([0006](../docs/adr/0006-gamepad-buttons-in-menus.md)). Cost if wrong: two lines in the input map. (2026-12-29)
 - Default: a press outside closes the menu when let go; no highlight when opened by mouse or finger; the menu button is 80 wide and as high as the bar; the window is 400 wide. Cost if wrong: one condition or number each. (2026-12-29)
 - The Controls page is in the same window, 560 wide, with Reset and Back side by side under the rows ([mockup](../docs/mockups/2026-12-29-controls-page.html)). Cost if wrong: a new layout with the same buttons. (2026-12-29)
-- Computers show the keys; phones will show touch settings, so Controls is hidden there until then. Cost if wrong: one condition. (2026-12-29)
+- Computers show the keys, phones the touch settings. Cost if wrong: one condition. (2026-12-29)
+- The touch page is a bar on top with the real controls below, instead of a small picture, so the player sees the true size on the true screen ([mockup](../docs/mockups/2026-12-29-touch-bar-and-dragging.html), B). Cost if wrong: a new layout with the same buttons. (2026-12-29)
 - Default: a refused key keeps the box waiting; a press elsewhere only stops the waiting, and on another key box moves it there. Cost if wrong: one condition each. (2026-12-29)
 - Default: B goes back one page, like Esc. Cost if wrong: one line. (2026-12-29)
+- One slider sets the size of both touch controls, instead of Small, Normal and Large, after the user played those. Any size between is possible, as in Call of Duty: Mobile. Cost if wrong: buttons again, on the same setting. (2026-12-29)
+- Default: 75% to 150% in steps of 5%. Cost if wrong: three numbers. (2026-12-29)
 
 ## Scaling
 
@@ -66,9 +75,11 @@ One bar, without `_process`: it costs nothing while nothing moves. Moving it cos
 
 One menu, without `_process`. Its column holds 6 buttons in the lowest view (648 pixels); from 7 on, put them in a `ScrollContainer`.
 
+The touch page holds one slider: beside a notch on both sides, 30 of the 1152 pixels are left. A second slider needs a second row. It has no `_process`.
+
 The Controls page has 6 rows and takes 594 of those 648 pixels. With a 7th action, put `Rows` in a `ScrollContainer` with `follow_focus`. It has no `_process`, and listens to input only while a box waits or the chosen key is down.
 
 ## More
 
 - [Spec](../docs/specs/2026-12-29-chat-and-top-bar.md), [task 04](../docs/tasks/04-top-bar-and-chat-panel.md)
-- Menu: [spec](../docs/specs/2026-12-29-menu-and-controls.md), [task 05](../docs/tasks/05-menu-and-wasd.md), [task 06](../docs/tasks/06-change-keys.md)
+- Menu: [spec](../docs/specs/2026-12-29-menu-and-controls.md), [task 05](../docs/tasks/05-menu-and-wasd.md), [task 06](../docs/tasks/06-change-keys.md), [task 07](../docs/tasks/07-touch-size.md)

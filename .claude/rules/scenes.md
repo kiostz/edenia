@@ -25,6 +25,7 @@ From Godot 4.8's TSCN file format and project settings pages, and Godot's "UID c
 
 - Never write or change a `uid://` value by hand; Godot makes them. A new `ext_resource` may give only `path` and let the editor add the UID on save.
 - A script's `.uid` file (`player.gd.uid`) moves, renames and is deleted with its script, and is always committed. Without it a clone falls back to paths, with warnings.
+- Build scenes and resources in the editor, or with a temporary editor plugin in a copy of the project (`--headless --editor`); saving from a `--headless --script` run drops their `uid`.
 
 ## `project.godot`
 

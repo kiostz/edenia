@@ -1,9 +1,12 @@
 [gd_scene format=3 uid="uid://c1ju0ctbvbvh0"]
 
 [ext_resource type="Script" uid="uid://tybab4eqerk5" path="res://world/level_hud.gd" id="1_4rb02"]
+[ext_resource type="Script" uid="uid://rvfdjct4e8dq" path="res://world/touch_controls.gd" id="2_h487c"]
 [ext_resource type="Texture2D" uid="uid://cj781ek1pebym" path="res://player/sprites/jump_button.png" id="2_i816l"]
 [ext_resource type="PackedScene" uid="uid://d35dl2u4s7jed" path="res://chat/chat_field.tscn" id="3_iu4na"]
+[ext_resource type="Resource" uid="uid://dekyibq1sdeyc" path="res://world/touch_tuning.tres" id="3_lxbov"]
 [ext_resource type="PackedScene" uid="uid://cu68apcwq0lhn" path="res://chat/chat_panel.tscn" id="4_dnr8s"]
+[ext_resource type="Script" uid="uid://q40bvbgf8n82" path="res://world/touch_joystick.gd" id="4_iuvjt"]
 [ext_resource type="PackedScene" uid="uid://ccfhugj1a7los" path="res://ui/top_bar.tscn" id="5_h487c"]
 [ext_resource type="PackedScene" uid="uid://cjct0rj33r4id" path="res://ui/game_menu.tscn" id="6_menu"]
 
@@ -11,17 +14,13 @@
 script = ExtResource("1_4rb02")
 
 [node name="TouchControls" type="CanvasLayer" parent="." unique_id=968776468]
+script = ExtResource("2_h487c")
+tuning = ExtResource("3_lxbov")
 
 [node name="VirtualJoystick" type="VirtualJoystick" parent="TouchControls" unique_id=1604613682]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 2.0
 offset_top = 447.0
-offset_right = -731.0
-offset_bottom = -2.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_right = 421.0
+offset_bottom = 648.0
 joystick_mode = 1
 joystick_size = 69.0
 action_left = &"move_left"
@@ -29,6 +28,7 @@ action_right = &"move_right"
 action_up = &"move_up"
 action_down = &"move_down"
 visibility_mode = 1
+script = ExtResource("4_iuvjt")
 
 [node name="JumpCorner" type="Control" parent="TouchControls" unique_id=179163415]
 layout_mode = 3

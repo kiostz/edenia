@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bqiu07wfgika4"]
+
+[ext_resource type="Script" uid="uid://dnmhiljm0ktcy" path="res://world/testplay_phone.gd" id="1_q70lp"]
+[ext_resource type="PackedScene" uid="uid://cao8a5cskno6x" path="res://world/testplay_full_level.tscn" id="2_nwy8u"]
+
+[node name="TestplayPhone" type="Node2D" unique_id=2082554324]
+script = ExtResource("1_q70lp")
+
+[node name="TestplayFullLevel" parent="." unique_id=145442287 instance=ExtResource("2_nwy8u")]

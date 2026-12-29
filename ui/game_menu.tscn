@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://e1y1lq6qu3kl" path="res://ui/game_menu.gd" id="1_scrpt"]
 [ext_resource type="PackedScene" uid="uid://bsdhaga58qt62" path="res://ui/controls_page.tscn" id="2_vthkq"]
+[ext_resource type="PackedScene" uid="uid://br1028b8oeiei" path="res://ui/touch_page.tscn" id="3_5b8aq"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus"]
 draw_center = false
@@ -109,3 +110,6 @@ text = "Quit"
 
 [node name="ControlsPage" parent="Screen/Window" unique_id=355868230 instance=ExtResource("2_vthkq")]
 layout_mode = 2
+
+[node name="TouchPage" parent="Screen" unique_id=1643923816 instance=ExtResource("3_5b8aq")]
+layout_mode = 1

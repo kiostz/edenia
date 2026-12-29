@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="TouchTuning" format=3 uid="uid://dekyibq1sdeyc"]
+
+[ext_resource type="Script" uid="uid://clllsqha5jv56" path="res://world/touch_tuning.gd" id="1_ntxwa"]
+
+[resource]
+script = ExtResource("1_ntxwa")

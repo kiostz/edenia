@@ -1,0 +1,116 @@
+[gd_scene format=3 uid="uid://br1028b8oeiei"]
+
+[ext_resource type="Script" uid="uid://bexk2sd8keqof" path="res://ui/touch_page.gd" id="1_hbxuk"]
+[ext_resource type="Script" uid="uid://gecavnhtv378" path="res://ui/touch_slider.gd" id="2_2koms"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2koms"]
+bg_color = Color(1, 1, 1, 1)
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+expand_margin_left = 8.0
+expand_margin_top = 8.0
+expand_margin_right = 8.0
+expand_margin_bottom = 8.0
+
+[sub_resource type="Gradient" id="Gradient_hbxuk"]
+offsets = PackedFloat32Array(0, 0.94, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_2koms"]
+gradient = SubResource("Gradient_hbxuk")
+width = 40
+height = 40
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hr5hq"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.91764706, 0.9529412, 0.87058824, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q2cyq"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.368627, 0.368627, 0.368627, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="Theme" id="Theme_q2cyq"]
+Button/styles/focus = SubResource("StyleBoxFlat_2koms")
+HSlider/icons/grabber = SubResource("GradientTexture2D_2koms")
+HSlider/icons/grabber_highlight = SubResource("GradientTexture2D_2koms")
+HSlider/styles/grabber_area = SubResource("StyleBoxFlat_hr5hq")
+HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_hr5hq")
+HSlider/styles/slider = SubResource("StyleBoxFlat_q2cyq")
+Label/colors/font_color = Color(1, 1, 1, 1)
+Label/font_sizes/font_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u8iwk"]
+resource_local_to_scene = true
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.172549, 0.172549, 0.172549, 1)
+
+[node name="TouchPage" type="PanelContainer" unique_id=1643923816]
+visible = false
+anchor_right = 1.0
+theme = SubResource("Theme_q2cyq")
+theme_override_styles/panel = SubResource("StyleBoxFlat_u8iwk")
+script = ExtResource("1_hbxuk")
+
+[node name="Row" type="HBoxContainer" parent="." unique_id=1184457941]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="Row" unique_id=1719903267]
+layout_mode = 2
+text = "Size"
+
+[node name="Slider" type="HSlider" parent="Row" unique_id=917196580]
+custom_minimum_size = Vector2(440, 64)
+layout_mode = 2
+focus_neighbor_top = NodePath("../Reset")
+focus_neighbor_bottom = NodePath("../Reset")
+min_value = 75.0
+max_value = 150.0
+step = 5.0
+value = 100.0
+script = ExtResource("2_2koms")
+
+[node name="Percent" type="Label" parent="Row" unique_id=768499190]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "100%"
+
+[node name="Space" type="Control" parent="Row" unique_id=608970945]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Reset" type="Button" parent="Row" unique_id=1810459705]
+custom_minimum_size = Vector2(136, 64)
+layout_mode = 2
+text = "Reset"
+
+[node name="Back" type="Button" parent="Row" unique_id=1356192407]
+custom_minimum_size = Vector2(136, 64)
+layout_mode = 2
+text = "Back"

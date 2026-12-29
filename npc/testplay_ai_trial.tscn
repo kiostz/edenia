@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://npc/testplay_ai_trial.gd" id="1"]
+[ext_resource type="Resource" path="res://npc/kiostz.tres" id="2"]
+[ext_resource type="Resource" path="res://npc/ai_tuning.tres" id="3"]
+[ext_resource type="Resource" path="res://npc/trial_questions.tres" id="4"]
+
+[node name="TestplayAiTrial" type="PanelContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+sheet = ExtResource("2")
+tuning = ExtResource("3")
+questions = ExtResource("4")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 16
+
+[node name="Rows" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Buttons" type="HBoxContainer" parent="Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Small" type="Button" parent="Margin/Rows/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 56)
+text = "Small"
+
+[node name="Large" type="Button" parent="Margin/Rows/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 56)
+text = "Large"
+
+[node name="NewTalk" type="Button" parent="Margin/Rows/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 56)
+text = "New talk"
+
+[node name="Stop" type="Button" parent="Margin/Rows/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 56)
+text = "Stop"
+
+[node name="RunQuestions" type="Button" parent="Margin/Rows/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 56)
+text = "Run 30 questions"
+
+[node name="RunMinutes" type="Button" parent="Margin/Rows/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 56)
+text = "Talk 10 minutes"
+
+[node name="Input" type="HBoxContainer" parent="Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Field" type="LineEdit" parent="Margin/Rows/Input"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+size_flags_horizontal = 3
+placeholder_text = "Ask Kiostz"
+
+[node name="Send" type="Button" parent="Margin/Rows/Input"]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 56)
+text = "Send"
+
+[node name="Status" type="Label" parent="Margin/Rows"]
+layout_mode = 2
+text = "Pick a model"
+autowrap_mode = 3
+
+[node name="Talk" type="RichTextLabel" parent="Margin/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 2
+scroll_following = true
+selection_enabled = true
+
+[node name="Numbers" type="Label" parent="Margin/Rows"]
+layout_mode = 2
+text = " "

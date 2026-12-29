@@ -1,3 +1,9 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Built by addons/local_ai/setup.sh
+/addons/local_ai/windows/
+/addons/local_ai/android/
+/addons/local_ai/local_ai.gdextension
+/addons/local_ai/local_ai.gdextension.uid

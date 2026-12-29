@@ -1,6 +1,6 @@
 # Game plan
 
-**Now:** Tasks 01 to 08 are committed. The first two specs still need their real phone run and Mac low-end run; tasks 05 to 08 need the same, and 05 and 06 a real gamepad. Task 06 also needs a look on a French keyboard.
+**Now:** Tasks 01 to 08 are committed. The first two specs still need their real phone run and Mac low-end run; tasks 05 to 08 need the same, and 05 and 06 a real gamepad. Task 06 also needs a look on a French keyboard. Task 10 works on the PC with the small model; judging its replies, the 10-minute talks and the phone half wait for the user's word. Next: 09 or 11.
 
 ## Next
 
@@ -13,4 +13,6 @@
 | 05 | [Menu that opens and closes, and walking with WASD](tasks/05-menu-and-wasd.md) | [Menu and controls](specs/2026-12-29-menu-and-controls.md) | committed 1d8f155 |
 | 06 | [Change keys on the Controls page, and remember them](tasks/06-change-keys.md) | [Menu and controls](specs/2026-12-29-menu-and-controls.md) | committed 3268dae |
 | 07 | [Touch controls: size, seen on the real ones](tasks/07-touch-size.md) | [Menu and controls](specs/2026-12-29-menu-and-controls.md) | committed bb522b8 |
-| 08 | [Drag the touch controls to another place](tasks/08-drag-touch-controls.md) | [Menu and controls](specs/2026-12-29-menu-and-controls.md) | committed |
+| 08 | [Drag the touch controls to another place](tasks/08-drag-touch-controls.md) | [Menu and controls](specs/2026-12-29-menu-and-controls.md) | committed d3de152 |
+| 10 | [AI trial: talk to Kiostz on a test screen, two models compared, with our own add-on](tasks/10-ai-trial.md), on the PC and then an Android phone (the phone half needs the first Android build) | [Kiostz](specs/2026-12-29-npc-kiostz.md) | building |
+| 11 | Kiostz on the map: Talk button, talk, bubbles, summary and written replies (needs a model that passed the trial) | [Kiostz](specs/2026-12-29-npc-kiostz.md) | outline |

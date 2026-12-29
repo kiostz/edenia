@@ -4,7 +4,7 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 
 ## The game
 
-- Engine: Godot 4.8 stable, GDScript only. Check an API against the 4.8 docs (docs.godotengine.org/en/4.8) before using it.
+- Engine: Godot 4.8 stable, GDScript only, except the C++ add-on that runs the AI model ([0009](docs/adr/0009-own-ai-add-on.md)). Check an API against the 4.8 docs (docs.godotengine.org/en/4.8) before using it.
 - Renderer: GL Compatibility on desktop and mobile (`renderer/rendering_method` and its `.mobile` override). 3D physics: Jolt.
 - Platforms: desktop and mobile. Every feature settles both desktop and touch controls.
 
@@ -21,7 +21,7 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 - Grouped by feature: `<feature>/` holds that feature's scenes, scripts, `Resource` files and tests (for example `player/`, `combat/`, `ui/`). Code moves to a shared folder only once two features need it.
 - `<feature>/test/`: that feature's automatic checks and load tests, named `test_<what>.tscn` (`test_load_<what>.tscn` for load tests). People don't open these.
 - `testplay_<what>.tscn`, in a feature's folder: a map a person opens to try the game by hand.
-- Third-party code in `addons/`.
+- Third-party code and our C++ add-on in `addons/`.
 - snake_case for folder and file names; PascalCase for node names and `class_name`.
 - `docs/`: game specs, ADRs, the game's plan and backlog (`docs/index.md`). Godot skips it (`.gdignore`).
 - `<feature>/AGENTS.md`: the feature's page; read it before changing the feature. About one screen, with these headings: Files, How it works, Used by other features, Decisions, Scaling, More (links to its spec, ADRs and tasks); `player/AGENTS.md` is the example. A change to the feature updates its page in the same commit. `<feature>/CLAUDE.md` holds only `@AGENTS.md`, so Claude Code loads the page when it opens a file there.

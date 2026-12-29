@@ -1,0 +1,19 @@
+[configuration]
+
+entry_symbol = "local_ai_init"
+compatibility_minimum = 4.8
+reloadable = false
+
+[libraries]
+
+windows.x86_64 = "res://addons/local_ai/windows/local_ai.dll"
+android.arm64 = "res://addons/local_ai/android/local_ai.so"
+
+[dependencies]
+
+windows.x86_64 = {
+@WINDOWS@
+}
+android.arm64 = {
+@ANDROID@
+}

@@ -345,6 +345,9 @@ func _check_standing_still() -> void:
 
 
 func _check_open_in_the_air() -> void:
+	# A jump press right after the controls come back is ignored.
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	_key(KEY_RIGHT, true)
 	_key(KEY_SPACE, true)
 	await get_tree().physics_frame

@@ -1,44 +1,59 @@
 # ui
 
-The dark bar across the top of the screen. Dragging it down makes room for a panel above it (today the chat list); it also holds the on-screen buttons.
+The dark bar across the top of the screen, and the menu in the middle. Dragging the bar down makes room for a panel above it (today the chat list); it also holds the on-screen buttons.
 
 ## Files
 
-- `top_bar.tscn`, `top_bar.gd`: `TopBar`, the bar with its chat button, tap and drag, and the height of the panel above it. Place it in a level.
+- `top_bar.tscn`, `top_bar.gd`: `TopBar`, the bar with its menu and chat buttons, tap and drag, and the height of the panel above it. Place it in a level.
+- `game_menu.tscn`, `game_menu.gd`: `GameMenu`, the window with Resume and Quit. Place it in a level.
 - `top_bar_tuning.gd` / `top_bar_tuning.tres`: bar height, when a press becomes a drag, first height, and the lowest height that is remembered. Change numbers here, never in code.
 - `safe_area.gd`: `SafeArea`, the space to keep free at each screen edge for a phone's notch. No nodes.
-- `test/test_top_bar.tscn`, `test/test_top_bar.gd`: automatic checks with a simulated mouse, on the real map with chat and touch controls. A wrong result prints an error. Fingers aren't covered: they need a real window.
+- `test/test_top_bar.tscn`, `test/test_top_bar.gd`: automatic checks with a simulated mouse, on the real map with chat and touch controls. A wrong result prints an error. Fingers aren't covered here.
+- `test/test_game_menu.tscn`, `test/test_game_menu.gd`: the same for the menu, with simulated keys, gamepad, mouse and fingers, and for walking and jumping around it. A real quit, resizing and the look need a real window.
 
 ## How it works
 
-- `TopBar` knows nothing about chat. It reports `chat_pressed` and `moved`; the scene that holds it places the panel and opens the field (`world/level_hud.gd`).
+- `TopBar` knows nothing about chat. It reports `menu_pressed`, `chat_pressed` and `moved`; the scene that holds it places the panel and opens the menu and the field (`world/level_hud.gd`).
 - Two heights are kept apart: the one the player chose, and the one that fits now. `set_lowest()` limits only the second, so the panel returns by itself after typing.
 - `moved` comes once per change of the bar, the view or the safe area. `TopBar` is ready before its parent, so the parent calls its own handler once at the start.
 - Under 12 pixels a press is a tap. From 12 on it is a drag until release, and the bar sends `NOTIFICATION_SCROLL_BEGIN`, as Godot's `ScrollContainer` does, so a button under the pointer doesn't fire.
 - Pointer positions are measured from the bar, which moves along. Past a limit, the bar waits until the pointer is back where it grabbed it.
 - One pointer at a time; others are ignored. Mouse events that Godot makes from the first finger are ignored too, or each move would count twice.
 - A new button goes in `Bar/Buttons`, with mouse filter Pass and no focus. Pass lets a drag start on it; a focused button would react to Enter and Space.
-- The bar and panel are on canvas layer 3, above the game, the touch controls (1) and the text field (2).
+- The bar and panel are on canvas layer 3, above the game, the touch controls (1) and the text field (2). The menu is on layer 4, so it takes every press while open.
+- `GameMenu` knows nothing about the game either. It reports `opened_changed` and `quit_chosen`; the game keeps running behind it.
+- Esc and Start (`menu`) open and close it, from unhandled input: a text field being typed in uses up Esc itself, so the first Esc only closes the field. Esc is also in `ui_cancel`, so `menu` is tested first.
+- A press outside the window closes it when let go, by the same finger. Closed on the way down, the same press reached the menu button and opened it again.
+- Opened by key or gamepad, Resume has the focus. Opened by mouse or finger nothing has, so Enter presses nothing until Up, Down or Tab. Godot moves the highlight and presses the button with the `ui_*` actions.
+- A focused button doesn't use up Enter, so `world/level_hud.gd` also keeps the chat field closed while the menu is open.
+- Quit shows on Windows, macOS and Linux only; the window shrinks without it.
 
 ## Used by other features
 
-- `world/level_hud.tscn` holds the `TopBar` and connects it ([its page](../world/AGENTS.md)).
+- `world/level_hud.tscn` holds the `TopBar` and the `GameMenu`, and connects them ([its page](../world/AGENTS.md)).
 - `ChatPanel` of [chat](../chat/AGENTS.md) uses `SafeArea`; the bar uses chat's button picture.
 
 ## Decisions
 
 - The bar moves with the chat, stays where it is let go, and is as wide as the screen ([mockup](../docs/mockups/2026-12-29-top-bar.html)). Cost if wrong: the panel gets its own handle, or snapping. (2026-12-29)
-- Only the chat button for now; the left end is kept for the menu, and the space beside the button for coins. Cost if wrong: none. (2026-12-29)
+- The menu button is at the left end, the chat button at the right; the space beside the chat button is kept for coins. Cost if wrong: none. (2026-12-29)
 - 40 pixels high, with a chat button of 80 by 30 ([mockup](../docs/mockups/2026-12-29-bar-height.html), B), after the user played it at 64. The button takes a press over the bar's full height. That is about 24 points on a phone, below the 44 to 48 phone makers advise. Cost if wrong, seen as missed presses on a phone: one number and the button's picture. (2026-12-29)
 - A tap is under 12 pixels of movement. Cost if wrong: one number. (2026-12-29)
 - A tall panel shrinks while typing and then returns to its height ([mockup](../docs/mockups/2026-12-29-bar-messages-and-typing.html), question 2). The player can read while answering. Cost if wrong: remove the limit. (2026-12-29)
 - Default: dragging or tapping the bar while typing keeps the text; the chat button cancels. Cost if wrong: one connection. (2026-12-29)
 - Default: heights below 40 are not remembered for the next tap. Cost if wrong: one number. (2026-12-29)
+- The menu is a window in the middle, with Resume and Quit; Esc, the menu button and Start open it; the game keeps running; Quit doesn't ask ([spec](../docs/specs/2026-12-29-menu-and-controls.md)). Cost if wrong: small changes; a pause only works for a single player. (2026-12-29)
+- Everything behind the menu is dimmed, the top bar included ([mockup](../docs/mockups/2026-12-29-menu-bar-dimmed.html), A). Cost if wrong: one number. (2026-12-29)
+- Gamepad A confirms and B goes back, in Godot's own menu actions ([0006](../docs/adr/0006-gamepad-buttons-in-menus.md)). Cost if wrong: two lines in the input map. (2026-12-29)
+- Default: a press outside closes the menu when let go; no highlight when opened by mouse or finger; the menu button is 80 wide and as high as the bar; the window is 400 wide. Cost if wrong: one condition or number each. (2026-12-29)
 
 ## Scaling
 
 One bar, without `_process`: it costs nothing while nothing moves. Moving it costs what the panel above needs ([chat](../chat/AGENTS.md)). Frame time on phones, the notch, and the phone's own swipe from the top: NOT MEASURED.
 
+One menu, without `_process`. Its column holds 6 buttons in the lowest view (648 pixels); from 7 on, put them in a `ScrollContainer`.
+
 ## More
 
 - [Spec](../docs/specs/2026-12-29-chat-and-top-bar.md), [task 04](../docs/tasks/04-top-bar-and-chat-panel.md)
+- Menu: [spec](../docs/specs/2026-12-29-menu-and-controls.md), [task 05](../docs/tasks/05-menu-and-wasd.md)

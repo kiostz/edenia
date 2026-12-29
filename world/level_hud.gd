@@ -1,7 +1,7 @@
 class_name LevelHud
 extends Node
-## The on-screen controls of a level: top bar, chat and touch controls. Connects them to
-## each other and to the player. A level gives it the player and stands it below the
+## The on-screen controls of a level: top bar, menu, chat and touch controls. Connects
+## them to each other and to the player. A level gives it the player and stands it below the
 ## player in the scene, so the player is ready first.
 
 ## The closed bar covers another part of the top of the screen, in view pixels: a notch
@@ -19,6 +19,7 @@ var _covered: float = 0.0
 @onready var _chat_field: ChatField = $ChatField
 @onready var _chat_panel: ChatPanel = $ChatPanel
 @onready var _top_bar: TopBar = $TopBar
+@onready var _menu: GameMenu = $GameMenu
 
 
 func _ready() -> void:
@@ -27,9 +28,21 @@ func _ready() -> void:
 	_chat_field.message_posted.connect(_on_chat_message_posted)
 	_chat_field.space_changed.connect(_top_bar.set_lowest)
 	_top_bar.chat_pressed.connect(_chat_field.toggle)
+	_top_bar.menu_pressed.connect(_menu.open.bind(false))
+	_menu.opened_changed.connect(_on_menu_opened_changed)
+	_menu.quit_chosen.connect(get_tree().quit)
 	_top_bar.moved.connect(_on_top_bar_moved)
 	# The bar found its place before anything was connected.
 	_on_top_bar_moved()
+
+
+func _notification(what: int) -> void:
+	# Android's back button.
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		if _is_typing:
+			_chat_field.toggle()
+		else:
+			_menu.go_back()
 
 
 ## Height of the strip at the top of the view that the closed bar covers, notch included.
@@ -48,7 +61,17 @@ func _on_top_bar_moved() -> void:
 
 func _on_chat_typing_changed(typing: bool) -> void:
 	_is_typing = typing
-	player.set_controls_enabled(not typing)
+	_update_controls()
+
+
+func _on_menu_opened_changed(open: bool) -> void:
+	_chat_field.set_enabled(not open)
+	_update_controls()
+
+
+## The one place that switches the controls: typing and the menu each keep them off.
+func _update_controls() -> void:
+	player.set_controls_enabled(not _is_typing and not _menu.is_open())
 	_update_touch_controls.call_deferred()
 
 
@@ -57,10 +80,12 @@ func _on_chat_message_posted(_sender_id: int, text: String) -> void:
 	_chat_panel.add_message(ChatPanel.LOCAL_NAME, text)
 
 
-## Hidden while typing, and while the bar covers part of the jump button: a
+## Hidden while typing, behind the menu, and while the bar covers part of the jump button: a
 ## `TouchScreenButton` also reacts to a press on something above it. Called deferred:
 ## hidden in the middle of a touch, the joystick would let go of the finger holding it.
 func _update_touch_controls() -> void:
 	_touch_controls.visible = (
-		not _is_typing and _top_bar.bottom() <= _jump_button.global_position.y
+		not _is_typing
+		and not _menu.is_open()
+		and _top_bar.bottom() <= _jump_button.global_position.y
 	)

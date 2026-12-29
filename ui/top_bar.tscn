@@ -65,7 +65,54 @@ offset_left = 16.0
 offset_right = -16.0
 grow_horizontal = 2
 grow_vertical = 2
-alignment = 2
+
+[node name="MenuButton" type="Button" parent="Bar/Buttons" unique_id=1229125392]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxEmpty_button")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_button")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_button")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_button")
+
+[node name="LineTop" type="ColorRect" parent="Bar/Buttons/MenuButton" unique_id=984450733]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -11.0
+offset_right = 36.0
+offset_bottom = -7.0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LineMiddle" type="ColorRect" parent="Bar/Buttons/MenuButton" unique_id=1261354483]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -2.0
+offset_right = 36.0
+offset_bottom = 2.0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LineBottom" type="ColorRect" parent="Bar/Buttons/MenuButton" unique_id=2124749038]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = 7.0
+offset_right = 36.0
+offset_bottom = 11.0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Space" type="Control" parent="Bar/Buttons" unique_id=701083967]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
 
 [node name="ChatButton" type="Button" parent="Bar/Buttons" unique_id=1352269059]
 custom_minimum_size = Vector2(80, 0)

@@ -7,6 +7,9 @@ How a feature works now is on its own page, `<feature>/AGENTS.md`, not here. Gam
 - `adr/0001-jump-input-action.md` — jump gets its own input action.
 - `adr/0002-map-objects-as-tiles.md` — map objects are tiles with a height.
 - `adr/0003-chat-input-action.md` — Enter opens and sends chat, as its own input action.
+- `adr/0004-movement-and-menu-actions.md` — walking gets its own input actions; Esc and Start open the menu.
+- `adr/0005-settings-file-and-autoload.md` — settings have their own file and one autoload.
+- `adr/0006-gamepad-buttons-in-menus.md` — gamepad A confirms and B goes back in menus.
 - `plan.md` — the game's slices in build order.
 - `tasks/` — one build task per slice.
 - `mockups/` — pictures the user picked from, linked from the ruling they belong to.

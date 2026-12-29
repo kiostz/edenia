@@ -25,6 +25,11 @@ var sender_id: int = 1
 ## The one thing that decides whether the player is typing. Set before touching the
 ## field, because hiding the field reports the end of editing.
 var _open: bool = false
+## While false the field stays closed, whatever is pressed.
+var _enabled: bool = true
+## A key held since before the field opened may still repeat. The system repeats only the
+## key pressed last, so the first new press ends that.
+var _held_before: bool = false
 ## Last height of the phone's keyboard, in window pixels.
 var _keyboard: int = 0
 ## The last `space_changed`.
@@ -62,9 +67,21 @@ func _process(_delta: float) -> void:
 	follow_keyboard(DisplayServer.virtual_keyboard_get_height() if _has_keyboard else 0)
 
 
+func _input(event: InputEvent) -> void:
+	if not _open or not _held_before:
+		return
+	var key: InputEventKey = event as InputEventKey
+	if key == null or not key.pressed:
+		return
+	if key.echo:
+		get_viewport().set_input_as_handled()
+	else:
+		_held_before = false
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	# False for the repeats of a held key.
-	if not _open and event.is_action_pressed(&"chat"):
+	if _enabled and not _open and event.is_action_pressed(&"chat"):
 		get_viewport().set_input_as_handled()
 		_open_field()
 
@@ -75,6 +92,14 @@ func toggle() -> void:
 		_close()
 	else:
 		_open_field()
+
+
+## Off closes an open field, throwing the text away, and keeps it closed. On only allows
+## opening it again.
+func set_enabled(enabled: bool) -> void:
+	_enabled = enabled
+	if not enabled:
+		_close()
 
 
 ## Keeps the row above a phone keyboard `height` window pixels high. A keyboard that
@@ -91,9 +116,10 @@ func follow_keyboard(height: int) -> void:
 
 
 func _open_field() -> void:
-	if _open:
+	if _open or not _enabled:
 		return
 	_open = true
+	_held_before = true
 	_keyboard = 0
 	_field.clear()
 	_typing.show()

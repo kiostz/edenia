@@ -16,6 +16,8 @@ The player types a message and sees it in a bubble over their head. Earlier mess
 ## How it works
 
 - Open: the `chat` action (Enter, keypad Enter) from unhandled key input, or `toggle()`, which the chat button in the top bar calls. Send: Enter or Send. Cancel: Esc, a touch outside the row, or closing the phone's keyboard, or `toggle()` again. A mouse click outside does nothing.
+- `set_enabled(false)` throws the text away and keeps the field closed, whatever is pressed. The menu needs it.
+- A walking key held since before the field opened keeps repeating. Those repeats are dropped until the next new key press, or a `w` would end up in the text.
 - `ChatField` reports `typing_changed`, `message_posted(sender_id, text)` and `space_changed(bottom)`: how far down other controls may reach. It never refers to the player, the panel or the top bar: the scene that holds them connects them (`world/level_hud.gd`).
 - `_open` decides everything and is set before the field is touched, because hiding the field also reports the end of editing.
 - The field starts editing explicitly. With a direction held, Godot focuses a `LineEdit` without starting to edit, so a walking player could not type.
@@ -50,6 +52,7 @@ The player types a message and sees it in a bubble over their head. Earlier mess
 - Default: panel text size 20 on a background of 85% strength. Cost if wrong: one number each. (2026-12-29)
 - Not checked on a phone yet; the user tests that later. Cost if wrong: rework of the field if a phone's keyboard covers it. (2026-12-29)
 - Default: a finger that stays on the joystick while typing walks on after closing, like a held arrow key. Cost if wrong: code that tracks that finger. (2026-12-29)
+- Esc while typing only closes the field; the menu button and Start close it and open the menu. The text is thrown away each time. Cost if wrong: keep the text for the next time. (2026-12-29)
 
 ## Scaling
 
@@ -66,4 +69,4 @@ Changing the height breaks first, because Godot lays out all the text again. Bef
 
 ## More
 
-- [Spec](../docs/specs/2026-12-29-chat-and-top-bar.md), [task 03](../docs/tasks/03-type-and-see-a-bubble.md), [task 04](../docs/tasks/04-top-bar-and-chat-panel.md)
+- [Spec](../docs/specs/2026-12-29-chat-and-top-bar.md), [task 03](../docs/tasks/03-type-and-see-a-bubble.md), [task 04](../docs/tasks/04-top-bar-and-chat-panel.md), with the menu: [task 05](../docs/tasks/05-menu-and-wasd.md)

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>menu shape and controls page</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css"><style>:root{color-scheme:light;--font-sans:system-ui,sans-serif;--text-primary:#191919;--text-secondary:#666;--text-danger:#A32D2D;--border:#ddd}body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#191919}h3{font-size:16px;font-weight:500}button,input{font:inherit;padding:6px 10px;border:1px solid #bbb;border-radius:8px;background:#fff}.sr-only{position:absolute;left:-9999px}</style></head>
+<body>
+<h2 class="sr-only">Mockups of three menu shapes, and of a controls page with key settings and a phone preview whose size and side can be changed.</h2>
+<style>
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 1.5rem}
+.g p{margin:6px 0 0;font-size:14px;color:var(--text-secondary)}
+.m svg{width:100%;display:block;border-radius:12px}
+.m text{font-family:var(--font-sans);font-size:15px;fill:#ffffff}
+.k{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:0.5px solid var(--border);font-size:14px}
+.k span{background:var(--bg-neutral);border-radius:6px;padding:3px 10px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="bg"><rect width="320" height="180" fill="#5C805C"/><ellipse cx="160" cy="124" rx="12" ry="4" fill="#27500A"/><rect x="152" y="102" width="16" height="20" fill="#185FA5"/><rect x="152" y="86" width="16" height="16" fill="#F5C4B3"/><rect x="151" y="83" width="18" height="6" fill="#633806"/><rect width="320" height="20" fill="#2C2C2C"/><path d="M10 6h14M10 10h14M10 14h14" stroke="#ffffff" stroke-width="2"/><rect x="276" y="4" width="36" height="12" rx="3" fill="#ffffff"/></g>
+</defs></svg>
+<h3>1. What shape is the menu?</h3>
+<div class="g m">
+<div><svg viewBox="0 0 320 180" role="img"><title>A window in the middle with Resume, Controls and Quit</title><use href="#bg"/><rect y="20" width="320" height="160" fill="#2C2C2C" opacity=".45"/><rect x="90" y="36" width="140" height="130" rx="10" fill="#2C2C2C"/><g fill="#5E5E5E"><rect x="104" y="50" width="112" height="28" rx="6"/><rect x="104" y="86" width="112" height="28" rx="6"/><rect x="104" y="122" width="112" height="28" rx="6"/></g><g text-anchor="middle"><text x="160" y="69">Resume</text><text x="160" y="105">Controls</text><text x="160" y="141">Quit</text></g></svg><p>Window in the middle (my pick)</p></div>
+<div><svg viewBox="0 0 320 180" role="img"><title>A drawer from the left side</title><use href="#bg"/><rect y="20" width="112" height="160" fill="#2C2C2C"/><text x="14" y="52">Resume</text><text x="14" y="84">Controls</text><text x="14" y="116">Quit</text></svg><p>Drawer from the left</p></div>
+<div><svg viewBox="0 0 320 180" role="img"><title>A full screen menu</title><rect width="320" height="180" fill="#2C2C2C"/><g text-anchor="middle"><text x="160" y="62">Resume</text><text x="160" y="98">Controls</text><text x="160" y="134">Quit</text></g></svg><p>Full screen</p></div>
+</div>
+<h3>2. How much can players change?</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
+<div>
+<p style="margin:0 0 6px;font-size:14px;color:var(--text-secondary)">Keys on a computer: click one, then press the new key</p>
+<div class="k">Walk up<span>W or ↑</span></div><div class="k">Walk left<span>A or ←</span></div><div class="k">Walk down<span>S or ↓</span></div><div class="k">Walk right<span>D or →</span></div><div class="k">Jump<span>Space</span></div><div class="k">Chat<span>Enter</span></div>
+</div>
+<div class="m">
+<p style="margin:0 0 6px;font-size:14px;color:var(--text-secondary)">Touch on a phone: size and side</p>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button data-s="0.75" aria-pressed="false">Small</button><button data-s="1" aria-pressed="true">Normal</button><button data-s="1.35" aria-pressed="false">Large</button><button id="sw" aria-pressed="false">Swap sides</button></div>
+<svg viewBox="0 0 320 180" role="img"><title>Phone preview with joystick and jump button</title><use href="#bg"/><g id="jo"><circle r="26" fill="#ffffff" opacity=".3"/><circle r="12" fill="#ffffff" opacity=".7"/></g><g id="ju"><circle r="20" fill="#ffffff" opacity=".85"/><text text-anchor="middle" y="4" style="fill:#2C2C2C;font-size:12px">Jump</text></g></svg>
+</div>
+</div>
+<script>
+(function(){
+let s=1,w=false;const j=document.getElementById('jo'),u=document.getElementById('ju'),b=document.getElementById('sw'),q=document.querySelectorAll('[data-s]');
+function d(){j.setAttribute('transform','translate('+(w?272:48)+',132) scale('+s+')');u.setAttribute('transform','translate('+(w?48:272)+',138) scale('+s+')');q.forEach(e=>{const o=+e.dataset.s===s;e.setAttribute('aria-pressed',o);e.style.borderWidth=o?'2px':''});b.setAttribute('aria-pressed',w);b.style.borderWidth=w?'2px':''}
+q.forEach(e=>e.onclick=()=>{s=+e.dataset.s;d()});b.onclick=()=>{w=!w;d()};d();
+})();
+</script>
+</body>
+</html>

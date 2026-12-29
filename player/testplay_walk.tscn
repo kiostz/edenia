@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://d3c4kinu24k8d"]
 
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="1_v2q8t"]
+[ext_resource type="PackedScene" uid="uid://ubkuftqcbn7s" path="res://player/player.tscn" id="1_v2q8t"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_3x7e8"]
 normal = Vector2(1, 0)
@@ -56,4 +56,8 @@ grow_horizontal = 2
 grow_vertical = 2
 joystick_mode = 1
 joystick_size = 69.0
+action_left = &"move_left"
+action_right = &"move_right"
+action_up = &"move_up"
+action_down = &"move_down"
 visibility_mode = 1

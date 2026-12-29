@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://d35dl2u4s7jed" path="res://chat/chat_field.tscn" id="3_iu4na"]
 [ext_resource type="PackedScene" uid="uid://cu68apcwq0lhn" path="res://chat/chat_panel.tscn" id="4_dnr8s"]
 [ext_resource type="PackedScene" uid="uid://ccfhugj1a7los" path="res://ui/top_bar.tscn" id="5_h487c"]
+[ext_resource type="PackedScene" uid="uid://cjct0rj33r4id" path="res://ui/game_menu.tscn" id="6_menu"]
 
 [node name="LevelHud" type="Node" unique_id=1701815755]
 script = ExtResource("1_4rb02")
@@ -23,6 +24,10 @@ grow_horizontal = 2
 grow_vertical = 2
 joystick_mode = 1
 joystick_size = 69.0
+action_left = &"move_left"
+action_right = &"move_right"
+action_up = &"move_up"
+action_down = &"move_down"
 visibility_mode = 1
 
 [node name="JumpCorner" type="Control" parent="TouchControls" unique_id=179163415]
@@ -47,3 +52,5 @@ visibility_mode = 1
 [node name="ChatPanel" parent="." unique_id=1349628844 instance=ExtResource("4_dnr8s")]
 
 [node name="TopBar" parent="." unique_id=1600961753 instance=ExtResource("5_h487c")]
+
+[node name="GameMenu" parent="." unique_id=217317339 instance=ExtResource("6_menu")]

@@ -21,6 +21,9 @@ const DIRECTION_STEP: float = TAU / 8.0
 const SOUTH: int = 2
 ## Frame of the jump animation held while falling off an object.
 const FALL_FRAME: int = 4
+## Ticks after the controls come back in which a jump press doesn't count, besides the
+## one they come back in: the key that pressed a menu button is also the jump key.
+const JUMP_WAIT: int = 1
 
 @export var tuning: PlayerTuning
 
@@ -31,6 +34,8 @@ var _direction: int = SOUTH
 var _sliding_off: bool = false
 var _jump_animation_speed: float = 1.0
 var _controls_enabled: bool = true
+## Physics tick in which the controls last came back.
+var _controls_back_at: int = -JUMP_WAIT - 1
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _shadow: Sprite2D = $Shadow
@@ -56,10 +61,11 @@ func _physics_process(delta: float) -> void:
 	if not _controls_enabled:
 		tick(delta, Vector2.ZERO, false)
 		return
+	var may_jump: bool = Engine.get_physics_frames() - _controls_back_at > JUMP_WAIT
 	tick(
 		delta,
-		Input.get_vector(&"ui_left", &"ui_right", &"ui_up", &"ui_down"),
-		Input.is_action_just_pressed(&"jump")
+		Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"),
+		may_jump and Input.is_action_just_pressed(&"jump")
 	)
 
 
@@ -117,8 +123,10 @@ func set_bubble_top_margin(margin: float) -> void:
 
 
 ## Switches the player's own input on or off. While off the player stands still, but a
-## jump in the air finishes.
+## jump in the air finishes. Right after they come back, a jump press is still ignored.
 func set_controls_enabled(enabled: bool) -> void:
+	if enabled and not _controls_enabled:
+		_controls_back_at = Engine.get_physics_frames()
 	_controls_enabled = enabled
 
 

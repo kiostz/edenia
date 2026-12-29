@@ -6,6 +6,7 @@ extends CanvasLayer
 
 ## The bar, the screen or its safe area changed: ask for the new places.
 signal moved
+signal menu_pressed
 signal chat_pressed
 
 enum State { IDLE, PRESSED, DRAGGING }
@@ -39,6 +40,7 @@ var _on_button: bool = false
 @onready var _cap: ColorRect = $Cap
 @onready var _bar: Panel = $Bar
 @onready var _buttons: HBoxContainer = $Bar/Buttons
+@onready var _menu_button: Button = $Bar/Buttons/MenuButton
 @onready var _chat_button: Button = $Bar/Buttons/ChatButton
 
 
@@ -46,6 +48,7 @@ func _ready() -> void:
 	_remembered = tuning.first_height
 	_bar.offset_bottom = tuning.bar_height
 	_bar.gui_input.connect(_on_bar_gui_input)
+	_menu_button.pressed.connect(menu_pressed.emit)
 	_chat_button.pressed.connect(chat_pressed.emit)
 	get_viewport().size_changed.connect(_on_view_size_changed)
 	_on_view_size_changed()

@@ -4,7 +4,7 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 
 ## The game
 
-- Engine: Godot 4.8 (4.8 beta 3 now), GDScript only. Check an API against the 4.8 docs (docs.godotengine.org/en/4.8) before using it.
+- Engine: Godot 4.8 stable, GDScript only. Check an API against the 4.8 docs (docs.godotengine.org/en/4.8) before using it.
 - Renderer: GL Compatibility on desktop and mobile (`renderer/rendering_method` and its `.mobile` override). 3D physics: Jolt.
 - Platforms: desktop and mobile. Every feature settles both desktop and touch controls.
 
@@ -19,6 +19,7 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 ## Folder layout
 
 - Grouped by feature: `<feature>/` holds that feature's scenes, scripts, `Resource` files and tests (for example `player/`, `combat/`, `ui/`). Code moves to a shared folder only once two features need it.
+- Test scenes stay in their feature's folder, named `test_<what>.tscn`.
 - Third-party code in `addons/`.
 - snake_case for folder and file names; PascalCase for node names and `class_name`.
 - `docs/`: game specs, ADRs, the game's plan and backlog (`docs/index.md`). Godot skips it (`.gdignore`).
@@ -27,7 +28,7 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 
 ## Commands
 
-`GODOT` = the Godot 4.8 binary (macOS: `/Applications/Godot.app/Contents/MacOS/Godot`). Run from the folder that holds `edenia/`, or use `--path .` inside it.
+`GODOT` = the Godot 4.8 binary (macOS: `/Applications/Godot.app/Contents/MacOS/Godot`; Windows: wherever you unpacked it). Run from the folder that holds `edenia/`, or use `--path .` inside it.
 
 - Parse check one script: `"$GODOT" --headless --path edenia --check-only --script res://<path>.gd`. Clean: only the version line. Bad: `SCRIPT ERROR: Parse Error: …`. The exit code is 0 either way, so read the output.
 - Import everything (after any hand edit of `.tscn`, `.tres`, `.uid` or `project.godot`): `"$GODOT" --headless --path edenia --import`, then read the output for `ERROR`.
@@ -45,4 +46,4 @@ Each loads by file type in Claude Code; other tools and people read them directl
 ## Working rules
 
 - Open scenes and project settings in the Godot editor when you can; hand-edit only small, exact changes, then run the import command.
-- One commit per finished, reviewed slice.
+- One commit per finished, checked slice.

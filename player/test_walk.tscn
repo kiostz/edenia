@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://d3c4kinu24k8d"]
+
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="1_v2q8t"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_3x7e8"]
+normal = Vector2(1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_pwb2u"]
+normal = Vector2(-1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_y0tdd"]
+normal = Vector2(0, 1)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_csuf7"]
+
+[node name="TestWalk" type="Node2D" unique_id=1787118685]
+
+[node name="Ground" type="ColorRect" parent="." unique_id=623656262]
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+color = Color(0.36, 0.5, 0.36, 1)
+
+[node name="Walls" type="StaticBody2D" parent="." unique_id=1516267605]
+
+[node name="Left" type="CollisionShape2D" parent="Walls" unique_id=673633543]
+position = Vector2(0, 324)
+shape = SubResource("WorldBoundaryShape2D_3x7e8")
+
+[node name="Right" type="CollisionShape2D" parent="Walls" unique_id=1197064794]
+position = Vector2(1152, 324)
+shape = SubResource("WorldBoundaryShape2D_pwb2u")
+
+[node name="Top" type="CollisionShape2D" parent="Walls" unique_id=1855750714]
+position = Vector2(576, 0)
+shape = SubResource("WorldBoundaryShape2D_y0tdd")
+
+[node name="Bottom" type="CollisionShape2D" parent="Walls" unique_id=1917707390]
+position = Vector2(576, 648)
+shape = SubResource("WorldBoundaryShape2D_csuf7")
+
+[node name="Player" parent="." unique_id=684627120 instance=ExtResource("1_v2q8t")]
+position = Vector2(576, 360)
+
+[node name="TouchControls" type="CanvasLayer" parent="." unique_id=1461106042]
+
+[node name="VirtualJoystick" type="VirtualJoystick" parent="TouchControls" unique_id=1807054524]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 447.0
+offset_right = -731.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+joystick_mode = 1
+joystick_size = 69.0
+visibility_mode = 1

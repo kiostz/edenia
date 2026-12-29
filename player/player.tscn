@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://player/player.gd" id="1_g1dw6"]
+[ext_resource type="Resource" path="res://player/player_tuning.tres" id="2_yw30f"]
+[ext_resource type="SpriteFrames" path="res://player/player_frames.tres" id="3_qjkh3"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_g6k8r"]
+radius = 12.0
+
+[node name="Player" type="CharacterBody2D" unique_id=684627120]
+motion_mode = 1
+script = ExtResource("1_g1dw6")
+tuning = ExtResource("2_yw30f")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=628737079]
+texture_filter = 1
+position = Vector2(0, -2)
+scale = Vector2(4, 4)
+sprite_frames = ExtResource("3_qjkh3")
+animation = &"idle_down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1967134838]
+position = Vector2(0, -8)
+shape = SubResource("CircleShape2D_g6k8r")

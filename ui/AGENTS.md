@@ -31,7 +31,7 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - A press outside the window closes it when let go, by the same finger. Closed on the way down, the same press reached the menu button and opened it again.
 - Opened by key or gamepad, Resume has the focus. Opened by mouse or finger nothing has, so Enter presses nothing until Up, Down or Tab. Godot moves the highlight and presses the button with the `ui_*` actions.
 - A focused button doesn't use up Enter, so `world/level_hud.gd` also keeps the chat field closed while the menu is open.
-- `set_phone()` decides what differs on a phone: no Quit, and Controls opens `TouchPage` instead of `ControlsPage`. `GameMenu` calls it at the start; `world/testplay_phone.tscn` and the checks call it again.
+- `set_phone()` decides what differs on a phone: no Quit, and Controls opens `TouchPage` instead of `ControlsPage`. `GameMenu` calls it at the start; `world/testplay_phone.tscn` and the checks call it again. `is_phone()` tells others.
 - `_page` in `GameMenu` is the one thing that says which page is shown: the buttons, `ControlsPage` or `TouchPage`. `go_back()` takes one step: stop waiting, first page, closed. Closing always goes back to the first page.
 - `TouchPage` has no window and no dimming: `world/level_hud.gd` shows the real touch controls below it. `Screen` lets presses beside the bar through meanwhile, so the player can drag them, and a press there closes nothing.
 - `TouchPage` only changes the setting. The slider, the percentage and the controls follow when [settings](../settings/AGENTS.md) reports `changed`. The file is written when a drag ends or the page closes, not at each step.
@@ -45,6 +45,7 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 
 ## Used by other features
 
+- [npc](../npc/AGENTS.md) names keys with `ControlsPage.key_name()`.
 - `world/level_hud.tscn` holds the `TopBar` and the `GameMenu`, and connects them ([its page](../world/AGENTS.md)).
 - `ControlsPage` changes the keys in [settings](../settings/AGENTS.md), and `TouchPage` the size of the touch controls.
 - `ChatPanel` of [chat](../chat/AGENTS.md) and `TouchControls` of [world](../world/AGENTS.md) use `SafeArea`; the bar uses chat's button picture.
@@ -78,7 +79,7 @@ One menu, without `_process`. Its column holds 6 buttons in the lowest view (648
 
 The touch page holds one slider and a hint: beside a notch on both sides, 30 of the 1152 pixels are left, and the hint is left out. A second slider needs a second row. It has no `_process`.
 
-The Controls page has 6 rows and takes 594 of those 648 pixels. With a 7th action, put `Rows` in a `ScrollContainer` with `follow_focus`. It has no `_process`, and listens to input only while a box waits or the chosen key is down.
+The Controls page takes 626 of those 648 pixels. Its 7 rows scroll in 360 of them, so half of the 7th shows that there is more; further actions only make the list longer. It has no `_process`, and listens to input only while a box waits or the chosen key is down.
 
 ## More
 

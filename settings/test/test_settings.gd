@@ -5,8 +5,8 @@ extends Node
 ## never the player's.
 
 const FILE: String = "user://test_settings.cfg"
-const START: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_ENTER]
-const JUMP_ON_J: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_J, KEY_ENTER]
+const START: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_ENTER, KEY_E]
+const JUMP_ON_J: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_J, KEY_ENTER, KEY_E]
 const ARROWS: Dictionary[StringName, Key] = {
 	&"move_up": KEY_UP, &"move_left": KEY_LEFT, &"move_down": KEY_DOWN, &"move_right": KEY_RIGHT,
 }
@@ -124,7 +124,7 @@ func _check_swap() -> void:
 	_changes = 0
 	_expect(_settings.set_key(&"move_up", KEY_SPACE) == &"jump", "the swap names the wrong action")
 	_expect(_changes == 1, "a swap was reported %d times" % _changes)
-	_expect_keys([KEY_SPACE, KEY_A, KEY_S, KEY_D, KEY_W, KEY_ENTER], "walk up on Space")
+	_expect_keys([KEY_SPACE, KEY_A, KEY_S, KEY_D, KEY_W, KEY_ENTER, KEY_E], "walk up on Space")
 	_settings.reset()
 
 
@@ -141,7 +141,7 @@ func _check_reset() -> void:
 	_settings.set_key(&"jump", KEY_J)
 	_settings.set_key(&"move_up", KEY_A)
 	_settings.set_key(&"chat", KEY_J)
-	_expect_keys([KEY_A, KEY_W, KEY_S, KEY_D, KEY_ENTER, KEY_J], "three changes")
+	_expect_keys([KEY_A, KEY_W, KEY_S, KEY_D, KEY_ENTER, KEY_J, KEY_E], "three changes")
 	_changes = 0
 	_settings.reset()
 	_expect_keys(START, "after Reset")
@@ -212,12 +212,14 @@ func _check_files() -> void:
 	_expect_file(HEADER + "jump=74\n", JUMP_ON_J, "only jump")
 	_expect_file(HEADER + "jump=74\nchat=74\n", JUMP_ON_J, "J twice")
 	_expect_file(HEADER + "jump=74\nfly=70\n", JUMP_ON_J, "an unknown action")
-	_expect_file(HEADER + "jump=87\n", [KEY_SPACE, KEY_A, KEY_S, KEY_D, KEY_W, KEY_ENTER], "jump on W")
+	_expect_file(HEADER + "jump=87\n", [KEY_SPACE, KEY_A, KEY_S, KEY_D, KEY_W, KEY_ENTER, KEY_E], "jump on W")
 	_expect_file(
 		HEADER + "jump=87\nmove_up=65\n",
-		[KEY_A, KEY_SPACE, KEY_S, KEY_D, KEY_W, KEY_ENTER],
+		[KEY_A, KEY_SPACE, KEY_S, KEY_D, KEY_W, KEY_ENTER, KEY_E],
 		"a chain of taken keys"
 	)
+	# A file from before `interact`, when E was free to choose.
+	_expect_file(HEADER + "jump=69\n", [KEY_W, KEY_A, KEY_S, KEY_D, KEY_E, KEY_ENTER, KEY_SPACE], "jump on E, no interact")
 	_settings.set_key(&"jump", KEY_K)
 	_delete_file()
 	_changes = 0
@@ -239,7 +241,7 @@ func _expect_file(text: String, keys: Array[Key], what: String) -> void:
 
 
 func _check_written() -> void:
-	var swapped: Array[Key] = [KEY_SPACE, KEY_A, KEY_S, KEY_D, KEY_W, KEY_ENTER]
+	var swapped: Array[Key] = [KEY_SPACE, KEY_A, KEY_S, KEY_D, KEY_W, KEY_ENTER, KEY_E]
 	_settings.set_key(&"move_up", KEY_SPACE)
 	_expect_written(swapped, "a swap")
 	_settings.use_file(FILE)

@@ -1,7 +1,7 @@
 class_name LevelHud
 extends Node
-## The on-screen controls of a level: top bar, menu, chat and touch controls. Connects
-## them to each other and to the player. A level gives it the player and stands it below the
+## The on-screen controls of a level: top bar, menu, chat, touch controls and talking with
+## NPCs. Connects them to each other, to the player and to the NPCs. A level gives it the player and stands it below the
 ## player in the scene, so the player is ready first.
 
 ## The closed bar covers another part of the top of the screen, in view pixels: a notch
@@ -9,18 +9,25 @@ extends Node
 signal covered_top_changed(height: float)
 
 @export var player: Player
+## Everyone in the level who can be talked to.
+@export var npcs: Array[Npc] = []
 
 var _is_typing: bool = false
 ## The menu shows the real touch controls below its touch page.
 var _is_touch_page_open: bool = false
 ## The last value the level knows: from `covered_top_changed`, or read at the start.
 var _covered: float = 0.0
+## Who the player talks with, or null.
+var _talking_to: Npc
 
+@onready var _settings: GameSettings = get_node(^"/root/Settings")
 @onready var _touch_controls: TouchControls = $TouchControls
 @onready var _chat_field: ChatField = $ChatField
 @onready var _chat_panel: ChatPanel = $ChatPanel
 @onready var _top_bar: TopBar = $TopBar
 @onready var _menu: GameMenu = $GameMenu
+@onready var _talk_button: TalkButton = $TalkButton
+@onready var _talk: NpcTalk = $NpcTalk
 
 
 func _ready() -> void:
@@ -34,8 +41,13 @@ func _ready() -> void:
 	_menu.touch_page_changed.connect(_on_touch_page_changed)
 	_menu.quit_chosen.connect(get_tree().quit)
 	_top_bar.moved.connect(_on_top_bar_moved)
+	_connect_talk()
 	# The bar found its place before anything was connected.
 	_on_top_bar_moved()
+
+
+func _exit_tree() -> void:
+	_settings.changed.disconnect(_show_keys)
 
 
 func _notification(what: int) -> void:
@@ -55,6 +67,9 @@ func covered_top() -> float:
 func _on_top_bar_moved() -> void:
 	_place_chat_panel()
 	player.set_bubble_top_margin(covered_top())
+	for npc: Npc in npcs:
+		npc.set_bubble_top_margin(covered_top())
+	_talk_button.top_margin = covered_top()
 	_touch_controls.set_covered(_top_bar.bottom())
 	if covered_top() != _covered:
 		_covered = covered_top()
@@ -85,9 +100,12 @@ func _on_touch_page_changed(open: bool) -> void:
 	_update_touch_controls.call_deferred()
 
 
-## The one place that switches the controls: typing and the menu each keep them off.
+## The one place that switches the controls: typing, which a talk is too, and the menu each
+## keep them off.
 func _update_controls() -> void:
-	player.set_controls_enabled(not _is_typing and not _menu.is_open())
+	var is_free: bool = not _is_typing and not _menu.is_open()
+	player.set_controls_enabled(is_free)
+	_talk_button.set_enabled(is_free)
 	_update_touch_controls.call_deferred()
 
 
@@ -103,3 +121,84 @@ func _on_chat_message_posted(_sender_id: int, text: String) -> void:
 ## finger holding it.
 func _update_touch_controls() -> void:
 	_touch_controls.visible = _is_touch_page_open or (not _is_typing and not _menu.is_open())
+
+
+# Talking with NPCs
+
+
+func _connect_talk() -> void:
+	_settings.changed.connect(_show_keys)
+	_show_keys()
+	for npc: Npc in npcs:
+		npc.player_came.connect(_on_player_came)
+		npc.tapped.connect(_on_npc_tapped)
+	_talk_button.watch(player, npcs)
+	_talk_button.chosen.connect(_start_talk)
+	_chat_field.talk_message_posted.connect(_on_talk_message_posted)
+	_chat_field.talk_ended.connect(_on_talk_ended)
+	_talk.reply_changed.connect(_on_reply_changed)
+	_talk.reply_finished.connect(_on_reply_finished)
+	_talk.summary_written.connect(_on_summary_written)
+	_talk.ai_changed.connect(_on_ai_changed)
+	_on_ai_changed(_talk.uses_ai())
+
+
+## The player's keys, on the Talk button and in what NPCs know. Phones have no keys.
+func _show_keys() -> void:
+	var names: Dictionary[String, String] = KeyNames.of(_settings)
+	_talk.set_key_names(names)
+	_talk_button.show_key("" if _menu.is_phone() else names["interact"])
+
+
+func _on_player_came(npc: Npc) -> void:
+	_talk.prepare(npc)
+	# Whether this is a phone may be settled after this node is ready.
+	_show_keys()
+
+
+func _start_talk(npc: Npc) -> void:
+	if _chat_field.open_talk(npc.sheet.npc_name):
+		_talking_to = npc
+		_talk.begin(npc)
+
+
+func _on_npc_tapped(npc: Npc) -> void:
+	if _talk_button.can_reach(npc):
+		_start_talk(npc)
+
+
+func _on_talk_message_posted(text: String) -> void:
+	player.say(text)
+	_chat_panel.add_message(ChatPanel.LOCAL_NAME, text)
+	_talking_to.say("…")
+	_chat_field.set_can_send(false)
+	# May answer at once.
+	_talk.send(text)
+
+
+func _on_reply_changed(text: String) -> void:
+	_talking_to.say(text)
+
+
+func _on_reply_finished(text: String) -> void:
+	_talking_to.say(text)
+	_chat_panel.add_message(_talking_to.sheet.npc_name, text)
+	_chat_field.set_can_send(true)
+
+
+func _on_talk_ended() -> void:
+	# A reply that is cut off is reported now, so who it came from is still needed.
+	_talk.end()
+	_talking_to.stop_saying()
+	_talking_to = null
+
+
+## Only in test builds, so a wrong summary is noticed.
+func _on_summary_written(npc: Npc, text: String) -> void:
+	if OS.is_debug_build():
+		_chat_panel.add_message("%s remembers" % npc.sheet.npc_name, text)
+
+
+func _on_ai_changed(on: bool) -> void:
+	for npc: Npc in npcs:
+		npc.show_ai(on)

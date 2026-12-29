@@ -52,8 +52,15 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Controls"
 
-[node name="Rows" type="VBoxContainer" parent="." unique_id=544368767]
+[node name="Scroll" type="ScrollContainer" parent="." unique_id=928254691]
+custom_minimum_size = Vector2(0, 360)
 layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Scroll" unique_id=544368767]
+layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 8
 

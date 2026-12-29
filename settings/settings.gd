@@ -13,6 +13,7 @@ const FILE_VERSION: int = 1
 ## The actions whose main key can be changed, in the order the player sees them.
 const ACTIONS: Array[StringName] = [
 	&"move_up", &"move_left", &"move_down", &"move_right", &"jump", &"chat",
+	&"interact",
 ]
 ## Keys with a fixed job. The last one shows collision outlines; it is refused in every
 ## build, so a file means the same everywhere.

@@ -3,6 +3,15 @@
 [ext_resource type="Script" uid="uid://unfhpy2ip4ad" path="res://chat/chat_field.gd" id="1_scrpt"]
 [ext_resource type="Resource" uid="uid://cd71luyejp5mu" path="res://chat/chat_tuning.tres" id="2_tune"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_name"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+bg_color = Color(0.03137255, 0.3137255, 0.25490198, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_field"]
 content_margin_left = 16.0
 content_margin_right = 16.0
@@ -23,6 +32,20 @@ corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_down"]
 bg_color = Color(0.0627451, 0.266667, 0.470588, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_off"]
+bg_color = Color(0.37, 0.37, 0.37, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_end"]
+bg_color = Color(0.17254902, 0.17254902, 0.17254902, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -58,6 +81,15 @@ grow_vertical = 0
 mouse_filter = 0
 theme_override_constants/separation = 8
 
+[node name="TalkName" type="Label" parent="Typing/Row" unique_id=1179159130]
+visible = false
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_name")
+vertical_alignment = 1
+
 [node name="Field" type="LineEdit" parent="Typing/Row" unique_id=1890044672]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -79,4 +111,17 @@ theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_send")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_down")
 theme_override_styles/hover = SubResource("StyleBoxFlat_send")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_off")
 text = "Send"
+
+[node name="End" type="Button" parent="Typing/Row" unique_id=1026787084]
+visible = false
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_end")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_off")
+theme_override_styles/hover = SubResource("StyleBoxFlat_end")
+text = "End"

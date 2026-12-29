@@ -6,12 +6,12 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 
 - `height_rules.gd`: `HeightRules.blocks()` says whether an object stops the player at a feet height; a mark always does. `CLIMBABLE` lists the heights that can be climbed and their physics layers; `CLIMB_LIMIT` (32) is where objects become tall.
 - `some_tiles.tres`, `sprites/some_tiles.png`: the tile set, with every drawing of the sheet, and the sheet.
-- `level_hud.tscn`, `level_hud.gd`: `LevelHud`, the on-screen controls every level shares: touch controls, the [top bar and menu](../ui/AGENTS.md) and [chat](../chat/AGENTS.md). It connects them to each other and to the `player` the level gives it.
+- `level_hud.tscn`, `level_hud.gd`: `LevelHud`, the on-screen controls every level shares: touch controls, the [top bar and menu](../ui/AGENTS.md) [chat](../chat/AGENTS.md) and [talking with NPCs](../npc/AGENTS.md). It connects them to each other and to the `player` and `npcs` the level gives it.
 - `touch_controls.gd`: `TouchControls`, on that node of `level_hud.tscn`: sizes and places the joystick and jump button, and lets the player drag them.
 - `touch_mover.gd`: `TouchMover`, follows one finger over the whole screen and reports it.
 - `touch_joystick.gd`: `TouchJoystick`, Godot's joystick with its ring kept on the screen.
 - `touch_tuning.gd` / `touch_tuning.tres`: the sizes at 100%, and the places. Change numbers here, never in code.
-- `testplay_full_level.tscn`, `testplay_full_level.gd`: the full test level, and the one to open for trying the game: one map of 72 by 20 squares with a grass, water, cave and brick area. Open it on its own; it is for testing and isn't the main scene. The script sets where the camera stops.
+- `testplay_full_level.tscn`, `testplay_full_level.gd`: the full test level, and the one to open for trying the game: one map of 72 by 20 squares with a grass, water, cave and brick area, and Kiostz to talk to. Open it on its own; it is for testing and isn't the main scene. The script sets where the camera stops.
 - `testplay_phone.tscn`, `testplay_phone.gd`: the full test level as on a phone, for trying the touch controls on a computer: the mouse is one finger, the menu shows the touch page, and the window has a phone's shape. It uses the player's real settings.
 - `testplay_small_map.tscn`: the small map of the first jump checks, without a camera. The checks of the bar, menu, chat and touch controls run on it too.
 - `collision_outline.gd`: in both maps, the ` key (left of 1) outlines each base in its `layers` (red), its height above that base (yellow) and the player's body on the ground (white). Debug builds only, and not an input action. Players can't choose this key for anything ([settings](../settings/AGENTS.md)).
@@ -42,7 +42,8 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - Fence corners at the bottom are alternative tile 1 of 0,18 and 2,18. With the plain tile a gap stays open that the player fits through.
 - Sort line (`y_sort_origin`): low, 0.75 sheet pixels above the top of the base; tall, the middle of the base; a fence with a post, the middle of its rail. The checks fail if the player would be drawn on the wrong side. Someone pressed against a low object from behind stops 1 game pixel short of the line: Godot treats a gap under about 0.001 as a tie and drew the player in front.
 - A tile larger than one square is placed on the square that touches the ground (the long table: its left one). `texture_origin` moves the drawing there; positive moves it up and left.
-- `LevelHud` is the only one that switches the player's controls: on when neither the chat field nor the menu is open. It also turns the chat field off behind the menu, quits the game, and makes Android's back button work like Esc, one step back at a time on the menu's pages (Quit On Go Back is off in `project.godot`).
+- `LevelHud` is the only one that switches the player's controls: on when neither the chat field nor the menu is open; a talk with an NPC counts as typing. The Talk button goes with them. It also turns the chat field off behind the menu, quits the game, and makes Android's back button work like Esc, one step back at a time on the menu's pages (Quit On Go Back is off in `project.godot`).
+- For a talk, `LevelHud` carries messages from the chat field to `NpcTalk` and its replies to the NPC's bubble and the chat panel. It shows the player's keys anew when the player comes near an NPC, because `testplay_phone.gd` says "phone" only after it is ready.
 - While the menu's touch page is open, `LevelHud` shows the joystick and jump button and hides the top bar and the chat panel. The bar keeps the panel's height meanwhile. The player ignores the jump button there, because the menu keeps the controls off.
 - Otherwise the joystick and jump button hide while typing and behind the menu. They hide at the end of the frame, because a joystick hidden in the middle of a touch lets go of the finger holding it.
 - The bar and the chat panel only cover them. A `TouchScreenButton` also reacts to a press on something above it, so `set_covered()` cuts the covered part out of the jump button's shape. Its action stays: taken away under a finger, the jump would stay pressed.
@@ -103,4 +104,4 @@ Two touch controls, without `_process`. The right thumb's reach runs out first: 
 ## More
 
 - [Spec](../docs/specs/2026-12-29-block-heights-and-jump.md), [task 01](../docs/tasks/01-jump-and-height-rules.md), [task 02](../docs/tasks/02-full-test-level.md)
-- Top bar and chat: [task 04](../docs/tasks/04-top-bar-and-chat-panel.md); menu: [task 05](../docs/tasks/05-menu-and-wasd.md); touch controls: [task 07](../docs/tasks/07-touch-size.md), [task 08](../docs/tasks/08-drag-touch-controls.md)
+- Top bar and chat: [task 04](../docs/tasks/04-top-bar-and-chat-panel.md); menu: [task 05](../docs/tasks/05-menu-and-wasd.md); touch controls: [task 07](../docs/tasks/07-touch-size.md), [task 08](../docs/tasks/08-drag-touch-controls.md); Kiostz: [task 11](../docs/tasks/11-kiostz-on-the-map.md)

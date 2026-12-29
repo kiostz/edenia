@@ -77,6 +77,10 @@ func set_phone(phone: bool) -> void:
 	_quit.visible = not phone
 
 
+func is_phone() -> bool:
+	return _is_phone
+
+
 ## `highlight` marks the first button, for keys and gamepads. Without it nothing is
 ## marked, so Enter can't press something that isn't shown as chosen.
 func open(highlight: bool) -> void:

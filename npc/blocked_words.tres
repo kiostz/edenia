@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="BlockedWords" format=3 uid="uid://ciaan1c4hrjw1"]
+
+[ext_resource type="Script" uid="uid://dhtk267upcmxn" path="res://npc/blocked_words.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+words = PackedStringArray("fuck", "fucks", "fucked", "fucker", "fuckers", "fucking", "motherfucker", "motherfuckers", "shit", "shits", "shitty", "bullshit", "bitch", "bitches", "bastard", "bastards", "asshole", "assholes", "dick", "dicks", "dickhead", "cock", "cocks", "cunt", "cunts", "pussy", "whore", "whores", "slut", "sluts", "wanker", "wankers", "twat", "nigger", "niggers", "nigga", "niggas", "faggot", "faggots", "fag", "fags", "retard", "retards", "retarded", "tranny", "kike", "spic", "chink", "porn", "rape", "raped", "rapist", "nazi", "nazis", "hitler")

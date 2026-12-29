@@ -12,7 +12,7 @@ const SETTLE_TICKS: int = 2
 const OPEN_GROUND: Vector2 = Vector2(160.0, 352.0)
 ## Beside the window, over the game.
 const BESIDE: Vector2 = Vector2(100.0, 1000.0)
-const START: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_ENTER]
+const START: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_ENTER, KEY_E]
 const JUMP_ROW: int = 4
 const NOTHING: String = "Nothing changed."
 
@@ -43,7 +43,7 @@ func _ready() -> void:
 	_player.set_physics_process(false)
 	_delete_file()
 	_settings.use_file(FILE)
-	for row: Node in _page.get_node(^"Rows").get_children():
+	for row: Node in _page.get_node(^"Scroll/Rows").get_children():
 		_boxes.append(row.get_child(1) as Button)
 	_chat.message_posted.connect(func(_id: int, text: String) -> void: _posted.append(text))
 	_run()
@@ -228,15 +228,15 @@ func _check_layout() -> void:
 	_expect(_window.size == Vector2(400.0, 336.0), "the menu is %s" % _window.size)
 	_tap_at(-1, _middle(_controls))
 	await get_tree().process_frame
-	_expect(_window.size == Vector2(624.0, 594.0), "the window is %s" % _window.size)
+	_expect(_window.size == Vector2(624.0, 626.0), "the window is %s" % _window.size)
 	_expect(_middle(_window) == get_viewport_rect().get_center(), "the window's middle is %s" % _middle(_window))
 	_expect(_boxes.size() == START.size(), "there are %d rows" % _boxes.size())
 	for box: Button in _boxes:
 		_expect(box.size == Vector2(200.0, 48.0), "a key box is %s" % box.size)
 	for button: Button in [_reset, _back]:
 		_expect(button.size == Vector2(272.0, 64.0), "%s is %s" % [button.name, button.size])
-	var names: Array[String] = ["Walk up", "Walk left", "Walk down", "Walk right", "Jump", "Chat"]
-	var keys: Array[String] = ["W", "A", "S", "D", "Space", "Enter"]
+	var names: Array[String] = ["Walk up", "Walk left", "Walk down", "Walk right", "Jump", "Chat", "Talk"]
+	var keys: Array[String] = ["W", "A", "S", "D", "Space", "Enter", "E"]
 	for index: int in _boxes.size():
 		_expect((_boxes[index].get_parent().get_child(0) as Label).text == names[index], "the name of row %d" % index)
 		_expect(_boxes[index].text == keys[index], "row %d shows %s" % [index, _boxes[index].text])
@@ -245,7 +245,7 @@ func _check_layout() -> void:
 	# The longest line must fit in two lines, or the window grows.
 	_message.text = "Walk right is now Keypad Multiply. Walk left is now Backspace."
 	await get_tree().process_frame
-	_expect(_window.size == Vector2(624.0, 594.0), "with a long line the window is %s" % _window.size)
+	_expect(_window.size == Vector2(624.0, 626.0), "with a long line the window is %s" % _window.size)
 	_menu.close()
 
 

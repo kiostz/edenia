@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dq0l8ltd1awq"]
+
+[ext_resource type="Script" uid="uid://c2p342523y2v6" path="res://npc/test/test_npc_talk.gd" id="1"]
+
+[node name="TestNpcTalk" type="Node2D" unique_id=1952983581]
+script = ExtResource("1")

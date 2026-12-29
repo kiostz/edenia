@@ -9,7 +9,7 @@
 
 The player walks up to Kiostz, a local guide, types a question in their own words and gets an answer written by an AI model. The model runs inside the game: no internet, no API key and no cost per message.
 
-Whether this works well enough on a phone is unknown. An AI trial answers that before Kiostz is built.
+Whether this works well enough on a phone is unknown. The phone half of the AI trial answers that.
 
 ## Words used
 
@@ -130,12 +130,12 @@ The same 30 questions go to each model, on the PC and on one real Android phone:
 
 Load time, memory and frame time are written down as well. These limits are starting numbers, not an industry rule. A [study of talking to AI characters](https://arxiv.org/abs/2507.22352) found that waits over 4 seconds hurt the experience.
 
-**The smallest model that passes on the phone is used.** If neither passes, Kiostz is not built with this plan and the user chooses again.
+**The small model, Qwen3.5 0.8B, is used** (ruled 2026-12-30, before the trial was finished). The rest of the trial runs when the user asks.
 
 ## Slices
 
-1. **AI trial.** Our add-on, both models and the test screen, on the PC first and then on the phone. Riskiest first: it can stop the plan. The phone half needs the first Android build.
-2. **Kiostz.** The guide on the map with the Talk button, talk, bubbles, summary and written replies, using the chosen model. The parts change the same screen and files, so they stay together.
+1. **AI trial.** Our add-on, both models and the test screen, on the PC first and then on the phone. Riskiest first. The phone half needs the first Android build.
+2. **Kiostz.** The guide on the map with the Talk button, talk, bubbles, summary and written replies, using the small model. The parts change the same screen and files, so they stay together.
 
 ## Done when
 
@@ -148,7 +148,7 @@ Load time, memory and frame time are written down as well. These limits are star
 
 - **Speed, memory and heat on ordinary phones: NOT MEASURED.**
 - **Our add-on.** It worked in a try-out on the PC, but has not run on a phone. Mac and iPhone need a build on a Mac.
-- **File sizes.** A model is 0.5 to 1.3 GB. It stays out of git, like the built libraries; a script downloads fixed versions and checks them. A model can't be loaded from inside an Android package by its path, so the trial copies it to the phone. How players get it is open.
+- **File sizes.** A model is 0.5 to 1.3 GB. It stays out of git, like the built libraries; a script downloads fixed versions and checks them. A model can't be loaded from inside an Android package by its path, so the trial copies it to the phone. Players get it with the game, from the store (ruled 2026-12-30).
 - **Wrong answers.** Small models make things up and can be talked out of their role. "Only talks" keeps the damage to a silly sentence.
 - **Long replies.** 160 characters is about six lines in today's bubble. The second slice checks that it fits near the top of the screen, and widens Kiostz's bubble if not.
 
@@ -159,7 +159,7 @@ Load time, memory and frame time are written down as well. These limits are star
 - Telling the stores that the game uses AI; [Steam asks](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) how players are protected from bad output.
 - Splitting the model for Google Play, which allows [1.5 GB per AI pack](https://developer.android.com/google/play/on-device-ai).
 - The licence texts of llama.cpp, godot-cpp (both MIT) and the model (Apache 2.0).
-- How players get the model: inside the package or as a download at the first start.
+- Store packages that carry the model file.
 - Microsoft's C++ runtime with the Windows version, which the ready-built llama.cpp needs.
 - A decision on AI for iPhone.
 

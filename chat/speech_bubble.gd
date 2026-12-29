@@ -13,6 +13,8 @@ class Message:
 	## The text is set, but the box doesn't have its size yet.
 	var waiting: bool = false
 	var asked_in_frame: int = 0
+	## A held text changed, and the box may have to shrink.
+	var changed: bool = false
 
 
 ## How far the tail reaches into the box, covering its outline.
@@ -37,6 +39,8 @@ var top_margin: float = 0.0
 var _shown: Array[Message] = []
 var _free: Array[Message] = []
 var _is_below: bool = false
+## The message without an end time, or null.
+var _held: Message
 
 @onready var _box: PanelContainer = $Box
 @onready var _tail: Sprite2D = $Tail
@@ -82,6 +86,10 @@ func _process(delta: float) -> void:
 			message.waiting = false
 			message.box.reset_size()
 			revealed = true
+		elif message.changed and Engine.get_process_frames() > message.asked_in_frame:
+			message.changed = false
+			message.box.reset_size()
+			revealed = true
 	if revealed:
 		advance(0.0)
 
@@ -94,14 +102,8 @@ func show_message(text: String) -> void:
 	if _free.is_empty():
 		_take_away(0)
 	var message: Message = _free.pop_back()
-	message.label.text = text
-	var one_line: float = message.label.get_theme_font(&"font").get_string_size(
-		text, HORIZONTAL_ALIGNMENT_LEFT, -1, tuning.bubble_text_size
-	).x
-	var margins: float = message.box.get_theme_stylebox(&"panel").get_minimum_size().x
-	message.label.custom_minimum_size.x = minf(
-		ceilf(one_line), tuning.bubble_max_width - margins
-	)
+	_write(message, text)
+	message.changed = false
 	message.age = 0.0
 	# Godot works out the height of wrapped text at the end of the frame. Until then the
 	# box has a wrong size, so it stays unseen.
@@ -114,13 +116,42 @@ func show_message(text: String) -> void:
 	set_process(true)
 
 
+## Shows `text` without an end time. Called again, the same box gets the new text.
+func hold(text: String) -> void:
+	if _held == null:
+		show_message(text)
+		_held = _shown.back()
+		return
+	if text == _held.label.text:
+		return
+	_write(_held, text)
+	if not _held.waiting:
+		# It stays in sight. A wrong size for one frame is hardly seen, and vanishing for one
+		# at every word would be.
+		_held.changed = true
+		_held.asked_in_frame = Engine.get_process_frames()
+
+
+## The held text, or nothing.
+func held_text() -> String:
+	return _held.label.text if _held != null else ""
+
+
+## Takes the held message away.
+func let_go() -> void:
+	if _held != null:
+		_take_away(_shown.find(_held))
+		advance(0.0)
+
+
 ## Moves the time on by `delta` seconds: fades and removes messages, and places the rest.
 func advance(delta: float) -> void:
 	for index: int in range(_shown.size() - 1, -1, -1):
 		var message: Message = _shown[index]
 		if message.waiting:
 			continue
-		message.age += delta
+		if message != _held:
+			message.age += delta
 		var alpha: float = strength(message.age, tuning.bubble_time, tuning.bubble_fade)
 		message.box.modulate.a = alpha
 		if alpha <= 0.0:
@@ -136,8 +167,21 @@ func advance(delta: float) -> void:
 func _take_away(index: int) -> void:
 	var message: Message = _shown[index]
 	message.box.hide()
+	if message == _held:
+		_held = null
 	_shown.remove_at(index)
 	_free.append(message)
+
+
+func _write(message: Message, text: String) -> void:
+	message.label.text = text
+	var one_line: float = message.label.get_theme_font(&"font").get_string_size(
+		text, HORIZONTAL_ALIGNMENT_LEFT, -1, tuning.bubble_text_size
+	).x
+	var margins: float = message.box.get_theme_stylebox(&"panel").get_minimum_size().x
+	message.label.custom_minimum_size.x = minf(
+		ceilf(one_line), tuning.bubble_max_width - margins
+	)
 
 
 func _place() -> void:

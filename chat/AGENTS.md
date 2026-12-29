@@ -16,6 +16,7 @@ The player types a message and sees it in a bubble over their head. Earlier mess
 ## How it works
 
 - Open: the `chat` action (keypad Enter, and a key the player can change, Enter at the start: [settings](../settings/AGENTS.md)) from unhandled key input, or `toggle()`, which the chat button in the top bar calls. Send: Enter or Send. Cancel: Esc, a touch outside the row, or closing the phone's keyboard, or `toggle()` again. A mouse click outside does nothing.
+- A talk with an NPC: `open_talk(name)` opens the same field with the name and an End button. Sending reports `talk_message_posted` and keeps it open; only End, Esc, `toggle()` or `set_enabled(false)` close it, and `talk_ended` follows. `set_can_send(false)` keeps the text while a reply is awaited.
 - `set_enabled(false)` throws the text away and keeps the field closed, whatever is pressed. The menu needs it.
 - If the chat key is a letter, that press doesn't end up in the text, because the field opens from it. Enter always sends, whatever the chat key is.
 - A key held since before the field opened keeps repeating. Those repeats are dropped until the next new key press, or its letter would end up in the text.
@@ -28,6 +29,7 @@ The player types a message and sees it in a bubble over their head. Earlier mess
 - The bubble's position is where the tail ends. Without room above and with more below, the messages go below the player, with the tail on top. They return only with 40 pixels to spare, so a jump can't flip them back and forth.
 - Near the sides each box moves inward, and the tail stays with the player as far as the box's corners allow.
 - The bubble is on the game's own canvas with `z_index` 100: in front of the map and players, behind on-screen controls, which are on higher layers.
+- `hold(text)` shows a text without an end time, and called again changes it in place; `let_go()` takes it away. A changed text may have a wrong size for one frame, because hiding it at every word would flicker.
 - `top_margin` is the height of the closed top bar. The messages treat its bottom edge as the top of the screen.
 - The panel goes where `place()` puts it; a height of 0 hides it. Text is added with `add_text()`, never `append_text()` or `text`, which can read formatting codes.
 - At the limit, `remove_paragraph(0, true)` takes out the oldest message. Without `true`, Godot lays out the whole list again.
@@ -37,6 +39,7 @@ The player types a message and sees it in a bubble over their head. Earlier mess
 
 - `player/` holds the bubble and shows a text with `say()` ([its page](../player/AGENTS.md)).
 - `world/level_hud.tscn` holds the `ChatField` and the `ChatPanel`, and connects them ([its page](../world/AGENTS.md)).
+- [npc](../npc/AGENTS.md) has a bubble of its own width per NPC, and talks through the `ChatField`.
 - The panel uses `SafeArea` of [ui](../ui/AGENTS.md).
 
 ## Decisions
@@ -54,6 +57,7 @@ The player types a message and sees it in a bubble over their head. Earlier mess
 - Not checked on a phone yet; the user tests that later. Cost if wrong: rework of the field if a phone's keyboard covers it. (2026-12-29)
 - Default: a finger that stays on the joystick while typing walks on after closing, like a held arrow key. Cost if wrong: code that tracks that finger. (2026-12-29)
 - Esc while typing only closes the field; the menu button and Start close it and open the menu. The text is thrown away each time. Cost if wrong: keep the text for the next time. (2026-12-29)
+- In a talk the same field stays open, with the name on the left and End on the right. Cost if wrong: a field of its own for talks. (2026-12-30)
 
 ## Scaling
 
@@ -70,4 +74,4 @@ Changing the height breaks first, because Godot lays out all the text again. Bef
 
 ## More
 
-- [Spec](../docs/specs/2026-12-29-chat-and-top-bar.md), [task 03](../docs/tasks/03-type-and-see-a-bubble.md), [task 04](../docs/tasks/04-top-bar-and-chat-panel.md), with the menu: [task 05](../docs/tasks/05-menu-and-wasd.md), a changed chat key: [task 06](../docs/tasks/06-change-keys.md)
+- [Spec](../docs/specs/2026-12-29-chat-and-top-bar.md), [task 03](../docs/tasks/03-type-and-see-a-bubble.md), [task 04](../docs/tasks/04-top-bar-and-chat-panel.md), with the menu: [task 05](../docs/tasks/05-menu-and-wasd.md), a changed chat key: [task 06](../docs/tasks/06-change-keys.md), talks: [task 11](../docs/tasks/11-kiostz-on-the-map.md)

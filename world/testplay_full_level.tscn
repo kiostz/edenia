@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" uid="uid://ubkuftqcbn7s" path="res://player/player.tscn" id="3_yi58r"]
 [ext_resource type="Script" uid="uid://be26846h6gpy8" path="res://world/collision_outline.gd" id="4_dnf1e"]
 [ext_resource type="PackedScene" uid="uid://c1ju0ctbvbvh0" path="res://world/level_hud.tscn" id="5_3e8q6"]
+[ext_resource type="PackedScene" uid="uid://dyqohy81p0xs" path="res://npc/npc.tscn" id="6_npc"]
+[ext_resource type="Resource" path="res://npc/kiostz.tres" id="7_sheet"]
+[ext_resource type="Resource" uid="uid://cgmejuehymisr" path="res://npc/kiostz_replies.tres" id="8_replies"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_qpyc1"]
 normal = Vector2(1, 0)
@@ -48,6 +51,11 @@ position = Vector2(160, 672)
 [node name="Camera2D" type="Camera2D" parent="Sorted/Player" unique_id=145310579]
 process_callback = 0
 
+[node name="Kiostz" parent="Sorted" unique_id=1870647730 instance=ExtResource("6_npc")]
+position = Vector2(512, 672)
+sheet = ExtResource("7_sheet")
+replies = ExtResource("8_replies")
+
 [node name="Edges" type="StaticBody2D" parent="." unique_id=1445302297]
 
 [node name="Left" type="CollisionShape2D" parent="Edges" unique_id=549370474]
@@ -71,5 +79,6 @@ script = ExtResource("4_dnf1e")
 layers = [NodePath("../Ground"), NodePath("../Sorted/Objects")]
 feet = NodePath("../Sorted/Player/CollisionShape2D")
 
-[node name="LevelHud" parent="." unique_id=1701815755 node_paths=PackedStringArray("player") instance=ExtResource("5_3e8q6")]
+[node name="LevelHud" parent="." unique_id=1701815755 node_paths=PackedStringArray("player", "npcs") instance=ExtResource("5_3e8q6")]
 player = NodePath("../Sorted/Player")
+npcs = [NodePath("../Sorted/Kiostz")]

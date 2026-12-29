@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://dqy45ooqmlsxp"]
+
+[ext_resource type="Script" uid="uid://dexx2g6257ivc" path="res://npc/test/test_npc_in_level.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://ci03vmrpr50xx" path="res://world/testplay_small_map.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://dyqohy81p0xs" path="res://npc/npc.tscn" id="3"]
+[ext_resource type="Resource" path="res://npc/kiostz.tres" id="4"]
+[ext_resource type="Resource" uid="uid://cgmejuehymisr" path="res://npc/kiostz_replies.tres" id="5"]
+
+[node name="TestNpcInLevel" type="Node2D" unique_id=1236014186]
+script = ExtResource("1")
+
+[node name="TestplaySmallMap" parent="." unique_id=2114831275 instance=ExtResource("2")]
+
+[node name="Kiostz" parent="TestplaySmallMap/Sorted" parent_id_path=PackedInt32Array(2114831275, 1959355668) index="2" unique_id=455898563 instance=ExtResource("3")]
+position = Vector2(288, 352)
+sheet = ExtResource("4")
+replies = ExtResource("5")
+
+[node name="Other" parent="TestplaySmallMap/Sorted" parent_id_path=PackedInt32Array(2114831275, 1959355668) index="3" unique_id=1578140249 instance=ExtResource("3")]
+position = Vector2(928, 400)
+sheet = ExtResource("4")
+replies = ExtResource("5")
+
+[node name="LevelHud" parent="TestplaySmallMap" index="4" unique_id=1701815755 node_paths=PackedStringArray("npcs")]
+npcs = [NodePath("../Sorted/Kiostz"), NodePath("../Sorted/Other")]
+
+[editable path="TestplaySmallMap"]

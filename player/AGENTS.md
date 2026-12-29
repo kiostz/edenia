@@ -18,7 +18,7 @@ The character the player controls: walks in 8 directions, jumps, stands on low o
 - Changed keys come from [settings](../settings/AGENTS.md), which changes the input map. The player only reads the actions.
 - Speed is always full, in the air too: the direction snaps to 8 ways and joystick tilt is ignored.
 - The body stays at its ground position. A jump only raises the drawing and stops low objects from blocking once the feet are above them. The shadow stays on the surface below.
-- `set_controls_enabled(false)` makes the player ignore all input while the chat field or the menu is open. `tick()` keeps running, so a jump in the air finishes. A jump press read in the tick the controls come back, or the next one, is ignored: Space and gamepad A also press the menu's buttons.
+- `set_controls_enabled(false)` makes the player ignore all input while the chat field (also in a talk with an NPC) or the menu is open. `tick()` keeps running, so a jump in the air finishes. A jump press read in the tick the controls come back, or the next one, is ignored: Space and gamepad A also press the menu's buttons.
 - `say()` shows a text in the bubble over the head. The bubble rises with the drawing, not with the body. `set_bubble_top_margin()` keeps it below the closed top bar.
 - `tick()` runs one physics step with the input given to it. Keep its order: surface and body checks, jump maths, blocking, move, drawing. It is what keeps the player from ending up inside an object.
 - Standing needs the drawn feet over the object, not just the body circle, which reaches 20 pixels further up the screen. In that gap the player slides off the front, and the object blocks again once the body is clear.
@@ -30,6 +30,7 @@ The character the player controls: walks in 8 directions, jumps, stands on low o
 
 - `world/test/test_height_rules.gd` and `world/test/test_level_rules.gd` drive the player through `tick()` and `motion`.
 - `world/level_hud.gd` calls `say()`, `set_controls_enabled()` and `set_bubble_top_margin()`; `chat/test/test_chat.gd` checks them.
+- [npc](../npc/AGENTS.md) uses the player's pictures, and notices bodies that are a `Player`.
 - The player holds the `SpeechBubble` of [chat](../chat/AGENTS.md).
 - The player uses `HeightRules` and the physics layers of [world](../world/AGENTS.md).
 

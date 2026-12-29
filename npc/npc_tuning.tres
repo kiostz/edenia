@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="NpcTuning" format=3 uid="uid://q33i0ui8nhyd"]
+
+[ext_resource type="Script" uid="uid://bs5upd0ejxfck" path="res://npc/npc_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")

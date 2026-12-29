@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ChatTuning" format=3 uid="uid://c722r5e1jguf1"]
+
+[ext_resource type="Script" uid="uid://bqe02sce4rto2" path="res://chat/chat_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+bubble_count = 1
+bubble_max_width = 360.0

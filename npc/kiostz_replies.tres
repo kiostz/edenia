@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WrittenReplies" format=3 uid="uid://cgmejuehymisr"]
+
+[ext_resource type="Script" uid="uid://l6vqc2caaa7c" path="res://npc/written_replies.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+words = PackedStringArray("walk move run go joystick moving walking", "jump jumping climb bench crate stump high", "cave mine cart rails ore skeleton pit pits", "water lake pool swim island", "village house market stall shop home", "brick hall statue statues fireplace door castle", "chat type message friends talk", "menu key keys controls settings change button buttons")
+lines = PackedStringArray("Walk with {move_up}, {move_left}, {move_down} and {move_right}, or the arrow keys. On a phone, use the joystick.", "Press {jump} to jump. You can land on low things like benches and crates, but not on trees or fences.", "The cave is east of the water. Watch out for the pits, they block the way.", "The water is east of the village. Nobody can swim or jump over it.", "This is the village: a house with a red roof, a market stall and a lot of green grass.", "The brick hall is the farthest east, past the cave. It has statues, a fireplace and a big door.", "Press {chat} to chat with other players. To talk with me, come close and press {interact}.", "Press Esc for the menu. Under Controls you can change your keys.")
+other = "I don't know about that. Ask me about this place, or how to walk, jump and chat."
+lost_thought = "Hm, I lost my thought. Ask me again?"
+blocked = "Let's keep it friendly. Ask me about this place instead."

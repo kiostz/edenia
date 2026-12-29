@@ -1,41 +1,65 @@
 # npc
 
-Characters the computer plays. So far only the AI trial: a test screen to talk to Kiostz, whose replies an AI model on the device writes.
+Characters the computer plays. Kiostz stands on the full test level: the player walks up, talks, and gets replies from an AI model on the device, or written ones when no model can run.
 
 ## Files
 
-- `npc_sheet.gd` / `kiostz.tres`: `NpcSheet`, what the model is told: name, personality, knowledge.
-- `ai_tuning.gd` / `ai_tuning.tres`: lengths, exchanges kept, the model files and their settings. Change numbers here, never in code.
-- `ai_replier.gd`: `AiReplier`, a node that answers as one NPC. The only script that names the add-on `LocalAi`.
-- `reply_text.gd`: `ReplyText`, cleans and cuts a reply. No nodes.
-- `testplay_ai_trial.tscn`: the test screen. `trial_questions.gd` / `trial_questions.tres`: its 30 questions.
-- `test/test_ai_replier.tscn`: automatic checks with a pretend add-on. `test/test_load_ai.tscn`: load test on the full test level.
+- `npc.tscn`, `npc.gd`: `Npc`, the character: body, picture, name label, bubble, the area that notices the player and the one that takes clicks. Place it under `Sorted`, set `sheet` and `replies`, and add it to `npcs` of the level's `LevelHud`.
+- `talk_button.tscn`, `talk_button.gd`: `TalkButton`, the button over the nearest NPC in reach, and the `interact` key.
+- `npc_talk.gd`: `NpcTalk`, the rules of a talk: what is sent and shown, the wait, blocked words, the summary, the change to written replies.
+- `replier.gd`: `Replier`, what `NpcTalk` knows of whoever answers. `ai_replier.gd`: `AiReplier`, the AI model; the only script that names the add-on `LocalAi`. `written_replier.gd`: `WrittenReplier`, our own lines.
+- `npc_sheet.gd` / `kiostz.tres`: `NpcSheet`, what the model is told. `written_replies.gd` / `kiostz_replies.tres`: `WrittenReplies`, the lines and the words that call for them.
+- `npc_tuning`, `ai_tuning`, `npc_bubble`, `blocked_words` (`.tres`): reach, times and sizes; model, lengths and prompts; the bubble; the list of words. Change numbers and texts here, never in code.
+- `key_names.gd`: `KeyNames`, the player's keys for `{jump}` and the like in sheets and lines. `reply_text.gd`: `ReplyText`, cleans and cuts a reply.
+- `testplay_ai_trial.tscn`: a test screen for the model alone, with the 30 questions of `trial_questions`.
+- `test/`: `test_npc_talk` (rules, with `pretend_replier.gd`), `test_npc_in_level` (keys and screen), `test_ai_replier` (with a pretend add-on), `test_load_npcs` and `test_load_ai` (load tests).
 
 ## How it works
 
-- `start()` loads a model in the background, then the model reads the sheet ahead. `ready_to_talk` means a question can be asked.
-- `ask()` sends the sheet, the talk so far and the question. `words_written` brings the reply early; `replied` brings the final text, which is what the talk keeps.
-- A reply is stopped once 2 sentences or more than 160 characters are written, then cut.
+- `LevelHud` connects everything ([world](../world/AGENTS.md)): `Npc` and `TalkButton` say who, `ChatField` brings the messages, `NpcTalk` says what to show.
+- The model loads when the player first comes near an NPC, and stays until the level closes.
+- The model may still be busy with an old reply or a summary. So `NpcTalk` writes down what is wanted, and `_go_on()` hands over one step each time the replier is ready. Words that arrive when nothing was asked are ignored.
+- Only whole words are shown, each checked first, so a blocked word is never seen in part.
+- The model copies sentences it finds in the talk, and then gets stuck on them. So `AiReplier` holds back a sentence that starts like an earlier one of 12 letters or more. If it is the same, a first sentence means asking once more without the talk, and a second one is left out. A reply that repeats anyway isn't kept in the talk.
+- After a talk the model writes a summary, which goes in front of the next talk's first message. Until it is there, the last talk's real messages are used. All of it is gone when the level closes.
+- When the model fails, written replies take over until the level closes, for the open question too.
 - The model reads only what is new. When the start of a talk changes it reads the talk again from the sheet on, so three exchanges are dropped at once at the 7th.
 - What the model writes is text to show. Nothing in the game acts on it.
-- The add-on and the models are not in git: run `addons/local_ai/setup.sh`. Without them `is_installed()` is false or `failed` says why, and the game goes on.
+- `Npc.input_event` comes only after controls had their chance, so a button over an NPC wins. Fingers are read as touches; Godot's extra mouse events from them are skipped.
+- The add-on and the model are not in git: run `addons/local_ai/setup.sh`. The game looks for the model in `ai_models` beside the program, then in `user://ai_models`.
 
 ## Used by other features
 
-- Nothing yet. It uses `ChatMessage` of [chat](../chat/AGENTS.md).
+- `world/level_hud.tscn` holds `TalkButton` and `NpcTalk`; `world/testplay_full_level.tscn` holds Kiostz.
+- It uses `ChatMessage`, `SpeechBubble` and `ChatTuning` of [chat](../chat/AGENTS.md), the player's pictures, and `ControlsPage.key_name()` of [ui](../ui/AGENTS.md).
 
 ## Decisions
 
 - Our own add-on runs the model ([0009](../docs/adr/0009-own-ai-add-on.md)). Cost if wrong: the inside of one replier. (2026-12-29)
 - The model runs on the player's device ([0008](../docs/adr/0008-npc-ai-on-the-device.md)). Cost if wrong: another replier. (2026-12-29)
-- Kiostz uses the small model, Qwen3.5 0.8B, for now. Cost if wrong: another file name. (2026-12-30)
+- Kiostz uses the small model, Qwen3.5 0.8B, without having to pass the trial first. Cost if wrong: another file name, and wrong answers until then. (2026-12-30)
+- Players get the model with the game, from the store. Cost if wrong: a download screen and hosting. (2026-12-30)
+- Talking is its own input action, E at the start ([0007](../docs/adr/0007-interact-input-action.md)). Cost if wrong: players relearn a key. (2026-12-30)
+- Default: a reply is drawn in front of the player's own bubble, which can hide part of it. Both are in the chat panel. Cost if wrong: one number. (2026-12-30)
+- Default: the sheet describes how Kiostz talks and tells them not to introduce themselves. With "a friendly local guide" and "stay Kiostz", the model recited that. Cost if wrong: a text. (2026-12-30)
+- Default: how freely the model picks words stays at 0.3. At 0.7 it made up facts. Cost if wrong: one number. (2026-12-30)
+- Default: a blocked word counts only as a whole word, with simple disguises. Cost if wrong: some get through; a release needs a stronger check. (2026-12-30)
+- Default: below 1,500 MB of available memory, written replies. Cost if wrong: one number. (2026-12-30)
 
 ## Scaling
 
+| Frame time on the desktop PC, median (p95) | 1 NPC | 4 NPCs |
+|---|---|---|
+| Out of reach | 0.50 (0.60) ms | 0.53 (0.66) ms |
+| In reach | 0.54 (0.65) ms | 0.56 (0.68) ms |
+| Replies growing | 0.57 (0.72) ms | 0.66 (1.04) ms |
+
+- Measured without the model, whose cost is in Task 10. Budget NOT SET; phones NOT MEASURED. Bubbles whose text changes break first, and only one NPC talks at a time.
 - Exchanges the model sees: 6. At 24, reading the talk again after a drop takes about 2 seconds on the PC.
 - Knowledge: about 300 words. Past about 1,000, send only what fits the question.
-- Models in memory: one, 1 to 2 GB.
+- Models in memory: one, about 1 GB, however many NPCs.
+- The small model is weak at summaries: in a small try it kept the player's name in 2 of 4, and once took a friend's name for the player's.
 
 ## More
 
-[Spec](../docs/specs/2026-12-29-npc-kiostz.md), [Task 10](../docs/tasks/10-ai-trial.md), [the add-on](../addons/local_ai/README.md)
+[Spec](../docs/specs/2026-12-29-npc-kiostz.md), [Task 10](../docs/tasks/10-ai-trial.md), [Task 11](../docs/tasks/11-kiostz-on-the-map.md), [the add-on](../addons/local_ai/README.md)

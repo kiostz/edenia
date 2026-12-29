@@ -107,7 +107,7 @@ func _load(model: String) -> void:
 	_run = Run.NONE
 	_talk.clear()
 	_status.text = "Loading…"
-	_replier.start(sheet, tuning, tuning.small_model if model == "small" else tuning.large_model, run_seed)
+	_replier.start(sheet, tuning, tuning.small_model if model == "small" else tuning.large_model, run_seed, KeyNames.of(get_node(^"/root/Settings") as GameSettings))
 	_update_buttons()
 
 

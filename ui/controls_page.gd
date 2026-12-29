@@ -13,6 +13,7 @@ const NAMES: Dictionary[StringName, String] = {
 	&"move_right": "Walk right",
 	&"jump": "Jump",
 	&"chat": "Chat",
+	&"interact": "Talk",
 }
 ## Why a key can't be chosen.
 const REASONS: Dictionary[Key, String] = {
@@ -40,7 +41,7 @@ var _captured: Key = KEY_NONE
 var _boxes: Dictionary[StringName, Button] = {}
 
 @onready var _settings: GameSettings = get_node(^"/root/Settings")
-@onready var _rows: VBoxContainer = $Rows
+@onready var _rows: VBoxContainer = $Scroll/Rows
 @onready var _message: Label = $Message
 @onready var _reset: Button = $Buttons/Reset
 @onready var _back: Button = $Buttons/Back

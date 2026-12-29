@@ -10,6 +10,11 @@
 [ext_resource type="PackedScene" uid="uid://ccfhugj1a7los" path="res://ui/top_bar.tscn" id="5_h487c"]
 [ext_resource type="PackedScene" uid="uid://cjct0rj33r4id" path="res://ui/game_menu.tscn" id="6_menu"]
 [ext_resource type="Script" uid="uid://duhyc5ln3hv" path="res://world/touch_mover.gd" id="7_mover"]
+[ext_resource type="PackedScene" uid="uid://cg1633id5dvgx" path="res://npc/talk_button.tscn" id="8_talk"]
+[ext_resource type="Script" uid="uid://c7qctl8dgxsua" path="res://npc/npc_talk.gd" id="9_talk"]
+[ext_resource type="Resource" uid="uid://q33i0ui8nhyd" path="res://npc/npc_tuning.tres" id="10_tune"]
+[ext_resource type="Resource" path="res://npc/ai_tuning.tres" id="11_tune"]
+[ext_resource type="Resource" uid="uid://ciaan1c4hrjw1" path="res://npc/blocked_words.tres" id="12_words"]
 
 [node name="LevelHud" type="Node" unique_id=1701815755]
 script = ExtResource("1_4rb02")
@@ -62,6 +67,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("7_mover")
+
+[node name="TalkButton" parent="." unique_id=904313544 instance=ExtResource("8_talk")]
+
+[node name="NpcTalk" type="Node" parent="." unique_id=2077748556]
+script = ExtResource("9_talk")
+tuning = ExtResource("10_tune")
+ai_tuning = ExtResource("11_tune")
+blocked = ExtResource("12_words")
 
 [node name="ChatField" parent="." unique_id=1829521861 instance=ExtResource("3_iu4na")]
 

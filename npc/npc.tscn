@@ -1,0 +1,76 @@
+[gd_scene format=3 uid="uid://dyqohy81p0xs"]
+
+[ext_resource type="Script" uid="uid://dnnovve86vjm1" path="res://npc/npc.gd" id="1"]
+[ext_resource type="Resource" uid="uid://q33i0ui8nhyd" path="res://npc/npc_tuning.tres" id="2"]
+[ext_resource type="Texture2D" uid="uid://bpnm1pb5gpqpx" path="res://player/sprites/shadow.png" id="3"]
+[ext_resource type="SpriteFrames" uid="uid://cwhsl5kwl3xdk" path="res://player/player_frames.tres" id="4"]
+[ext_resource type="PackedScene" uid="uid://chmxpjbqa7t25" path="res://chat/speech_bubble.tscn" id="5"]
+[ext_resource type="Resource" uid="uid://c722r5e1jguf1" path="res://npc/npc_bubble.tres" id="6"]
+
+[sub_resource type="CircleShape2D" id="body"]
+radius = 12.0
+
+[sub_resource type="CircleShape2D" id="near"]
+radius = 96.0
+
+[sub_resource type="RectangleShape2D" id="tap"]
+size = Vector2(64, 72)
+
+[node name="Npc" type="StaticBody2D" unique_id=122728122]
+collision_mask = 0
+script = ExtResource("1")
+tuning = ExtResource("2")
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1887032276]
+texture_filter = 1
+position = Vector2(0, -2)
+scale = Vector2(4, 4)
+texture = ExtResource("3")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1228008764]
+modulate = Color(0.62, 0.85, 1, 1)
+texture_filter = 1
+position = Vector2(0, -2)
+scale = Vector2(4, 4)
+sprite_frames = ExtResource("4")
+animation = &"idle_down"
+autoplay = "idle_down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1999466472]
+position = Vector2(0, -8)
+shape = SubResource("body")
+
+[node name="NameLabel" type="Label" parent="." unique_id=1946649952]
+z_index = 50
+offset_left = -100.0
+offset_top = -88.0
+offset_right = 100.0
+offset_bottom = -64.0
+theme_override_colors/font_outline_color = Color(0.17254902, 0.17254902, 0.17254902, 1)
+theme_override_constants/outline_size = 6
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpeechBubble" parent="." unique_id=2025412286 instance=ExtResource("5")]
+z_index = 101
+position = Vector2(0, -88)
+tuning = ExtResource("6")
+below = 96.0
+
+[node name="Near" type="Area2D" parent="." unique_id=1537784068]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Near" unique_id=761091122]
+position = Vector2(0, -8)
+shape = SubResource("near")
+
+[node name="Tap" type="Area2D" parent="." unique_id=1200269024]
+collision_layer = 2147483648
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Tap" unique_id=1410552084]
+position = Vector2(0, -30)
+shape = SubResource("tap")

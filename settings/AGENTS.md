@@ -1,6 +1,6 @@
 # settings
 
-What the player can change in the menu, for the whole game, and the file that remembers it. Today: the main key of six actions, and the size and places of the touch controls.
+What the player can change in the menu, for the whole game, and the file that remembers it. Today: the main key of seven actions, and the size and places of the touch controls.
 
 ## Files
 
@@ -28,6 +28,7 @@ What the player can change in the menu, for the whole game, and the file that re
 
 - `ControlsPage` of [ui](../ui/AGENTS.md) shows and changes the keys, and `TouchPage` the size.
 - `TouchControls` of [world](../world/AGENTS.md) sizes and places the joystick and jump button with it, and keeps the places the player drags them to.
+- [npc](../npc/AGENTS.md) puts the player's keys in what NPCs know and on the Talk button.
 - [player](../player/AGENTS.md) and [chat](../chat/AGENTS.md) read the same input actions as before and don't know about it.
 
 ## Decisions

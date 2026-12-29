@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://doarbf6ivd5kf"]
+
+[ext_resource type="Script" uid="uid://b21mnno6i2fqm" path="res://npc/test/test_load_npcs.gd" id="1"]
+
+[node name="TestLoadNpcs" type="Node" unique_id=1373137379]
+script = ExtResource("1")

@@ -14,5 +14,5 @@
 | 06 | [Change keys on the Controls page, and remember them](tasks/06-change-keys.md) | [Menu and controls](specs/2026-12-29-menu-and-controls.md) | committed 3268dae |
 | 07 | [Touch controls: size, seen on the real ones](tasks/07-touch-size.md) | [Menu and controls](specs/2026-12-29-menu-and-controls.md) | committed bb522b8 |
 | 08 | [Drag the touch controls to another place](tasks/08-drag-touch-controls.md) | [Menu and controls](specs/2026-12-29-menu-and-controls.md) | committed d3de152 |
-| 10 | [AI trial: talk to Kiostz on a test screen, two models compared, with our own add-on](tasks/10-ai-trial.md), on the PC and then an Android phone (the phone half needs the first Android build) | [Kiostz](specs/2026-12-29-npc-kiostz.md) | building |
-| 11 | Kiostz on the map: Talk button, talk, bubbles, summary and written replies (needs a model that passed the trial) | [Kiostz](specs/2026-12-29-npc-kiostz.md) | outline |
+| 10 | [AI trial: talk to Kiostz on a test screen, two models compared, with our own add-on](tasks/10-ai-trial.md), on the PC and then an Android phone (the phone half needs the first Android build) | [Kiostz](specs/2026-12-29-npc-kiostz.md) | committed 1abc031 (PC half; reply judging, 10-minute talks and phone half open) |
+| 11 | [Kiostz on the map](tasks/11-kiostz-on-the-map.md): Talk button, talk, bubbles, summary and written replies, with the small model | [Kiostz](specs/2026-12-29-npc-kiostz.md) | building |

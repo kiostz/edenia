@@ -23,7 +23,8 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 - Third-party code in `addons/`.
 - snake_case for folder and file names; PascalCase for node names and `class_name`.
 - `docs/`: game specs, ADRs, the game's plan and backlog (`docs/index.md`). Godot skips it (`.gdignore`).
-- `.claude/rules/features/<feature>.md`: one feature's standing decisions, loaded when that feature's files are touched.
+- `<feature>/AGENTS.md`: the feature's page; read it before changing the feature. About one screen, with these headings: Files, How it works, Used by other features, Decisions, Scaling, More (links to its spec, ADRs and tasks); `player/AGENTS.md` is the example. A change to the feature updates its page in the same commit. `<feature>/CLAUDE.md` holds only `@AGENTS.md`, so Claude Code loads the page when it opens a file there.
+- A feature with files in two folders keeps its page in its main one; the other folder's page links to it.
 - Version control: commit `.import` and `.uid` files; never commit `.godot/`.
 
 ## Commands

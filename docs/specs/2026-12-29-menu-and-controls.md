@@ -58,7 +58,9 @@ While the menu is open:
 ## Touch controls
 
 - **Size:** a slider from 75% to 150% of today's size, in steps of 5%. It applies to the joystick and the jump button together.
-- **Place:** the player drags the joystick and the jump button to where they want them.
+- **Place:** the player drags the joystick and the jump button to where they want them. The joystick takes along the area where the thumb can land, shown pale on this page. The place is remembered when the finger is let go, as a distance to the nearest side edge and to the bottom.
+- The ring and the jump button never lie on each other. The area ends at the jump button.
+- The chat panel and the bar cover the controls and don't hide them. The covered part of the jump button doesn't react.
 - The page is a bar across the top of the screen. Below it stand the real controls, over the running game, and change while the slider moves. The menu's window, the top bar and the chat panel are hidden meanwhile.
 - The joystick appears where the thumb lands. Close to the edge its ring moves in, so all of it stays on the screen.
 - The top bar's buttons don't change place or size.
@@ -123,6 +125,10 @@ Ruled by the user:
 - Players change their keys, and the size and place of the touch controls, seeing the real ones under a bar, as in Honor of Kings. This replaced a choice of side with a small picture. Cost if wrong: saved places, limits and overlap to look after. ([mockup](../mockups/2026-12-29-touch-bar-and-dragging.html), B)
 - A slider for the size instead of Small, Normal and Large, after playing with those. Cost if wrong: buttons again, on the same setting.
 - Close to the edge the joystick's ring moves in, so no press is lost and every direction works. Cost if wrong: one function. ([mockup](../mockups/2026-12-29-joystick-near-the-edge.html), A)
+- Dragging the joystick moves its whole area, so no press is lost. Cost if wrong: a fixed joystick mode. ([mockup](../mockups/2026-12-29-drag-joystick-area.html), A)
+- Ring and jump button never lie on each other, and the area gives way to the button, so every layout stays possible. Cost if wrong: one condition each. ([no overlap](../mockups/2026-12-29-drag-no-overlap.html), A; [the area gives way](../mockups/2026-12-29-drag-area-gives-way.html), A)
+- The chat covers the controls and hides nothing, so the player can walk while reading. This replaces task 04's default. Cost if wrong: one condition. ([mockup](../mockups/2026-12-29-drag-chat-covers-button.html))
+- A place is a distance to the nearest side edge and to the bottom, so the thumb's reach stays the same on another screen. Cost if wrong: a new meaning for four saved numbers. ([mockup](../mockups/2026-12-29-drag-other-screen.html), A)
 - The game keeps running. A pause can't work with other players. Cost if wrong: one switch, for single-player only.
 - A used key swaps. No action is ever without a key. Cost if wrong: one rule. ([mockup](../mockups/2026-12-29-menu-key-already-used.html))
 - Settings have their own file and one autoload. See [0005](../adr/0005-settings-file-and-autoload.md).

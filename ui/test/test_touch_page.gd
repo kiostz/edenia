@@ -29,6 +29,8 @@ var _reported: Array[String] = []
 @onready var _page: TouchPage = $TestplaySmallMap/LevelHud/GameMenu/Screen/TouchPage
 @onready var _slider: TouchSlider = $TestplaySmallMap/LevelHud/GameMenu/Screen/TouchPage/Row/Slider
 @onready var _percent: Label = $TestplaySmallMap/LevelHud/GameMenu/Screen/TouchPage/Row/Percent
+@onready var _space: Control = $TestplaySmallMap/LevelHud/GameMenu/Screen/TouchPage/Row/Space
+@onready var _hint: Label = $TestplaySmallMap/LevelHud/GameMenu/Screen/TouchPage/Row/Space/Hint
 @onready var _reset: Button = $TestplaySmallMap/LevelHud/GameMenu/Screen/TouchPage/Row/Reset
 @onready var _back_button: Button = $TestplaySmallMap/LevelHud/GameMenu/Screen/TouchPage/Row/Back
 @onready var _top_bar: TopBar = $TestplaySmallMap/LevelHud/TopBar
@@ -79,6 +81,8 @@ func _run() -> void:
 	await _check_what_shows()
 	_check_drag()
 	_check_two_fingers()
+	_check_move()
+	_check_hint()
 	await _check_closed_while_dragging()
 	_check_choose_by_key()
 	_check_reset()
@@ -364,6 +368,49 @@ func _check_two_fingers() -> void:
 	_settings.reset()
 
 
+func _jump_middle() -> Vector2:
+	return _jump_button.global_position + _jump_button.texture_normal.get_size() * _jump_button.scale / 2.0
+
+
+## A control follows a finger on the open page, also while another one uses the bar.
+func _check_move() -> void:
+	for pointer: int in [MOUSE, 1]:
+		_open_page()
+		var from: Vector2 = _jump_middle()
+		var to: Vector2 = from - Vector2(200.0, 150.0)
+		_press(pointer, from, true)
+		_move(pointer, from, to)
+		_expect(_jump_middle().distance_to(to) < 0.01, "pointer %d: the jump button is at %s" % [pointer, _jump_middle()])
+		_press(2, _on_slider(0.0), true)
+		_move(2, _on_slider(0.0), _on_slider(1.0))
+		_press(2, _on_slider(1.0), false)
+		_expect_size(150, "the slider during a drag")
+		_expect(_jump_middle().distance_to(to) < 0.01, "pointer %d: the slider moved the jump button to %s" % [pointer, _jump_middle()])
+		_press(pointer, to, false)
+		_expect_page("touch", "", "a drag by pointer %d" % pointer)
+		_expect(_settings.touch_place("jump") != Vector2i.ZERO, "pointer %d: the place isn't kept" % pointer)
+		_tap(0, _middle(_reset))
+		_expect(_settings.touch_place("jump") == Vector2i.ZERO, "Reset left a place")
+		_expect(_jump_middle().distance_to(from) < 0.01, "Reset puts the jump button at %s" % _jump_middle())
+		_menu.close()
+	# The screen beside the menu's window closes the menu again.
+	_menu.open(false)
+	_tap(0, BESIDE + Vector2(400.0, 0.0))
+	_expect_page("", "", "a press beside the window after the touch page")
+
+
+func _check_hint() -> void:
+	_open_page()
+	_expect(_hint.is_visible_in_tree() and _hint.text == "Drag the controls to move them", "the hint")
+	_expect(_hint.get_line_count() <= 2, "the hint has %d lines" % _hint.get_line_count())
+	_expect(_page.size.y == 96.0, "the hint makes the bar %s high" % _page.size.y)
+	_menu.close()
+	var width: float = _space.size.x
+	for case: Vector2 in [Vector2(199.0, 0.0), Vector2(200.0, 1.0), Vector2(30.0, 0.0), Vector2(width, 1.0)]:
+		_space.size.x = case.x
+		_expect(_hint.visible == (case.y > 0.0), "the hint with %s pixels: %s" % [case.x, _hint.visible])
+
+
 ## The page closes under a finger that still drags the slider.
 func _check_closed_while_dragging() -> void:
 	_open_page()
@@ -462,6 +509,7 @@ func _check_presses_beside() -> void:
 		_expect(_player.motion.state == JumpMotion.State.GROUND, "the player jumped after closing")
 	_expect(_player.position == start, "the player walked")
 	_player.set_physics_process(false)
+	_settings.reset()
 	# Pressed outside the window, and let go once the page is open or gone again.
 	_menu.open(true)
 	_press(0, BESIDE + Vector2(400.0, 0.0), true)

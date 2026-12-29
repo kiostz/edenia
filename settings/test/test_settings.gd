@@ -1,7 +1,8 @@
 extends Node
 ## Automatic checks of the settings: changing, swapping and resetting keys in the real
-## input map, the size of the touch controls, and reading good and bad files. A wrong result is a push_error(), which
-## `smoke` catches. They use a file of their own, never the player's.
+## input map, the size and places of the touch controls, and reading good and bad files. A
+## wrong result is a push_error(), which `smoke` catches. They use a file of their own,
+## never the player's.
 
 const FILE: String = "user://test_settings.cfg"
 const START: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_ENTER]
@@ -35,6 +36,8 @@ func _ready() -> void:
 	_check_cannot_write()
 	_check_touch_size()
 	_check_touch_size_files()
+	_check_touch_places()
+	_check_touch_place_files()
 	_finished = true
 	print("settings: %d checks done" % _checks)
 
@@ -361,3 +364,106 @@ func _check_touch_size_files() -> void:
 		_settings.set_touch_size(90)
 		_expect_file(broken[what], START, what + " with a size")
 		_expect_size(100, what)
+
+
+# The places of the touch controls
+
+
+func _expect_places(joystick: Vector2i, jump: Vector2i, what: String) -> void:
+	_expect(_settings.touch_place("joystick") == joystick, "%s: the joystick is at %s" % [what, _settings.touch_place("joystick")])
+	_expect(_settings.touch_place("jump") == jump, "%s: the jump button is at %s" % [what, _settings.touch_place("jump")])
+
+
+## `Vector2i.ZERO` means that the file must not name the control.
+func _expect_places_written(joystick: Vector2i, jump: Vector2i, what: String) -> void:
+	var file: ConfigFile = ConfigFile.new()
+	_expect(file.load(FILE) == OK, what + ": the file can't be read")
+	var places: Dictionary[String, Vector2i] = {"joystick": joystick, "jump": jump}
+	for control: String in places:
+		if places[control] == Vector2i.ZERO:
+			_expect(not file.has_section_key("touch", control + "_x"), "%s: %s is written" % [what, control])
+			_expect(not file.has_section_key("touch", control + "_y"), "%s: %s is written" % [what, control])
+			continue
+		var x: Variant = file.get_value("touch", control + "_x", 0)
+		var y: Variant = file.get_value("touch", control + "_y", 0)
+		_expect(x is int and x == places[control].x, "%s: %s has x %s" % [what, control, x])
+		_expect(y is int and y == places[control].y, "%s: %s has y %s" % [what, control, y])
+
+
+func _check_touch_places() -> void:
+	var none: Vector2i = Vector2i.ZERO
+	var stick: Vector2i = Vector2i(210, 300)
+	var button: Vector2i = Vector2i(-96, 96)
+	_delete_file()
+	_settings.use_file(FILE)
+	_expect_places(none, none, "no file")
+	_changes = 0
+	for place: Vector2i in [
+		none, Vector2i(0, 5), Vector2i(5, 0), Vector2i(5, -5), Vector2i(10001, 5),
+		Vector2i(-10001, 5), Vector2i(5, 10001),
+	]:
+		_settings.set_touch_place("jump", place)
+		_expect_places(none, none, "the impossible place %s" % place)
+	_settings.set_touch_place("fly", Vector2i(5, 5))
+	_expect(_changes == 0 and not FileAccess.file_exists(FILE), "no new place was reported or written")
+
+	_settings.set_touch_place("jump", button)
+	_expect_places(none, button, "one moved")
+	_expect(_changes == 1, "a place was reported %d times" % _changes)
+	_expect_places_written(none, button, "one moved")
+	_delete_file()
+	_settings.set_touch_place("jump", button)
+	_expect(_changes == 1 and not FileAccess.file_exists(FILE), "the same place was reported or written")
+	_settings.set_touch_place("joystick", stick)
+	_expect_places_written(stick, button, "both moved")
+	_settings.use_file(FILE)
+	_expect_places(stick, button, "read again")
+
+	_settings.set_key(&"jump", KEY_J)
+	_settings.set_touch_size(120)
+	_expect_places(stick, button, "after a changed key and size")
+	_expect_places_written(stick, button, "after a changed key and size")
+	_changes = 0
+	_settings.reset()
+	_expect_places(none, none, "Reset")
+	_expect_places_written(none, none, "Reset")
+	_expect_size(100, "Reset with places")
+	_expect_keys(START, "Reset with places")
+	_expect(_changes == 1, "Reset with places was reported %d times" % _changes)
+
+
+func _check_touch_place_files() -> void:
+	var stick: Vector2i = Vector2i(210, 300)
+	var before: String = HEADER + "jump=74\n[touch]\nsize=120\njoystick_x=210\njoystick_y=300\n"
+	_expect_file(before, JUMP_ON_J, "one place")
+	_expect_places(stick, Vector2i.ZERO, "one place")
+	# x, y and the place expected.
+	var cases: Array[Array] = [
+		["-96", "96", Vector2i(-96, 96)], ["1", "1", Vector2i(1, 1)], ["-1", "1", Vector2i(-1, 1)],
+		["10000", "10000", Vector2i(10000, 10000)], ["-10000", "1", Vector2i(-10000, 1)],
+	]
+	for bad: String in [
+		"0", "10001", "-10001", "4294967392", "-4294967200", "96.0", "nan", "\"96\"", "[96]", "true",
+	]:
+		cases.append([bad, "96", Vector2i.ZERO])
+		cases.append(["96", bad, Vector2i.ZERO])
+	cases.append(["96", "-5", Vector2i.ZERO])
+	for case: Array in cases:
+		var what: String = "jump at %s, %s" % [case[0], case[1]]
+		_settings.set_touch_place("jump", Vector2i(7, 7))
+		_expect_file(before + "jump_x=%s\njump_y=%s\n" % [case[0], case[1]], JUMP_ON_J, what)
+		_expect_places(stick, case[2], what)
+		_expect_size(120, what)
+	for half: String in ["jump_x=96\n", "jump_y=96\n"]:
+		_settings.set_touch_place("jump", Vector2i(7, 7))
+		_expect_file(before + half, JUMP_ON_J, "only " + half)
+		_expect_places(stick, Vector2i.ZERO, "only " + half)
+	var broken: Dictionary[String, String] = {
+		"version 2": before.replace("version=1", "version=2"),
+		"damaged": before + "x = [[",
+		"a bracket": before + "x=Object(Node)\n",
+	}
+	for what: String in broken:
+		_settings.set_touch_place("jump", Vector2i(7, 7))
+		_expect_file(broken[what], START, what + " with a place")
+		_expect_places(Vector2i.ZERO, Vector2i.ZERO, what)

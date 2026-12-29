@@ -7,7 +7,7 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - `top_bar.tscn`, `top_bar.gd`: `TopBar`, the bar with its menu and chat buttons, tap and drag, and the height of the panel above it. Place it in a level.
 - `game_menu.tscn`, `game_menu.gd`: `GameMenu`, the window with Resume, Controls and Quit. Place it in a level.
 - `controls_page.tscn`, `controls_page.gd`: `ControlsPage`, the menu's second page on a computer, where the player changes keys. `GameMenu` holds it.
-- `touch_page.tscn`, `touch_page.gd`: `TouchPage`, the second page on a phone: a bar across the top with a slider for the size of the touch controls, Reset and Back. `GameMenu` holds it.
+- `touch_page.tscn`, `touch_page.gd`: `TouchPage`, the second page on a phone: a bar across the top with a slider for the size of the touch controls, a hint that they can be dragged, Reset and Back. `GameMenu` holds it.
 - `touch_slider.gd`: `TouchSlider`, a slider that any finger can drag. Use it for every slider on a phone.
 - `top_bar_tuning.gd` / `top_bar_tuning.tres`: bar height, when a press becomes a drag, first height, and the lowest height that is remembered. Change numbers here, never in code.
 - `safe_area.gd`: `SafeArea`, the space to keep free at each screen edge for a phone's notch. No nodes.
@@ -25,7 +25,7 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - Pointer positions are measured from the bar, which moves along. Past a limit, the bar waits until the pointer is back where it grabbed it.
 - One pointer at a time; others are ignored. Mouse events that Godot makes from the first finger are ignored too, or each move would count twice.
 - A new button goes in `Bar/Buttons`, with mouse filter Pass and no focus. Pass lets a drag start on it; a focused button would react to Enter and Space.
-- The bar and panel are on canvas layer 3, above the game, the touch controls (1) and the text field (2). The menu is on layer 4, so it takes every press while open.
+- The bar and panel are on canvas layer 3, above the game, the touch controls (1) and the text field (2). The menu is on layer 4, so it takes every press while open, except on the touch page.
 - `GameMenu` knows nothing about the game either. It reports `opened_changed`, `touch_page_changed` and `quit_chosen`; the game keeps running behind it.
 - Esc and Start (`menu`) open and close it, from unhandled input: a text field being typed in uses up Esc itself, so the first Esc only closes the field. Esc is also in `ui_cancel`, so `menu` is tested first.
 - A press outside the window closes it when let go, by the same finger. Closed on the way down, the same press reached the menu button and opened it again.
@@ -33,8 +33,9 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - A focused button doesn't use up Enter, so `world/level_hud.gd` also keeps the chat field closed while the menu is open.
 - `set_phone()` decides what differs on a phone: no Quit, and Controls opens `TouchPage` instead of `ControlsPage`. `GameMenu` calls it at the start; `world/testplay_phone.tscn` and the checks call it again.
 - `_page` in `GameMenu` is the one thing that says which page is shown: the buttons, `ControlsPage` or `TouchPage`. `go_back()` takes one step: stop waiting, first page, closed. Closing always goes back to the first page.
-- `TouchPage` has no window and no dimming: `world/level_hud.gd` shows the real touch controls below it. `Screen` still takes every press, but there a press closes nothing.
+- `TouchPage` has no window and no dimming: `world/level_hud.gd` shows the real touch controls below it. `Screen` lets presses beside the bar through meanwhile, so the player can drag them, and a press there closes nothing.
 - `TouchPage` only changes the setting. The slider, the percentage and the controls follow when [settings](../settings/AGENTS.md) reports `changed`. The file is written when a drag ends or the page closes, not at each step.
+- The hint lies in `Space`, which is no container, so it can't make the bar higher. Under 200 pixels of room it is left out.
 - Godot's own slider follows only the mouse and the first finger, so with a thumb on the joystick a second finger couldn't move it. `TouchSlider` handles touches itself and ignores the events Godot makes from them.
 - `_waiting` in `ControlsPage` is the one thing that says which key box waits. The keys themselves are in [settings](../settings/AGENTS.md).
 - While a box waits, `_input()` takes every key, gamepad and stick event before the buttons see it. It also takes the repeats and the release of the key just chosen, or Enter would press the box again.
@@ -75,7 +76,7 @@ One bar, without `_process`: it costs nothing while nothing moves. Moving it cos
 
 One menu, without `_process`. Its column holds 6 buttons in the lowest view (648 pixels); from 7 on, put them in a `ScrollContainer`.
 
-The touch page holds one slider: beside a notch on both sides, 30 of the 1152 pixels are left. A second slider needs a second row. It has no `_process`.
+The touch page holds one slider and a hint: beside a notch on both sides, 30 of the 1152 pixels are left, and the hint is left out. A second slider needs a second row. It has no `_process`.
 
 The Controls page has 6 rows and takes 594 of those 648 pixels. With a 7th action, put `Rows` in a `ScrollContainer` with `follow_focus`. It has no `_process`, and listens to input only while a box waits or the chosen key is down.
 

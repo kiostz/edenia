@@ -70,6 +70,7 @@ bg_color = Color(0.172549, 0.172549, 0.172549, 1)
 
 [node name="TouchPage" type="PanelContainer" unique_id=1643923816]
 visible = false
+anchors_preset = 10
 anchor_right = 1.0
 theme = SubResource("Theme_q2cyq")
 theme_override_styles/panel = SubResource("StyleBoxFlat_u8iwk")
@@ -104,6 +105,18 @@ text = "100%"
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
+
+[node name="Hint" type="Label" parent="Row/Space" unique_id=171184215]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Drag the controls to move them"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
 
 [node name="Reset" type="Button" parent="Row" unique_id=1810459705]
 custom_minimum_size = Vector2(136, 64)

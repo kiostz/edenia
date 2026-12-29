@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>drag chat covers button</title><style>:root{color-scheme:light;--text-secondary:#5E5E5E}body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#191919}h3{font-size:16px;font-weight:500}.sr-only{position:absolute;left:-9999px}</style></head>
+<body>
+<p><b>Ruled instead of A and B: nothing hides, the chat simply covers the controls.</b></p>
+<h2 class="sr-only">Question 4: the chat panel covers a jump button that was placed high. In A only the jump button hides. In B the joystick hides too.</h2>
+<style>.c h3{margin:0 0 8px}.c svg{width:100%;display:block;border-radius:12px;margin-bottom:1.5rem}.c text{font-family:system-ui,sans-serif;fill:#fff}</style>
+<div class="c"><h3>Question 4: chat covers a jump button placed high up</h3>
+<div style="display:flex;align-items:center;gap:12px;margin:0 0 1rem"><label for="ch" style="font-size:14px;color:var(--text-secondary)">Chat height</label><input type="range" id="ch" min="0" max="560" step="1" value="180" style="flex:1"><span id="co" style="font-size:14px;min-width:32px">180</span></div>
+<h3>A: only the covered button hides</h3><svg id="ca" viewBox="0 0 1404 648" role="img" aria-label="Screen A"></svg>
+<h3>B: both hide, as today</h3><svg id="cb" viewBox="0 0 1404 648" role="img" aria-label="Screen B"></svg></div>
+<script>
+(function(){
+const r=(x,y,w,h,f,o)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" opacity="${o||1}"/>`;
+function draw(){const h=+document.getElementById('ch').value,bar=h+40,ok=bar<=200;document.getElementById('co').textContent=h;
+for(const id of['ca','cb']){let s=r(0,0,1404,648,'#3B6D11')+r(300,420,190,60,'#BA7517')+r(860,500,130,80,'#BA7517')+r(670,350,48,72,'#EFEFEF');
+if(ok||id==='ca')s+='<circle cx="336" cy="547" r="48" fill="none" stroke="#fff" stroke-width="5"/><circle cx="336" cy="547" r="35" fill="#173404"/>';
+if(ok)s+='<circle cx="1308" cy="248" r="48" fill="#EAF3DE" opacity=".85"/>';
+s+=r(0,0,1404,h,'#191919',.92);for(let i=0;i<Math.floor((h-20)/36);i++)s+=`<text x="24" y="${h-20-i*36}" font-size="22">Player: a message in the chat</text>`;
+s+=r(0,h,1404,40,'#2C2C2C')+`<text x="24" y="${h+28}" font-size="22">Menu</text><text x="1380" y="${h+28}" font-size="22" text-anchor="end">Chat</text>`;
+document.getElementById(id).innerHTML=s}}
+document.getElementById('ch').addEventListener('input',draw);draw();
+})();
+</script>
+</body>
+</html>

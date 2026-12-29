@@ -125,6 +125,8 @@ func _open_page() -> void:
 		_outside = NOBODY
 		_window.hide()
 		_dim.hide()
+		# Presses beside the bar go to the real controls below.
+		_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_touch_page.open_page(highlight)
 		touch_page_changed.emit(true)
 	else:
@@ -141,6 +143,7 @@ func _show_first_page() -> void:
 		_rows.show()
 	elif left == Page.TOUCH:
 		_touch_page.close_page()
+		_screen.mouse_filter = Control.MOUSE_FILTER_STOP
 		_window.show()
 		_dim.show()
 		touch_page_changed.emit(false)
@@ -170,11 +173,8 @@ func _is_first_step(event: InputEvent) -> bool:
 	)
 
 
-## The window lies on top, so these presses are outside it. The touch page has no window:
-## there they do nothing.
+## The window lies on top, so these presses are outside it.
 func _on_screen_gui_input(event: InputEvent) -> void:
-	if _page == Page.TOUCH:
-		return
 	# Godot also makes mouse events from the first finger; the real touch follows them.
 	if event.device == InputEvent.DEVICE_ID_EMULATION:
 		return

@@ -1,8 +1,8 @@
 class_name TouchPage
 extends PanelContainer
 ## The menu's page for touch controls: a bar across the top of the screen with a slider for
-## their size, Reset and Back. The real controls stand below it and change while the slider
-## moves; the scene that holds the menu shows them.
+## their size, a hint, Reset and Back. The real controls stand below it and change while the
+## slider moves; the scene that holds the menu shows them and lets the player drag them.
 
 signal back_chosen
 
@@ -10,6 +10,8 @@ signal back_chosen
 const SPACE: float = 16.0
 ## Percent between two places of the slider.
 const STEP: float = 5.0
+## The hint is left out where it has less room, in game pixels.
+const HINT_ROOM: float = 200.0
 
 ## The size is written once a drag ends, not at each step of it.
 var _is_dragging: bool = false
@@ -17,6 +19,8 @@ var _is_dragging: bool = false
 @onready var _settings: GameSettings = get_node(^"/root/Settings")
 @onready var _slider: TouchSlider = $Row/Slider
 @onready var _percent: Label = $Row/Percent
+@onready var _space: Control = $Row/Space
+@onready var _hint: Label = $Row/Space/Hint
 @onready var _reset: Button = $Row/Reset
 @onready var _back: Button = $Row/Back
 
@@ -30,6 +34,8 @@ func _ready() -> void:
 	_slider.drag_started.connect(_on_slider_drag_started)
 	_slider.drag_ended.connect(_on_slider_drag_ended)
 	_slider.draw.connect(_on_slider_draw)
+	_space.resized.connect(_fit_hint)
+	_fit_hint()
 	_reset.pressed.connect(_settings.reset)
 	_reset.button_up.connect(_drop_hidden_focus.bind(_reset))
 	_back.pressed.connect(back_chosen.emit)
@@ -74,6 +80,10 @@ func _keep_clear() -> void:
 	box.content_margin_left = SPACE + insets.x
 	box.content_margin_top = SPACE + insets.y
 	box.content_margin_right = SPACE + insets.z
+
+
+func _fit_hint() -> void:
+	_hint.visible = _space.size.x >= HINT_ROOM
 
 
 func _end_drag() -> void:

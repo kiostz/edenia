@@ -1,7 +1,7 @@
 class_name GameSettings
 extends Node
-## What the player can change in the menu, for the whole game: the main key of each action
-## and the size of the touch controls. It puts the keys in the input map and keeps
+## What the player can change in the menu, for the whole game: the main key of each action,
+## and the size and places of the touch controls. It puts the keys in the input map and keeps
 ## everything in a small file. The autoload is called `Settings`; reach it through a typed
 ## reference to `/root/Settings`.
 
@@ -23,6 +23,10 @@ const REFUSED: Array[Key] = [
 const LEAST_TOUCH_SIZE: int = 75
 const MOST_TOUCH_SIZE: int = 150
 const START_TOUCH_SIZE: int = 100
+## The touch controls that can be moved, by their names in the file.
+const TOUCH_CONTROLS: Array[String] = ["joystick", "jump"]
+## In game pixels. Further than any screen; a file with more is damaged.
+const FARTHEST_TOUCH_PLACE: int = 10000
 
 var _path: String = FILE_PATH
 var _start_keys: Dictionary[StringName, Key] = {}
@@ -30,6 +34,8 @@ var _start_keys: Dictionary[StringName, Key] = {}
 ## longer the action's first event, so it can't be looked up there.
 var _events: Dictionary[StringName, InputEventKey] = {}
 var _touch_size: int = START_TOUCH_SIZE
+## Only the controls that were moved.
+var _touch_places: Dictionary[String, Vector2i] = {}
 
 
 ## Whether `key` is a real key without a fixed job.
@@ -58,6 +64,7 @@ func use_file(path: String) -> void:
 	var file: ConfigFile = _read()
 	_apply(_complete(_keys_in(file)))
 	_touch_size = _touch_size_in(file)
+	_touch_places = _touch_places_in(file)
 	changed.emit()
 
 
@@ -101,6 +108,24 @@ func set_touch_size(percent: int, keep: bool = true) -> void:
 		_write()
 
 
+## Where the middle of `control` is, in game pixels: `x` from the left edge of the screen,
+## or from the right edge if it is below 0, and `y` from the bottom. `Vector2i.ZERO` means
+## that it wasn't moved.
+func touch_place(control: String) -> Vector2i:
+	return _touch_places.get(control, Vector2i.ZERO)
+
+
+## An impossible place, or the one it already has, changes nothing.
+func set_touch_place(control: String, place: Vector2i) -> void:
+	if not control in TOUCH_CONTROLS or not _is_touch_place(place.x, place.y):
+		return
+	if place == touch_place(control):
+		return
+	_touch_places[control] = place
+	changed.emit()
+	_write()
+
+
 ## Writes what was changed without keeping it.
 func save() -> void:
 	_write()
@@ -110,6 +135,7 @@ func save() -> void:
 func reset() -> void:
 	_apply(_start_keys)
 	_touch_size = START_TOUCH_SIZE
+	_touch_places.clear()
 	changed.emit()
 	_write()
 
@@ -173,6 +199,25 @@ func _is_touch_size(percent: int) -> bool:
 	return percent >= LEAST_TOUCH_SIZE and percent <= MOST_TOUCH_SIZE
 
 
+## The places in `file` that can be used.
+func _touch_places_in(file: ConfigFile) -> Dictionary[String, Vector2i]:
+	var places: Dictionary[String, Vector2i] = {}
+	for control: String in TOUCH_CONTROLS:
+		var x: Variant = file.get_value("touch", control + "_x", 0)
+		var y: Variant = file.get_value("touch", control + "_y", 0)
+		# Tested before it becomes a `Vector2i`, which cuts large numbers off.
+		if x is int and y is int and _is_touch_place(x, y):
+			places[control] = Vector2i(x, y)
+	return places
+
+
+func _is_touch_place(x: int, y: int) -> bool:
+	return (
+		x != 0 and x >= -FARTHEST_TOUCH_PLACE and x <= FARTHEST_TOUCH_PLACE
+		and y >= 1 and y <= FARTHEST_TOUCH_PLACE
+	)
+
+
 ## Gives each action without a key its start key. If another action has that one, it gets
 ## that action's start key instead, as if the two had been swapped. This ends, because all
 ## keys differ, and all start keys too.
@@ -195,6 +240,9 @@ func _write() -> void:
 	for action: StringName in ACTIONS:
 		file.set_value("keys", action, int(key_of(action)))
 	file.set_value("touch", "size", _touch_size)
+	for control: String in _touch_places:
+		file.set_value("touch", control + "_x", _touch_places[control].x)
+		file.set_value("touch", control + "_y", _touch_places[control].y)
 	var error: Error = file.save(_path)
 	if error != OK:
 		push_warning("The settings can't be written to %s: %s" % [_path, error_string(error)])

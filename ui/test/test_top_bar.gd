@@ -428,19 +428,10 @@ func _check_typing_kept() -> void:
 func _check_touch_controls() -> void:
 	var edge: float = _jump_button.global_position.y - BAR
 	_expect(edge > 100.0, "the jump button is at %s" % _jump_button.global_position.y)
-	_drag_to(edge)
-	await get_tree().process_frame
-	_expect(_touch_controls.visible, "touch controls show with the bar at the jump button")
-	_drag_to(edge + 1.0)
-	await get_tree().process_frame
-	_expect(not _touch_controls.visible, "touch controls hide 1 pixel lower")
-	_key(KEY_ENTER)
-	_key(KEY_ESCAPE)
-	await get_tree().process_frame
-	_expect(not _touch_controls.visible, "closing the field brings them back under the bar")
-	_drag_to(edge)
-	await get_tree().process_frame
-	_expect(_touch_controls.visible, "touch controls are back")
+	for height: float in [edge, edge + 1.0, _view_height - BAR]:
+		_drag_to(height)
+		await get_tree().process_frame
+		_expect(_touch_controls.visible, "touch controls hide with the panel %s high" % height)
 	_drag_to(0.0)
 	_key(KEY_ENTER)
 	await get_tree().process_frame

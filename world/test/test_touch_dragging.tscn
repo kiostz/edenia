@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://4anyh1tdhrpm"]
+
+[ext_resource type="Script" uid="uid://20aoti3g4477" path="res://world/test/test_touch_dragging.gd" id="1_0apy1"]
+[ext_resource type="PackedScene" uid="uid://ci03vmrpr50xx" path="res://world/testplay_small_map.tscn" id="2_qo06n"]
+
+[node name="TestTouchDragging" type="Node2D" unique_id=1682592822]
+script = ExtResource("1_0apy1")
+
+[node name="TestplaySmallMap" parent="." unique_id=1363962491 instance=ExtResource("2_qo06n")]

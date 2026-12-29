@@ -15,3 +15,9 @@ extends Resource
 @export var area_top: float = 447.0
 ## What stays free to the right of that area.
 @export var area_free_right: float = 731.0
+## From a moved control to the screen's edges, a notch and the phone's home line.
+@export var screen_gap: float = 16.0
+## From the top inset to a moved control and its area: the touch page's bar and 8 more.
+@export var top_gap: float = 104.0
+## Across the smallest square around a control's middle in which a finger grabs it.
+@export var least_grab: float = 96.0

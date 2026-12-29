@@ -153,7 +153,6 @@ func _check_nodes(size: int) -> void:
 	_expect(_jump_button.global_position.is_equal_approx(jump.position), "%s: the jump button is at %s" % [size, _jump_button.global_position])
 	var picture: Vector2 = _jump_button.texture_normal.get_size() * _jump_button.scale
 	_expect(picture.is_equal_approx(jump.size), "%s: the jump button's picture is %s" % [size, picture])
-	_expect(is_equal_approx(_touch_controls.jump_top(), jump.position.y), "%s: jump_top() is %s" % [size, _touch_controls.jump_top()])
 
 
 ## Positions are in game pixels; real events carry window pixels.

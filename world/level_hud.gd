@@ -55,7 +55,7 @@ func covered_top() -> float:
 func _on_top_bar_moved() -> void:
 	_place_chat_panel()
 	player.set_bubble_top_margin(covered_top())
-	_update_touch_controls.call_deferred()
+	_touch_controls.set_covered(_top_bar.bottom())
 	if covered_top() != _covered:
 		_covered = covered_top()
 		covered_top_changed.emit(_covered)
@@ -96,14 +96,10 @@ func _on_chat_message_posted(_sender_id: int, text: String) -> void:
 	_chat_panel.add_message(ChatPanel.LOCAL_NAME, text)
 
 
-## Shown on the touch page. Otherwise hidden while typing, behind the menu, and while the
-## bar covers part of the jump button: a `TouchScreenButton` also reacts to a press on
-## something above it. On the touch page it does too, but there the player ignores it.
+## Shown on the touch page. Otherwise hidden while typing and behind the menu. The bar and
+## the chat panel only cover them. On the touch page a press on the jump button still
+## presses it, but there the player ignores it.
 ## Called deferred: hidden in the middle of a touch, the joystick would let go of the
 ## finger holding it.
 func _update_touch_controls() -> void:
-	_touch_controls.visible = _is_touch_page_open or (
-		not _is_typing
-		and not _menu.is_open()
-		and _top_bar.bottom() <= _touch_controls.jump_top()
-	)
+	_touch_controls.visible = _is_touch_page_open or (not _is_typing and not _menu.is_open())

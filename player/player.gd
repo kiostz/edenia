@@ -30,13 +30,16 @@ var _direction: int = SOUTH
 ## The feet slipped off the front of a low object and the body is not clear of it yet.
 var _sliding_off: bool = false
 var _jump_animation_speed: float = 1.0
+var _controls_enabled: bool = true
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _shadow: Sprite2D = $Shadow
 @onready var _surface_check: ShapeCast2D = $SurfaceCheck
 @onready var _body_check: ShapeCast2D = $BodyCheck
+@onready var _bubble: SpeechBubble = $SpeechBubble
 @onready var _sprite_ground_y: float = _sprite.position.y
 @onready var _shadow_ground_y: float = _shadow.position.y
+@onready var _bubble_ground_y: float = _bubble.position.y
 
 
 func _ready() -> void:
@@ -50,6 +53,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not _controls_enabled:
+		tick(delta, Vector2.ZERO, false)
+		return
 	tick(
 		delta,
 		Input.get_vector(&"ui_left", &"ui_right", &"ui_up", &"ui_down"),
@@ -89,6 +95,7 @@ func tick(delta: float, input: Vector2, jump_pressed: bool) -> void:
 	move_and_slide()
 
 	_sprite.position.y = _sprite_ground_y - motion.feet
+	_bubble.position.y = _bubble_ground_y - motion.feet
 	# Looked up again after the move, or the shadow is one tick behind the player.
 	_shadow.position.y = _shadow_ground_y - (_surface_below() if check else 0.0)
 	if motion.state != JumpMotion.State.AIR:
@@ -96,6 +103,17 @@ func tick(delta: float, input: Vector2, jump_pressed: bool) -> void:
 	else:
 		var left_surface: bool = state_before != JumpMotion.State.AIR
 		_animate_air(left_surface and jump_pressed, left_surface and not jump_pressed)
+
+
+## Shows `text` in a bubble over the head.
+func say(text: String) -> void:
+	_bubble.show_message(text)
+
+
+## Switches the player's own input on or off. While off the player stands still, but a
+## jump in the air finishes.
+func set_controls_enabled(enabled: bool) -> void:
+	_controls_enabled = enabled
 
 
 ## Index of the direction nearest to `input`: 0 is east, 2 south, 4 west, 6 north.

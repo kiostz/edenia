@@ -6,7 +6,7 @@ The map: ground and objects as tiles, and the rules for which object heights sto
 
 - `height_rules.gd`: `HeightRules.blocks()` says whether a height stops the player at a feet height. `CLIMBABLE` lists the heights that can be climbed and their physics layers; `CLIMB_LIMIT` (32) is where objects become tall.
 - `some_tiles.tres`, `sprites/some_tiles.png`: the tile set and its sheet.
-- `test_heights.tscn`: small map to play. Open it on its own; it isn't the main scene.
+- `test_heights.tscn`, `test_heights.gd`: small map to play, with touch controls and [chat](../chat/AGENTS.md). Open it on its own; it isn't the main scene. The script connects the chat to the player, and hides the touch controls while typing.
 - `collision_outline.gd`: in `test_heights.tscn`, the ` key (left of 1) outlines each base (red), its height above that base (yellow) and the player's body on the ground (white). Debug builds only, and not an input action.
 - `test_height_rules.tscn`, `test_height_rules.gd`: automatic checks of the rules, the jump maths, the tile data and the real player on that map. A wrong result prints an error.
 

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>chat panel drag and bubble</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css"><style>:root{color-scheme:light;--font-sans:system-ui,sans-serif;--text-primary:#191919;--text-secondary:#666;--text-danger:#A32D2D;--border:#ddd}body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#191919}h3{font-size:16px;font-weight:500}button,input{font:inherit;padding:6px 10px;border:1px solid #bbb;border-radius:8px;background:#fff}.sr-only{position:absolute;left:-9999px}</style></head>
+<body>
+<h2 class="sr-only">Working mockup: a chat panel dragged down from the top of the game, and a bubble above the player that fades.</h2>
+<style>
+#gm{position:relative;height:360px;background:#5C805C;border-radius:12px;overflow:hidden;font-size:14px;color:#2C2C2C}
+#pn{position:absolute;left:0;right:0;top:0;height:0;background:rgba(44,44,44,.85);color:#fff;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+#pn div{padding:2px 14px;line-height:20px;overflow-wrap:anywhere}
+#hd{position:absolute;left:50%;top:0;margin-left:-45px;width:90px;height:26px;padding:0;background:#2C2C2C;color:#fff;border:0;border-radius:0 0 8px 8px;touch-action:none;cursor:grab}
+#bb{position:absolute;left:50%;bottom:172px;transform:translateX(-50%);width:max-content;max-width:240px;background:#fff;border-radius:8px;padding:6px 10px;text-align:center;overflow-wrap:anywhere;opacity:0;transition:opacity .5s}
+</style>
+<h3>How should the panel move?</h3>
+<div style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button id="fr" aria-pressed="true">Stays where you let go</button><button id="sn" aria-pressed="false">Snaps open or closed</button></div>
+<div id="gm">
+<svg width="60" height="70" viewBox="-20 -20 40 47" style="position:absolute;left:50%;margin-left:-30px;bottom:94px" aria-hidden="true"><ellipse cy="22" rx="13" ry="4" fill="#27500A" opacity=".5"/><rect x="-8" y="2" width="16" height="13" fill="#185FA5"/><rect x="-7" y="15" width="5" height="7" fill="#444444"/><rect x="2" y="15" width="5" height="7" fill="#444444"/><rect x="-8" y="-13" width="16" height="15" fill="#F5C4B3"/><rect x="-9" y="-16" width="18" height="6" fill="#633806"/><rect x="-5" y="-6" width="3" height="3" fill="#2C2C2C"/><rect x="2" y="-6" width="3" height="3" fill="#2C2C2C"/></svg>
+<div id="bb"></div>
+<div id="pn"><div>You: hello</div><div>You: anyone here?</div><div>You: come look at this!</div></div>
+<button id="hd" aria-label="Chat panel handle: drag, or use the up and down arrow keys"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
+<form id="fm" style="position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;margin:0"><label for="ms" class="sr-only">Message</label><input id="ms" maxlength="80" placeholder="Type a message, press Enter" aria-describedby="er" data-share-edit="chat_message" style="flex:1;min-width:0;background:#fff;color:#2C2C2C"><button style="background:#fff;color:#2C2C2C">Send</button></form>
+</div>
+<p id="er" aria-live="polite" style="font-size:13px;color:var(--text-danger);min-height:20px;margin:6px 0 0"></p>
+<script>
+(function(){
+const $=i=>document.getElementById(i),p=$('pn'),h=$('hd'),b=$('bb');let ht=0,snap=false,drag=false,y0=0,h0=0,t;
+function set(v){ht=Math.max(0,Math.min(280,v));p.style.height=ht+'px';h.style.top=ht+'px'}
+function settle(){if(snap)set(ht>90?180:0)}
+h.onpointerdown=e=>{drag=true;y0=e.clientY;h0=ht;h.setPointerCapture(e.pointerId)};
+h.onpointermove=e=>{if(drag)set(h0+e.clientY-y0)};
+h.onpointerup=h.onpointercancel=()=>{if(drag){drag=false;settle()}};
+h.onkeydown=e=>{const d=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;if(d){e.preventDefault();set(snap?(d>0?180:0):ht+d*30)}};
+function mode(s){snap=s;$('fr').setAttribute('aria-pressed',!s);$('sn').setAttribute('aria-pressed',s);$('fr').style.borderWidth=s?'':'2px';$('sn').style.borderWidth=s?'2px':'';settle()}
+$('fr').onclick=()=>mode(false);$('sn').onclick=()=>mode(true);
+$('ms').oninput=()=>{$('er').textContent=''};
+$('fm').onsubmit=e=>{e.preventDefault();const m=$('ms').value.trim();if(!m){$('er').textContent='Type a message first';return}
+const d=document.createElement('div');d.textContent='You: '+m;p.appendChild(d);if(p.children.length>100)p.firstElementChild.remove();b.textContent=m;b.style.opacity=1;clearTimeout(t);t=setTimeout(()=>{b.style.opacity=0},5000);$('ms').value=''};
+mode(false);set(66);
+})();
+</script>
+</body>
+</html>

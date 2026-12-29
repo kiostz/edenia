@@ -1,9 +1,10 @@
 [gd_scene format=3 uid="uid://ubkuftqcbn7s"]
 
 [ext_resource type="Script" uid="uid://cnamt2oi6cdov" path="res://player/player.gd" id="1_g1dw6"]
-[ext_resource type="Resource" path="res://player/player_tuning.tres" id="2_yw30f"]
+[ext_resource type="Resource" uid="uid://bbypxmi0u0fa5" path="res://player/player_tuning.tres" id="2_yw30f"]
 [ext_resource type="SpriteFrames" uid="uid://cwhsl5kwl3xdk" path="res://player/player_frames.tres" id="3_qjkh3"]
 [ext_resource type="Texture2D" uid="uid://bpnm1pb5gpqpx" path="res://player/sprites/shadow.png" id="3_yw30f"]
+[ext_resource type="PackedScene" uid="uid://chmxpjbqa7t25" path="res://chat/speech_bubble.tscn" id="4_bubbl"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_g6k8r"]
 radius = 12.0
@@ -42,10 +43,14 @@ target_position = Vector2(0, 0)
 max_results = 8
 collision_mask = 6
 
-[node name="BodyCheck" type="ShapeCast2D" parent="."]
+[node name="BodyCheck" type="ShapeCast2D" parent="." unique_id=165306602]
 position = Vector2(0, -8)
 enabled = false
 shape = SubResource("CircleShape2D_g6k8r")
 target_position = Vector2(0, 0)
 max_results = 8
 collision_mask = 6
+
+[node name="SpeechBubble" parent="." unique_id=771067398 instance=ExtResource("4_bubbl")]
+position = Vector2(0, -66)
+below = 74.0

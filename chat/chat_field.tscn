@@ -1,0 +1,96 @@
+[gd_scene format=3 uid="uid://d35dl2u4s7jed"]
+
+[ext_resource type="Script" uid="uid://unfhpy2ip4ad" path="res://chat/chat_field.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://cd71luyejp5mu" path="res://chat/chat_tuning.tres" id="2_tune"]
+[ext_resource type="Texture2D" uid="uid://d30toltuewafv" path="res://chat/sprites/chat_button.png" id="3_btn"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_field"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_send"]
+bg_color = Color(0.0941176, 0.372549, 0.647059, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_down"]
+bg_color = Color(0.0627451, 0.266667, 0.470588, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="ChatField" type="CanvasLayer" unique_id=1644732561]
+layer = 2
+script = ExtResource("1_scrpt")
+tuning = ExtResource("2_tune")
+
+[node name="ChatCorner" type="Control" parent="." unique_id=1786701334]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="ChatButton" type="TouchScreenButton" parent="ChatCorner" unique_id=1459420878]
+position = Vector2(-80, 16)
+texture_normal = ExtResource("3_btn")
+visibility_mode = 1
+
+[node name="Typing" type="Control" parent="." unique_id=626221327]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Row" type="HBoxContainer" parent="Typing" unique_id=99898812]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -80.0
+offset_right = 360.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 0
+theme_override_constants/separation = 8
+
+[node name="Field" type="LineEdit" parent="Typing/Row" unique_id=1890044672]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.172549, 0.172549, 0.172549, 1)
+theme_override_colors/font_selected_color = Color(1, 1, 1, 1)
+theme_override_colors/caret_color = Color(0.172549, 0.172549, 0.172549, 1)
+theme_override_colors/selection_color = Color(0.0941176, 0.372549, 0.647059, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_field")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+context_menu_enabled = false
+
+[node name="Send" type="Button" parent="Typing/Row" unique_id=1148886356]
+custom_minimum_size = Vector2(112, 0)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_send")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_down")
+theme_override_styles/hover = SubResource("StyleBoxFlat_send")
+text = "Send"

@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="ChatTuning" format=3 uid="uid://cd71luyejp5mu"]
+
+[ext_resource type="Script" uid="uid://bqe02sce4rto2" path="res://chat/chat_tuning.gd" id="1_tune"]
+
+[resource]
+script = ExtResource("1_tune")

@@ -16,7 +16,7 @@ The player types a message and sees it in a bubble over their head. Earlier mess
 ## How it works
 
 - Open: the `chat` action (Enter, keypad Enter) from unhandled key input, or `toggle()`, which the chat button in the top bar calls. Send: Enter or Send. Cancel: Esc, a touch outside the row, or closing the phone's keyboard, or `toggle()` again. A mouse click outside does nothing.
-- `ChatField` reports `typing_changed`, `message_posted(sender_id, text)` and `space_changed(bottom)`: how far down other controls may reach. It never refers to the player, the panel or the top bar: the scene that holds them connects them (`world/test_heights.gd`).
+- `ChatField` reports `typing_changed`, `message_posted(sender_id, text)` and `space_changed(bottom)`: how far down other controls may reach. It never refers to the player, the panel or the top bar: the scene that holds them connects them (`world/level_hud.gd`).
 - `_open` decides everything and is set before the field is touched, because hiding the field also reports the end of editing.
 - The field starts editing explicitly. With a direction held, Godot focuses a `LineEdit` without starting to edit, so a walking player could not type.
 - While open, the row follows the height of the phone's keyboard every frame. That height is in window pixels, so it is divided by the view's scale.
@@ -33,7 +33,7 @@ The player types a message and sees it in a bubble over their head. Earlier mess
 ## Used by other features
 
 - `player/` holds the bubble and shows a text with `say()` ([its page](../player/AGENTS.md)).
-- `world/test_heights.tscn` holds the `ChatField` and the `ChatPanel`, and connects them ([its page](../world/AGENTS.md)).
+- `world/level_hud.tscn` holds the `ChatField` and the `ChatPanel`, and connects them ([its page](../world/AGENTS.md)).
 - The panel uses `SafeArea` of [ui](../ui/AGENTS.md).
 
 ## Decisions

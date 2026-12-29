@@ -2,12 +2,8 @@
 
 [ext_resource type="TileSet" uid="uid://dueulau8vf4b" path="res://world/some_tiles.tres" id="1_w6cjv"]
 [ext_resource type="PackedScene" uid="uid://ubkuftqcbn7s" path="res://player/player.tscn" id="2_x23vf"]
-[ext_resource type="Texture2D" uid="uid://cj781ek1pebym" path="res://player/sprites/jump_button.png" id="3_py83h"]
 [ext_resource type="Script" uid="uid://be26846h6gpy8" path="res://world/collision_outline.gd" id="4_outln"]
-[ext_resource type="Script" uid="uid://c2x0yxy7b7lkl" path="res://world/test_heights.gd" id="5_scrpt"]
-[ext_resource type="PackedScene" uid="uid://d35dl2u4s7jed" path="res://chat/chat_field.tscn" id="6_chat"]
-[ext_resource type="PackedScene" uid="uid://cu68apcwq0lhn" path="res://chat/chat_panel.tscn" id="7_panel"]
-[ext_resource type="PackedScene" uid="uid://ccfhugj1a7los" path="res://ui/top_bar.tscn" id="8_bar"]
+[ext_resource type="PackedScene" uid="uid://c1ju0ctbvbvh0" path="res://world/level_hud.tscn" id="4_x23vf"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_ed0rg"]
 normal = Vector2(1, 0)
@@ -21,7 +17,6 @@ normal = Vector2(0, 1)
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_sykaw"]
 
 [node name="TestHeights" type="Node2D" unique_id=1545589583]
-script = ExtResource("5_scrpt")
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=1221947385]
 texture_filter = 1
@@ -60,46 +55,10 @@ shape = SubResource("WorldBoundaryShape2D_soklo")
 position = Vector2(576, 640)
 shape = SubResource("WorldBoundaryShape2D_sykaw")
 
-[node name="CollisionOutline" type="Node2D" parent="." unique_id=599801814 node_paths=PackedStringArray("objects", "feet")]
+[node name="CollisionOutline" type="Node2D" parent="." unique_id=599801814 node_paths=PackedStringArray("layers", "feet")]
 script = ExtResource("4_outln")
-objects = NodePath("../Sorted/Objects")
+layers = [NodePath("../Sorted/Objects")]
 feet = NodePath("../Sorted/Player/CollisionShape2D")
 
-[node name="TouchControls" type="CanvasLayer" parent="." unique_id=968776468]
-
-[node name="VirtualJoystick" type="VirtualJoystick" parent="TouchControls" unique_id=1604613682]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 2.0
-offset_top = 447.0
-offset_right = -731.0
-offset_bottom = -2.0
-grow_horizontal = 2
-grow_vertical = 2
-joystick_mode = 1
-joystick_size = 69.0
-visibility_mode = 1
-
-[node name="JumpCorner" type="Control" parent="TouchControls" unique_id=179163415]
-layout_mode = 3
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 0
-grow_vertical = 0
-mouse_filter = 2
-
-[node name="JumpButton" type="TouchScreenButton" parent="TouchControls/JumpCorner" unique_id=1059503559]
-position = Vector2(-144, -144)
-texture_normal = ExtResource("3_py83h")
-action = "jump"
-visibility_mode = 1
-
-[node name="ChatField" parent="." unique_id=1829521861 instance=ExtResource("6_chat")]
-
-[node name="ChatPanel" parent="." unique_id=1349628844 instance=ExtResource("7_panel")]
-
-[node name="TopBar" parent="." unique_id=1600961753 instance=ExtResource("8_bar")]
+[node name="LevelHud" parent="." unique_id=1701815755 node_paths=PackedStringArray("player") instance=ExtResource("4_x23vf")]
+player = NodePath("../Sorted/Player")

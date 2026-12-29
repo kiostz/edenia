@@ -10,7 +10,8 @@ const FEET_COLOR: Color = Color.WHITE
 const LINE_WIDTH: float = 2.0
 const CIRCLE_POINTS: int = 32
 
-@export var objects: TileMapLayer
+## The layers with tiles that can block.
+@export var layers: Array[TileMapLayer] = []
 @export var feet: CollisionShape2D
 
 
@@ -32,19 +33,23 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	var tile_set: TileSet = objects.tile_set
-	var to_here: Transform2D = global_transform.affine_inverse() * objects.global_transform
-	for cell: Vector2i in objects.get_used_cells():
-		var data: TileData = objects.get_cell_tile_data(cell)
-		var middle: Transform2D = to_here.translated_local(objects.map_to_local(cell))
-		for layer: int in tile_set.get_physics_layers_count():
-			for index: int in data.get_collision_polygons_count(layer):
-				var base: PackedVector2Array = middle * data.get_collision_polygon_points(layer, index)
-				_draw_box(base, data.get_custom_data("height"))
+	for layer: TileMapLayer in layers:
+		_draw_bases(layer)
 	var circle: CircleShape2D = feet.shape as CircleShape2D
 	draw_arc(
 		to_local(feet.global_position), circle.radius, 0.0, TAU, CIRCLE_POINTS, FEET_COLOR, LINE_WIDTH
 	)
+
+
+func _draw_bases(layer: TileMapLayer) -> void:
+	var to_here: Transform2D = global_transform.affine_inverse() * layer.global_transform
+	for cell: Vector2i in layer.get_used_cells():
+		var data: TileData = layer.get_cell_tile_data(cell)
+		var middle: Transform2D = to_here.translated_local(layer.map_to_local(cell))
+		for number: int in layer.tile_set.get_physics_layers_count():
+			for index: int in data.get_collision_polygons_count(number):
+				var base: PackedVector2Array = middle * data.get_collision_polygon_points(number, index)
+				_draw_box(base, data.get_custom_data("height"))
 
 
 ## The base in red and, `height` above it, the top joined to it in yellow.

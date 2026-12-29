@@ -14,7 +14,7 @@ The character the player controls: walks in 8 directions, jumps, stands on low o
 ## How it works
 
 - Move: the built-in `ui_left`, `ui_right`, `ui_up`, `ui_down` actions (arrow keys, gamepad); on touch, the joystick in the scene drives the same actions.
-- Jump: the `jump` action (Space, bottom face button; on touch, a button in `world/test_heights.tscn`). A press in the air is ignored, and holding gives one jump.
+- Jump: the `jump` action (Space, bottom face button; on touch, a button in `world/level_hud.tscn`). A press in the air is ignored, and holding gives one jump.
 - Speed is always full, in the air too: the direction snaps to 8 ways and joystick tilt is ignored.
 - The body stays at its ground position. A jump only raises the drawing and stops low objects from blocking once the feet are above them. The shadow stays on the surface below.
 - `set_controls_enabled(false)` makes the player ignore all input while the chat field is open. `tick()` keeps running, so a jump in the air finishes.
@@ -23,11 +23,12 @@ The character the player controls: walks in 8 directions, jumps, stands on low o
 - Standing needs the drawn feet over the object, not just the body circle, which reaches 20 pixels further up the screen. In that gap the player slides off the front, and the object blocks again once the body is clear.
 - `jump_height` must stay above the tallest height in `HeightRules.CLIMBABLE`, or that object can't be jumped onto. A check covers it.
 - The art has side, front and back views. Diagonals use the side view; left is the side view mirrored. The jump animation stretches to `jump_time`; falling off an object holds its fifth frame.
+- The scene has no camera; the level adds one ([world](../world/AGENTS.md)).
 
 ## Used by other features
 
-- `world/test_height_rules.gd` drives the player through `tick()` and `motion`.
-- `world/test_heights.gd` calls `say()`, `set_controls_enabled()` and `set_bubble_top_margin()`; `chat/test_chat.gd` checks them.
+- `world/test_height_rules.gd` and `world/test_level_rules.gd` drive the player through `tick()` and `motion`.
+- `world/level_hud.gd` calls `say()`, `set_controls_enabled()` and `set_bubble_top_margin()`; `chat/test_chat.gd` checks them.
 - The player holds the `SpeechBubble` of [chat](../chat/AGENTS.md).
 - The player uses `HeightRules` and the physics layers of [world](../world/AGENTS.md).
 

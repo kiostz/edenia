@@ -27,15 +27,15 @@ var _typing_changes: Array[bool] = []
 @onready var _player: Player = $TestHeights/Sorted/Player
 @onready var _bubble: SpeechBubble = $TestHeights/Sorted/Player/SpeechBubble
 @onready var _tail: Sprite2D = $TestHeights/Sorted/Player/SpeechBubble/Tail
-@onready var _chat: ChatField = $TestHeights/ChatField
-@onready var _typing: Control = $TestHeights/ChatField/Typing
-@onready var _row: Control = $TestHeights/ChatField/Typing/Row
-@onready var _field: LineEdit = $TestHeights/ChatField/Typing/Row/Field
-@onready var _touch_controls: CanvasLayer = $TestHeights/TouchControls
-@onready var _map_list: RichTextLabel = $TestHeights/ChatPanel/Background/List
+@onready var _chat: ChatField = $TestHeights/LevelHud/ChatField
+@onready var _typing: Control = $TestHeights/LevelHud/ChatField/Typing
+@onready var _row: Control = $TestHeights/LevelHud/ChatField/Typing/Row
+@onready var _field: LineEdit = $TestHeights/LevelHud/ChatField/Typing/Row/Field
+@onready var _touch_controls: CanvasLayer = $TestHeights/LevelHud/TouchControls
+@onready var _map_list: RichTextLabel = $TestHeights/LevelHud/ChatPanel/Background/List
 ## The part of the view where messages over the player may be: below the closed bar.
 @onready var _free_view: Rect2 = get_viewport_rect().grow_side(
-	SIDE_TOP, -($TestHeights/TopBar as TopBar).closed_bottom()
+	SIDE_TOP, -($TestHeights/LevelHud/TopBar as TopBar).closed_bottom()
 )
 
 
@@ -253,7 +253,7 @@ func _check_send() -> void:
 	_forget()
 	_tap(KEY_ENTER)
 	_type("b")
-	($TestHeights/ChatField/Typing/Row/Send as Button).pressed.emit()
+	($TestHeights/LevelHud/ChatField/Typing/Row/Send as Button).pressed.emit()
 	_expect(_posted == (["b"] as Array[String]) and not _typing.visible, "Send sends and closes")
 
 

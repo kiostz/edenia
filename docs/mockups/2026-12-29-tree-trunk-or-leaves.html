@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>what part of a tree blocks</title><style>:root{color-scheme:light}body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#191919}#g{display:grid;gap:12px}.c{border:1px solid #ddd;border-radius:12px;padding:12px}.c p{font-size:13px;color:#666;margin:4px 0 12px}.c .h{font-size:14px;font-weight:500;color:#191919}</style></head>
+<body>
+<p style="font-weight:500">What part of a tree blocks? Red = blocks. Picked: A.</p>
+<div id="g"></div>
+<script>
+const T="iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAG1BMVEUAAAALio+R22kevHMLXmUuIi96MEWeRTnNaD1zPd7iAAAACXRSTlMA/////0b///9XeJrEAAAA9ElEQVR42lWQ4ZGEIAyF44z3fwM0QKgAYgHHSAH7J3bgnhWcV8Fu2zdBRX0zZODzJQ8EqOoecJfxd4QmGI+Xc4qUfGikS0RElsLRZWlXbIZqCYelo6BEy2Pv8GSolq3HUEB1YCJ/ZmyqQwxd5OutdZeCVqOgt5qhOFD8BoDMGhit5rIDgJEj1TmeLA8KImPS2IBsFfQjMzOR1kFn9MhNuIHMNrIuVwEUxHFgHgfEUt/SY3bZRpd3A0DJWOXK8Q97dIj5+A4AX6UglvJsQKa1lHWWZpDls65/b3lewM/vDUyv5f2aGwARWd4icqaITLOchkqO8z8EezuS52i9+AAAAABJRU5ErkJggg==",P="iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAAAAXNSR0IArs4c6QAAAJxJREFUKJFjYKAAMKIL6Fvb/sel+OLRwxjqUTS+/vAOJ0Y3mBFZ456tGwk61cXbH+4CJoKq8YCB08zAwADx75ULZ1ECBj2gYOwrF87CA44imykKbbzOR8bIzsWwGdmApVMnYBgcnV2AYSMLsiYYW1xBEauTYWpQDEEOTVxJFF0NAwNaaL98cB+rjbjkUUIbxob5OTq7AIUNAzBnAwC8CrnKwmM7FAAAAABJRU5ErkJggg==";
+const im=(d,x,y,w,h)=>`<image href="data:image/png;base64,${d}" x="${x}" y="${y}" width="${w}" height="${h}" style="image-rendering:pixelated"/>`;
+const pl=(x,y)=>`<rect x="${x-5}" y="${y-2}" width="10" height="3" fill="#000" fill-opacity=".3"/>`+im(P,x-7.5,y-16,15,16);
+const tree=im(T,16,5,32,32),red=(x,w)=>`<rect x="${x}" y="32" width="${w}" height="4" fill="#E24B4A" fill-opacity=".45" stroke="#E24B4A" stroke-width=".6"/>`;
+const svg=(l,b)=>`<svg viewBox="0 0 64 44" width="100%" role="img" aria-label="${l}" style="display:block;border-radius:8px"><rect width="64" height="44" fill="#1ebc73"/>${b}</svg><p>${l}</p>`;
+const O=[["A: only the trunk (picked)",["Can stand under the leaves, up to the trunk",tree+red(26,12)+pl(21,37)],["Walking behind: leaves cover the player",pl(20,27)+tree+red(26,12)]],["B: the full width of the leaves",["Stops at the edge of the leaves",tree+red(18,28)+pl(12,37)],["Walking behind: leaves cover the player too",pl(20,27)+tree+red(18,28)]]];
+const g=document.getElementById("g");g.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";
+g.innerHTML=O.map(o=>`<div class="c"><p class="h">${o[0]}</p>${svg(...o[1])}${svg(...o[2])}</div>`).join("");
+</script>
+</body>
+</html>

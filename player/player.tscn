@@ -13,7 +13,7 @@ radius = 12.0
 size = Vector2(24, 4)
 
 [node name="Player" type="CharacterBody2D" unique_id=684627120]
-collision_mask = 7
+collision_mask = 31
 motion_mode = 1
 script = ExtResource("1_g1dw6")
 tuning = ExtResource("2_yw30f")
@@ -41,7 +41,7 @@ enabled = false
 shape = SubResource("RectangleShape2D_feet1")
 target_position = Vector2(0, 0)
 max_results = 8
-collision_mask = 6
+collision_mask = 30
 
 [node name="BodyCheck" type="ShapeCast2D" parent="." unique_id=165306602]
 position = Vector2(0, -8)
@@ -49,7 +49,7 @@ enabled = false
 shape = SubResource("CircleShape2D_g6k8r")
 target_position = Vector2(0, 0)
 max_results = 8
-collision_mask = 6
+collision_mask = 30
 
 [node name="SpeechBubble" parent="." unique_id=771067398 instance=ExtResource("4_bubbl")]
 position = Vector2(0, -66)

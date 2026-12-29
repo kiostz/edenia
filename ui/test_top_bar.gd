@@ -20,17 +20,17 @@ var _posted: int = 0
 ## Where the simulated mouse is, in game pixels.
 var _mouse: Vector2 = Vector2.ZERO
 
-@onready var _top_bar: TopBar = $TestHeights/TopBar
-@onready var _bar: Control = $TestHeights/TopBar/Bar
-@onready var _chat_button: Control = $TestHeights/TopBar/Bar/Buttons/ChatButton
-@onready var _chat: ChatField = $TestHeights/ChatField
-@onready var _typing: Control = $TestHeights/ChatField/Typing
-@onready var _row: Control = $TestHeights/ChatField/Typing/Row
-@onready var _field: LineEdit = $TestHeights/ChatField/Typing/Row/Field
-@onready var _panel: ChatPanel = $TestHeights/ChatPanel
-@onready var _background: Control = $TestHeights/ChatPanel/Background
-@onready var _touch_controls: CanvasLayer = $TestHeights/TouchControls
-@onready var _jump_button: Node2D = $TestHeights/TouchControls/JumpCorner/JumpButton
+@onready var _top_bar: TopBar = $TestHeights/LevelHud/TopBar
+@onready var _bar: Control = $TestHeights/LevelHud/TopBar/Bar
+@onready var _chat_button: Control = $TestHeights/LevelHud/TopBar/Bar/Buttons/ChatButton
+@onready var _chat: ChatField = $TestHeights/LevelHud/ChatField
+@onready var _typing: Control = $TestHeights/LevelHud/ChatField/Typing
+@onready var _row: Control = $TestHeights/LevelHud/ChatField/Typing/Row
+@onready var _field: LineEdit = $TestHeights/LevelHud/ChatField/Typing/Row/Field
+@onready var _panel: ChatPanel = $TestHeights/LevelHud/ChatPanel
+@onready var _background: Control = $TestHeights/LevelHud/ChatPanel/Background
+@onready var _touch_controls: CanvasLayer = $TestHeights/LevelHud/TouchControls
+@onready var _jump_button: Node2D = $TestHeights/LevelHud/TouchControls/JumpCorner/JumpButton
 @onready var _view_height: float = get_viewport_rect().size.y
 
 

@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://c1ju0ctbvbvh0"]
+
+[ext_resource type="Script" uid="uid://tybab4eqerk5" path="res://world/level_hud.gd" id="1_4rb02"]
+[ext_resource type="Texture2D" uid="uid://cj781ek1pebym" path="res://player/sprites/jump_button.png" id="2_i816l"]
+[ext_resource type="PackedScene" uid="uid://d35dl2u4s7jed" path="res://chat/chat_field.tscn" id="3_iu4na"]
+[ext_resource type="PackedScene" uid="uid://cu68apcwq0lhn" path="res://chat/chat_panel.tscn" id="4_dnr8s"]
+[ext_resource type="PackedScene" uid="uid://ccfhugj1a7los" path="res://ui/top_bar.tscn" id="5_h487c"]
+
+[node name="LevelHud" type="Node" unique_id=1701815755]
+script = ExtResource("1_4rb02")
+
+[node name="TouchControls" type="CanvasLayer" parent="." unique_id=968776468]
+
+[node name="VirtualJoystick" type="VirtualJoystick" parent="TouchControls" unique_id=1604613682]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 447.0
+offset_right = -731.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+joystick_mode = 1
+joystick_size = 69.0
+visibility_mode = 1
+
+[node name="JumpCorner" type="Control" parent="TouchControls" unique_id=179163415]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="JumpButton" type="TouchScreenButton" parent="TouchControls/JumpCorner" unique_id=1059503559]
+position = Vector2(-144, -144)
+texture_normal = ExtResource("2_i816l")
+action = "jump"
+visibility_mode = 1
+
+[node name="ChatField" parent="." unique_id=1829521861 instance=ExtResource("3_iu4na")]
+
+[node name="ChatPanel" parent="." unique_id=1349628844 instance=ExtResource("4_dnr8s")]
+
+[node name="TopBar" parent="." unique_id=1600961753 instance=ExtResource("5_h487c")]

@@ -11,7 +11,7 @@ The dark bar across the top of the screen. Dragging it down makes room for a pan
 
 ## How it works
 
-- `TopBar` knows nothing about chat. It reports `chat_pressed` and `moved`; the scene that holds it places the panel and opens the field (`world/test_heights.gd`).
+- `TopBar` knows nothing about chat. It reports `chat_pressed` and `moved`; the scene that holds it places the panel and opens the field (`world/level_hud.gd`).
 - Two heights are kept apart: the one the player chose, and the one that fits now. `set_lowest()` limits only the second, so the panel returns by itself after typing.
 - `moved` comes once per change of the bar, the view or the safe area. `TopBar` is ready before its parent, so the parent calls its own handler once at the start.
 - Under 12 pixels a press is a tap. From 12 on it is a drag until release, and the bar sends `NOTIFICATION_SCROLL_BEGIN`, as Godot's `ScrollContainer` does, so a button under the pointer doesn't fire.
@@ -22,7 +22,7 @@ The dark bar across the top of the screen. Dragging it down makes room for a pan
 
 ## Used by other features
 
-- `world/test_heights.tscn` holds the `TopBar` and connects it ([its page](../world/AGENTS.md)).
+- `world/level_hud.tscn` holds the `TopBar` and connects it ([its page](../world/AGENTS.md)).
 - `ChatPanel` of [chat](../chat/AGENTS.md) uses `SafeArea`; the bar uses chat's button picture.
 
 ## Decisions

@@ -1,9 +1,19 @@
-extends Node2D
-## Connects the top bar, the chat, the player and the touch controls on this map.
+class_name LevelHud
+extends Node
+## The on-screen controls of a level: top bar, chat and touch controls. Connects them to
+## each other and to the player. A level gives it the player and stands it below the
+## player in the scene, so the player is ready first.
+
+## The closed bar covers another part of the top of the screen, in view pixels: a notch
+## appeared or went away. Not sent for the first value; ask `covered_top()` at the start.
+signal covered_top_changed(height: float)
+
+@export var player: Player
 
 var _is_typing: bool = false
+## The last value the level knows: from `covered_top_changed`, or read at the start.
+var _covered: float = 0.0
 
-@onready var _player: Player = $Sorted/Player
 @onready var _touch_controls: CanvasLayer = $TouchControls
 @onready var _jump_button: TouchScreenButton = $TouchControls/JumpCorner/JumpButton
 @onready var _chat_field: ChatField = $ChatField
@@ -12,6 +22,7 @@ var _is_typing: bool = false
 
 
 func _ready() -> void:
+	_covered = covered_top()
 	_chat_field.typing_changed.connect(_on_chat_typing_changed)
 	_chat_field.message_posted.connect(_on_chat_message_posted)
 	_chat_field.space_changed.connect(_top_bar.set_lowest)
@@ -21,20 +32,28 @@ func _ready() -> void:
 	_on_top_bar_moved()
 
 
+## Height of the strip at the top of the view that the closed bar covers, notch included.
+func covered_top() -> float:
+	return _top_bar.closed_bottom()
+
+
 func _on_top_bar_moved() -> void:
 	_chat_panel.place(_top_bar.top_inset(), _top_bar.panel_height())
-	_player.set_bubble_top_margin(_top_bar.closed_bottom())
+	player.set_bubble_top_margin(covered_top())
 	_update_touch_controls.call_deferred()
+	if covered_top() != _covered:
+		_covered = covered_top()
+		covered_top_changed.emit(_covered)
 
 
 func _on_chat_typing_changed(typing: bool) -> void:
 	_is_typing = typing
-	_player.set_controls_enabled(not typing)
+	player.set_controls_enabled(not typing)
 	_update_touch_controls.call_deferred()
 
 
 func _on_chat_message_posted(_sender_id: int, text: String) -> void:
-	_player.say(text)
+	player.say(text)
 	_chat_panel.add_message(ChatPanel.LOCAL_NAME, text)
 
 

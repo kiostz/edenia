@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>level size and camera</title><style>:root{color-scheme:light}body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#191919}#g{display:grid;gap:12px}.c{border:1px solid #ddd;border-radius:12px;padding:12px}.c p{font-size:13px;color:#666;margin:4px 0 12px}.c .h{font-size:14px;font-weight:500;color:#191919}</style></head>
+<body>
+<p style="font-weight:500">How does the player see the whole test level? White frame = the screen. Picked: A.</p>
+<div id="g"></div>
+<script>
+const col=["#1ebc73","#4d9be6","#966c6c","#c96a52"],nm=["Grass, village","Water","Cave","Brick"];
+const blocks=(gap,h)=>col.map((c,i)=>`<rect x="${10+i*(144+gap)}" y="10" width="144" height="${h}" fill="${c}"/><text x="${18+i*(144+gap)}" y="${h+2}" font-size="12" fill="#fff">${nm[i]}</text>`).join("");
+const frame=(x,y)=>`<rect x="${x}" y="${y}" width="144" height="81" fill="none" stroke="#fff" stroke-width="3"/><rect x="${x}" y="${y}" width="144" height="5" fill="#2c2c2c"/>`;
+const me=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#2c2c2c" stroke-width="2"/>`;
+const O=[["A: one map of 72 by 20 squares, camera keeps the player in the middle (picked)",blocks(0,160)+frame(150,50)+me(222,90),180],["B: same map, camera waits until the player leaves a middle box",blocks(0,160)+frame(150,50)+'<rect x="192" y="68" width="60" height="44" fill="none" stroke="#fff" stroke-dasharray="4 3"/>'+me(247,90),180],["C: four separate maps of one screen each, no camera",blocks(12,81)+[0,1,2,3].map(i=>frame(10+i*156,10)).join("")+me(80,55),101]];
+document.getElementById("g").innerHTML=O.map(o=>`<div class="c"><p class="h">${o[0]}</p><svg viewBox="0 0 632 ${o[2]}" width="100%" role="img" aria-label="${o[0]}" style="display:block">${o[1]}</svg></div>`).join("");
+</script>
+</body>
+</html>

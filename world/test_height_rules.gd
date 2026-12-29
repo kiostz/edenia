@@ -8,6 +8,8 @@ const TICK: float = 1.0 / 60.0
 const SQUARE: float = 64.0
 const STOOL: float = 12.0
 const TABLE: float = 24.0
+## Tiles in the tile set, larger objects counted once.
+const TILES: int = 293
 ## Physics ticks to wait until the map's shapes are in the physics world.
 const SETTLE_TICKS: int = 2
 
@@ -29,6 +31,7 @@ func _ready() -> void:
 	_check_step_off()
 	_check_step_down()
 	_check_tile_data()
+	_check_player_masks()
 
 
 func _physics_process(_delta: float) -> void:
@@ -68,7 +71,11 @@ func _expect(passed: bool, what: String) -> void:
 
 func _check_blocks() -> void:
 	_expect(not HeightRules.blocks(0.0, 0.0), "height 0 never blocks")
-	for height: float in [STOOL, TABLE]:
+	for mark: String in ["water", "pit"]:
+		for feet: float in [0.0, 32.0, 56.0, 100.0]:
+			_expect(HeightRules.blocks(0.0, feet, mark), "%s blocks at %s" % [mark, feet])
+	_expect(not HeightRules.blocks(0.0, 0.0, ""), "height 0 with an empty mark never blocks")
+	for height: float in [STOOL, 16.0, 20.0, TABLE]:
 		_expect(HeightRules.blocks(height, 0.0), "height %s blocks at 0" % height)
 		_expect(HeightRules.blocks(height, height - 0.1), "height %s blocks just below" % height)
 		_expect(not HeightRules.blocks(height, height), "height %s lets through at its top" % height)
@@ -189,29 +196,56 @@ func _run_until_down(motion: JumpMotion, surface: float) -> int:
 # Tile data
 
 
-## Each tile has one shape, on the physics layer that matches its height.
+## Every tile and alternative has one shape, on the physics layer that matches its height
+## or mark; ground and decorations have none.
 func _check_tile_data() -> void:
 	var source: TileSetAtlasSource = TILE_SET.get_source(0) as TileSetAtlasSource
-	_expect(source.get_tiles_count() == 10, "expected 10 tiles, got %d" % source.get_tiles_count())
+	_expect(source.get_tiles_count() == TILES, "expected %d tiles, got %d" % [TILES, source.get_tiles_count()])
 	_expect(
 		TILE_SET.get_physics_layers_count() == 1 + HeightRules.CLIMBABLE.size(),
 		"one physics layer for tall objects and one for each climbable height"
 	)
+	for layer: int in TILE_SET.get_physics_layers_count():
+		_expect(
+			TILE_SET.get_physics_layer_collision_layer(layer) == 1 << layer, "layer %d number" % (layer + 1)
+		)
 	for index: int in source.get_tiles_count():
 		var tile: Vector2i = source.get_tile_id(index)
-		var data: TileData = source.get_tile_data(tile, 0)
-		var height: float = data.get_custom_data("height")
-		for layer: int in TILE_SET.get_physics_layers_count():
-			var number: int = layer + 1
-			_expect(
-				TILE_SET.get_physics_layer_collision_layer(layer) == 1 << layer, "layer %d number" % number
-			)
-			var belongs: bool = height >= HeightRules.CLIMB_LIMIT if number == 1 \
-				else height == HeightRules.CLIMBABLE[number]
-			_expect(
-				data.get_collision_polygons_count(layer) == (1 if belongs else 0),
-				"tile %s, height %s: wrong shapes on layer %d" % [tile, height, number]
-			)
+		for alternative: int in source.get_alternative_tiles_count(tile):
+			_check_tile(tile, source.get_tile_data(tile, source.get_alternative_tile_id(tile, alternative)))
+
+
+func _check_tile(tile: Vector2i, data: TileData) -> void:
+	var height: float = data.get_custom_data("height")
+	var mark: String = data.get_custom_data("mark")
+	# The physics layer the shape belongs on; 0 for none.
+	var belongs: int = 0
+	if mark != "":
+		_expect(mark in ["water", "pit"] and height == 0.0, "tile %s: mark %s, height %s" % [tile, mark, height])
+		belongs = 1
+	elif height >= HeightRules.CLIMB_LIMIT:
+		belongs = 1
+	elif height != 0.0:
+		for number: int in HeightRules.CLIMBABLE:
+			if HeightRules.CLIMBABLE[number] == height:
+				belongs = number
+		_expect(belongs > 0, "tile %s: no layer for height %s" % [tile, height])
+	for layer: int in TILE_SET.get_physics_layers_count():
+		_expect(
+			data.get_collision_polygons_count(layer) == (1 if belongs == layer + 1 else 0),
+			"tile %s, height %s: wrong shapes on layer %d" % [tile, height, layer + 1]
+		)
+
+
+func _check_player_masks() -> void:
+	var surface: ShapeCast2D = _player.get_node("SurfaceCheck")
+	var body: ShapeCast2D = _player.get_node("BodyCheck")
+	for number: int in HeightRules.CLIMBABLE:
+		var bit: int = 1 << (number - 1)
+		_expect(
+			_player.collision_mask & bit and surface.collision_mask & bit and body.collision_mask & bit,
+			"the player misses layer %d" % number
+		)
 
 
 # The real player on the real map. Positions are where the feet circle's centre goes,

@@ -15,9 +15,10 @@ The player types a message and sees it in a bubble over their head. Earlier mess
 
 ## How it works
 
-- Open: the `chat` action (Enter, keypad Enter) from unhandled key input, or `toggle()`, which the chat button in the top bar calls. Send: Enter or Send. Cancel: Esc, a touch outside the row, or closing the phone's keyboard, or `toggle()` again. A mouse click outside does nothing.
+- Open: the `chat` action (keypad Enter, and a key the player can change, Enter at the start: [settings](../settings/AGENTS.md)) from unhandled key input, or `toggle()`, which the chat button in the top bar calls. Send: Enter or Send. Cancel: Esc, a touch outside the row, or closing the phone's keyboard, or `toggle()` again. A mouse click outside does nothing.
 - `set_enabled(false)` throws the text away and keeps the field closed, whatever is pressed. The menu needs it.
-- A walking key held since before the field opened keeps repeating. Those repeats are dropped until the next new key press, or a `w` would end up in the text.
+- If the chat key is a letter, that press doesn't end up in the text, because the field opens from it. Enter always sends, whatever the chat key is.
+- A key held since before the field opened keeps repeating. Those repeats are dropped until the next new key press, or its letter would end up in the text.
 - `ChatField` reports `typing_changed`, `message_posted(sender_id, text)` and `space_changed(bottom)`: how far down other controls may reach. It never refers to the player, the panel or the top bar: the scene that holds them connects them (`world/level_hud.gd`).
 - `_open` decides everything and is set before the field is touched, because hiding the field also reports the end of editing.
 - The field starts editing explicitly. With a direction held, Godot focuses a `LineEdit` without starting to edit, so a walking player could not type.
@@ -40,7 +41,7 @@ The player types a message and sees it in a bubble over their head. Earlier mess
 
 ## Decisions
 
-- Enter opens and sends, as its own input action ([0003](../docs/adr/0003-chat-input-action.md)). Cost if wrong: players relearn a key. (2026-12-29)
+- Enter opens at the start and always sends; opening is its own input action ([0003](../docs/adr/0003-chat-input-action.md)). Cost if wrong: players relearn a key. (2026-12-29)
 - The player stands still while typing; 80 characters; 5 seconds and a 0.5 second fade; 240 pixels wide. Cost if wrong: a changed number. (2026-12-29)
 - Up to 3 messages stack, newest at the bottom, after the user played it with one. Cost if wrong: one number. (2026-12-29)
 - Near the top of the screen the messages go below the player with the tail on top, so they don't cover the head. Cost if wrong: remove the choice of side. (2026-12-29)
@@ -69,4 +70,4 @@ Changing the height breaks first, because Godot lays out all the text again. Bef
 
 ## More
 
-- [Spec](../docs/specs/2026-12-29-chat-and-top-bar.md), [task 03](../docs/tasks/03-type-and-see-a-bubble.md), [task 04](../docs/tasks/04-top-bar-and-chat-panel.md), with the menu: [task 05](../docs/tasks/05-menu-and-wasd.md)
+- [Spec](../docs/specs/2026-12-29-chat-and-top-bar.md), [task 03](../docs/tasks/03-type-and-see-a-bubble.md), [task 04](../docs/tasks/04-top-bar-and-chat-panel.md), with the menu: [task 05](../docs/tasks/05-menu-and-wasd.md), a changed chat key: [task 06](../docs/tasks/06-change-keys.md)

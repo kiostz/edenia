@@ -5,6 +5,8 @@ extends Node2D
 ## touch controls need a real window and are not covered here.
 
 const GAME_MENU: PackedScene = preload("res://ui/game_menu.tscn")
+## The keys come from here, never from the player's own settings.
+const SETTINGS_FILE: String = "user://test_settings.cfg"
 const TICK: float = 1.0 / 60.0
 ## Physics ticks to wait until everything has its place.
 const SETTLE_TICKS: int = 2
@@ -24,6 +26,7 @@ var _posted: int = 0
 @onready var _menu: GameMenu = $TestplaySmallMap/LevelHud/GameMenu
 @onready var _window: Control = $TestplaySmallMap/LevelHud/GameMenu/Screen/Window
 @onready var _resume: Button = $TestplaySmallMap/LevelHud/GameMenu/Screen/Window/Rows/Resume
+@onready var _controls: Button = $TestplaySmallMap/LevelHud/GameMenu/Screen/Window/Rows/Controls
 @onready var _quit: Button = $TestplaySmallMap/LevelHud/GameMenu/Screen/Window/Rows/Quit
 @onready var _top_bar: TopBar = $TestplaySmallMap/LevelHud/TopBar
 @onready var _bar: Control = $TestplaySmallMap/LevelHud/TopBar/Bar
@@ -39,6 +42,8 @@ var _posted: int = 0
 func _ready() -> void:
 	# Headless frames can run faster than physics ticks; keep them one to one.
 	Engine.max_fps = Engine.physics_ticks_per_second
+	_delete_file()
+	(get_node(^"/root/Settings") as GameSettings).use_file(SETTINGS_FILE)
 	# Off except where a check needs the player's real ticks.
 	_player.set_physics_process(false)
 	# Without a touch screen the joystick is hidden otherwise, and takes no finger.
@@ -49,8 +54,14 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_delete_file()
 	if not _finished:
 		push_error("game menu: the checks did not finish")
+
+
+func _delete_file() -> void:
+	if FileAccess.file_exists(SETTINGS_FILE):
+		DirAccess.remove_absolute(SETTINGS_FILE)
 
 
 func _run() -> void:
@@ -210,15 +221,20 @@ func _check_window() -> void:
 	_expect_menu(false, "", "at the start")
 	_menu.open(true)
 	await get_tree().process_frame
-	_expect(_window.size == Vector2(400.0, 240.0), "the window is %s" % _window.size)
+	_expect(_window.size == Vector2(400.0, 336.0), "the window is %s" % _window.size)
 	_expect(_middle(_window) == view.get_center(), "the window's middle is %s" % _middle(_window))
 	_expect(_resume.size == Vector2(336.0, 80.0) and _quit.size == Vector2(336.0, 80.0), "the buttons' size")
-	_expect(_quit.visible, "Quit shows on a computer")
+	_expect(_controls.size == Vector2(336.0, 80.0), "the Controls button's size")
+	_expect(_quit.visible and _controls.visible, "Controls and Quit show on a computer")
 	_quit.hide()
 	await get_tree().process_frame
-	_expect(_window.size == Vector2(400.0, 144.0), "without Quit the window is %s" % _window.size)
-	_expect(_middle(_window) == view.get_center(), "without Quit its middle is %s" % _middle(_window))
+	_expect(_window.size == Vector2(400.0, 240.0), "without Quit the window is %s" % _window.size)
+	_controls.hide()
+	await get_tree().process_frame
+	_expect(_window.size == Vector2(400.0, 144.0), "with only Resume the window is %s" % _window.size)
+	_expect(_middle(_window) == view.get_center(), "with only Resume its middle is %s" % _middle(_window))
 	_quit.show()
+	_controls.show()
 	_menu.close()
 	_opened.clear()
 	_menu.close()
@@ -358,6 +374,7 @@ func _check_quit() -> void:
 		quits.clear()
 		menu.open(true)
 		_tap_key(KEY_DOWN)
+		_tap_key(KEY_DOWN)
 		confirm.call()
 		_expect(quits.size() == 1, "Quit reported %d times" % quits.size())
 		menu.close()
@@ -370,18 +387,20 @@ func _check_highlight() -> void:
 	_menu.open(true)
 	_tap_key(KEY_UP)
 	_expect_menu(true, "Resume", "Up on the first button")
-	for i: int in 2:
+	for highlighted: String in ["Controls", "Quit", "Quit"]:
 		_tap_key(KEY_DOWN)
-		_expect_menu(true, "Quit", "Down %d" % i)
+		_expect_menu(true, highlighted, "Down to " + highlighted)
 	for code: Key in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_LEFT, KEY_RIGHT]:
 		_tap_key(code)
 		_expect_menu(true, "Quit", "key %d" % code)
+	_tap_key(KEY_UP)
+	_expect_menu(true, "Controls", "Up from Quit")
 	_tap_key(KEY_UP)
 	_expect_menu(true, "Resume", "Up again")
 	_tap_key(KEY_S)
 	_expect_menu(true, "Resume", "S")
 	_tap_key(KEY_TAB)
-	_expect_menu(true, "Quit", "Tab")
+	_expect_menu(true, "Controls", "Tab")
 	_tap_pad(JOY_BUTTON_DPAD_UP)
 	_expect_menu(true, "Resume", "direction pad up")
 	_menu.close()
@@ -420,7 +439,7 @@ func _check_highlight() -> void:
 	_stick(JOY_AXIS_LEFT_Y, 0.0)
 	await get_tree().process_frame
 	_stick(JOY_AXIS_LEFT_Y, 1.0)
-	_expect_menu(true, "Quit", "stick pushed again")
+	_expect_menu(true, "Controls", "stick pushed again")
 	_stick(JOY_AXIS_LEFT_Y, 0.0)
 	_menu.close()
 

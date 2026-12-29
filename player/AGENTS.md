@@ -13,8 +13,9 @@ The character the player controls: walks in 8 directions, jumps, stands on low o
 
 ## How it works
 
-- Move: the `move_left`, `move_right`, `move_up`, `move_down` actions (WASD, arrow keys, gamepad stick and direction pad); on touch, the joystick in the scene drives the same actions.
-- Jump: the `jump` action (Space, bottom face button; on touch, a button in `world/level_hud.tscn`). A press in the air is ignored, and holding gives one jump.
+- Move: the `move_left`, `move_right`, `move_up`, `move_down` actions (arrow keys, four keys the player can change, WASD at the start, gamepad stick and direction pad); on touch, the joystick in the scene drives the same actions.
+- Jump: the `jump` action (a key the player can change, Space at the start; bottom face button; on touch, a button in `world/level_hud.tscn`). A press in the air is ignored, and holding gives one jump.
+- Changed keys come from [settings](../settings/AGENTS.md), which changes the input map. The player only reads the actions.
 - Speed is always full, in the air too: the direction snaps to 8 ways and joystick tilt is ignored.
 - The body stays at its ground position. A jump only raises the drawing and stops low objects from blocking once the feet are above them. The shadow stays on the surface below.
 - `set_controls_enabled(false)` makes the player ignore all input while the chat field or the menu is open. `tick()` keeps running, so a jump in the air finishes. A jump press read in the tick the controls come back, or the next one, is ignored: Space and gamepad A also press the menu's buttons.
@@ -36,7 +37,7 @@ The character the player controls: walks in 8 directions, jumps, stands on low o
 
 - Jump is a button, with its own input action ([0001](../docs/adr/0001-jump-input-action.md)). Cost if wrong: an unused action. (2026-12-29)
 - A jump is half a square high. Stool, table and bench can be climbed; signs can't. Cost if wrong: one number, and which props can be climbed. (2026-12-29)
-- Walking has its own input actions, apart from the menu's ([0004](../docs/adr/0004-movement-and-menu-actions.md)), so keys can be changed later without breaking menus. Cost if wrong: five unused actions. (2026-12-29)
+- Walking has its own input actions, apart from the menu's ([0004](../docs/adr/0004-movement-and-menu-actions.md)), so changing keys can't break menus. Cost if wrong: five unused actions. (2026-12-29)
 - Default: a jump press doesn't count for two ticks (1/30 second) after the controls come back. Cost if wrong: one number. (2026-12-29)
 
 ## Scaling
@@ -46,4 +47,4 @@ One player, so nothing grows. The checks run only off the ground, on a jump pres
 ## More
 
 - [Spec](../docs/specs/2026-12-29-block-heights-and-jump.md), [task 01](../docs/tasks/01-jump-and-height-rules.md)
-- Bubble and controls switch: [task 03](../docs/tasks/03-type-and-see-a-bubble.md); room for the top bar: [task 04](../docs/tasks/04-top-bar-and-chat-panel.md); WASD and the menu: [task 05](../docs/tasks/05-menu-and-wasd.md)
+- Bubble and controls switch: [task 03](../docs/tasks/03-type-and-see-a-bubble.md); room for the top bar: [task 04](../docs/tasks/04-top-bar-and-chat-panel.md); WASD and the menu: [task 05](../docs/tasks/05-menu-and-wasd.md); changing keys: [task 06](../docs/tasks/06-change-keys.md)

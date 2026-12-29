@@ -5,6 +5,8 @@ extends Node2D
 ## window and are not covered here.
 
 const TUNING: TopBarTuning = preload("res://ui/top_bar_tuning.tres")
+## The keys come from here, never from the player's own settings.
+const SETTINGS_FILE: String = "user://test_settings.cfg"
 ## Height of the bar, as ruled.
 const BAR: float = 40.0
 ## Physics ticks to wait until everything has its place.
@@ -35,6 +37,8 @@ var _mouse: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
+	_delete_file()
+	(get_node(^"/root/Settings") as GameSettings).use_file(SETTINGS_FILE)
 	_top_bar.moved.connect(func() -> void: _moved += 1)
 	_top_bar.chat_pressed.connect(func() -> void: _chat_pressed += 1)
 	_chat.message_posted.connect(func(_sender_id: int, _text: String) -> void: _posted += 1)
@@ -45,8 +49,14 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_delete_file()
 	if not _finished:
 		push_error("top bar: the checks did not finish")
+
+
+func _delete_file() -> void:
+	if FileAccess.file_exists(SETTINGS_FILE):
+		DirAccess.remove_absolute(SETTINGS_FILE)
 
 
 func _run() -> void:

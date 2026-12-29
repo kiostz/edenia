@@ -1,0 +1,152 @@
+class_name GameSettings
+extends Node
+## What the player can change in the menu, for the whole game: today the main key of each
+## action. It puts the keys in the input map and keeps them in a small file. The autoload
+## is called `Settings`; reach it through a typed reference to `/root/Settings`.
+
+## Something changed, or a file was read.
+signal changed
+
+const FILE_PATH: String = "user://settings.cfg"
+const FILE_VERSION: int = 1
+## The actions whose main key can be changed, in the order the player sees them.
+const ACTIONS: Array[StringName] = [
+	&"move_up", &"move_left", &"move_down", &"move_right", &"jump", &"chat",
+]
+## Keys with a fixed job. The last one shows collision outlines; it is refused in every
+## build, so a file means the same everywhere.
+const REFUSED: Array[Key] = [
+	KEY_ESCAPE, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT, KEY_KP_ENTER, KEY_META, KEY_QUOTELEFT,
+]
+
+var _path: String = FILE_PATH
+var _start_keys: Dictionary[StringName, Key] = {}
+## The event in the input map that holds each action's main key. A changed one is no
+## longer the action's first event, so it can't be looked up there.
+var _events: Dictionary[StringName, InputEventKey] = {}
+
+
+## Whether `key` is a real key without a fixed job.
+static func can_use(key: Key) -> bool:
+	if key <= KEY_NONE or key >= KEY_UNKNOWN or key == KEY_SPECIAL or key in REFUSED:
+		return false
+	if key > KEY_ASCIITILDE and key < KEY_SPECIAL and key != KEY_YEN and key != KEY_SECTION:
+		return false
+	# Small letters, key combinations and numbers without a key don't survive this.
+	return OS.find_keycode_from_string(OS.get_keycode_string(key)) == key
+
+
+func _ready() -> void:
+	for action: StringName in ACTIONS:
+		for event: InputEvent in InputMap.action_get_events(action):
+			if event is InputEventKey:
+				_events[action] = event as InputEventKey
+				_start_keys[action] = _events[action].physical_keycode
+				break
+	use_file(FILE_PATH)
+
+
+## Reads the settings from `path` and writes them there from now on.
+func use_file(path: String) -> void:
+	_path = path
+	_apply(_complete(_read()))
+
+
+## The main key, by its place on the keyboard.
+func key_of(action: StringName) -> Key:
+	return _events[action].physical_keycode
+
+
+## Gives `action` the main key `key`. An action that had this key gets the old one, and is
+## returned. Ask `can_use()` first: any other key changes nothing.
+func set_key(action: StringName, key: Key) -> StringName:
+	var old: Key = key_of(action)
+	if key == old or not can_use(key):
+		return &""
+	var keys: Dictionary[StringName, Key] = {}
+	for each: StringName in ACTIONS:
+		keys[each] = key_of(each)
+	var other: StringName = _user_of(key, keys)
+	keys[action] = key
+	if other != &"":
+		keys[other] = old
+	_apply(keys)
+	_write()
+	return other
+
+
+## Puts every setting back to its start.
+func reset() -> void:
+	_apply(_start_keys)
+	_write()
+
+
+func _apply(keys: Dictionary[StringName, Key]) -> void:
+	for action: StringName in ACTIONS:
+		if key_of(action) == keys[action]:
+			continue
+		# A copy still counts for every device; an event made new would not.
+		var event: InputEventKey = _events[action].duplicate() as InputEventKey
+		event.physical_keycode = keys[action]
+		InputMap.action_erase_event(action, _events[action])
+		InputMap.action_add_event(action, event)
+		_events[action] = event
+	changed.emit()
+
+
+## The action that has `key` in `keys`, or none.
+func _user_of(key: Key, keys: Dictionary[StringName, Key]) -> StringName:
+	for action: StringName in keys:
+		if keys[action] == key:
+			return action
+	return &""
+
+
+## The usable keys in the file. None when the file is missing, damaged or of another
+## version.
+func _read() -> Dictionary[StringName, Key]:
+	var keys: Dictionary[StringName, Key] = {}
+	if not FileAccess.file_exists(_path):
+		return keys
+	var text: String = FileAccess.get_file_as_string(_path)
+	# Godot's file format can make objects from text such as `Object(...)`. Our own file
+	# never holds a bracket.
+	if "(" in text:
+		return keys
+	var file: ConfigFile = ConfigFile.new()
+	if file.parse(text) != OK:
+		return keys
+	var version: Variant = file.get_value("file", "version", 0)
+	if not version is int or version != FILE_VERSION:
+		return keys
+	for action: StringName in ACTIONS:
+		var value: Variant = file.get_value("keys", action, 0)
+		if value is int and can_use(value) and _user_of(value, keys) == &"":
+			keys[action] = value
+	return keys
+
+
+## Gives each action without a key its start key. If another action has that one, it gets
+## that action's start key instead, as if the two had been swapped. This ends, because all
+## keys differ, and all start keys too.
+func _complete(keys: Dictionary[StringName, Key]) -> Dictionary[StringName, Key]:
+	for action: StringName in ACTIONS:
+		if keys.has(action):
+			continue
+		var key: Key = _start_keys[action]
+		var user: StringName = _user_of(key, keys)
+		while user != &"":
+			key = _start_keys[user]
+			user = _user_of(key, keys)
+		keys[action] = key
+	return keys
+
+
+func _write() -> void:
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value("file", "version", FILE_VERSION)
+	for action: StringName in ACTIONS:
+		file.set_value("keys", action, int(key_of(action)))
+	var error: Error = file.save(_path)
+	if error != OK:
+		push_warning("The settings can't be written to %s: %s" % [_path, error_string(error)])

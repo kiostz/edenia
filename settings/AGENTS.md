@@ -1,0 +1,45 @@
+# settings
+
+What the player can change in the menu, for the whole game, and the file that remembers it. Today: the main key of six actions.
+
+## Files
+
+- `settings.gd`: `GameSettings`, the game's only autoload, named `Settings`. The keys, the file, and the signal `changed`.
+- `test/test_settings.tscn`, `test/test_settings.gd`: automatic checks of changing, swapping, Reset, the input map, and good and bad files, without a menu. A wrong result prints an error.
+
+## How it works
+
+- Reach it with `@onready var _settings: GameSettings = get_node(^"/root/Settings")`. The bare name `Settings` runs, but fails the parse check, which doesn't know autoloads. Constants and `can_use()` go through the class.
+- `ACTIONS` is the one list of actions that the page, the file and Reset use. `REFUSED` holds the keys with a fixed job.
+- At the start it remembers each action's first key in `project.godot` as its main key and start key. So the first key of an action there must be the changeable one.
+- `set_key()` changes the input map at once, swaps with an action that had the key, and writes the file. Ask `can_use()` first; any other key changes nothing.
+- A changed key goes to the end of its action's list in the input map. Ask `key_of()`; never take "the first key" from the input map.
+- A changed key is a copy of the old event. A copy counts for all devices; an event made with `new()` doesn't.
+- Keys are stored by their place on the keyboard (Godot's physical key codes). The name to show belongs to the page.
+- The file is `user://settings.cfg`: a version and one whole number per action. It is written whole at each change, never at the start.
+- A file that is missing, damaged, of another version, or holds a `(` gives every start key. Godot's file format can make objects from text such as `Object(...)`.
+- If it can't be written, the keys work until the game closes, and a warning is printed.
+- A check that presses game keys calls `use_file("user://test_settings.cfg")` first and deletes that file, before and after. Otherwise it depends on the keys of whoever runs it, or overwrites them.
+
+## Used by other features
+
+- `ControlsPage` of [ui](../ui/AGENTS.md) shows and changes the keys.
+- [player](../player/AGENTS.md) and [chat](../chat/AGENTS.md) read the same input actions as before and don't know about it.
+
+## Decisions
+
+- Own file and one autoload, apart from any game save ([0005](../docs/adr/0005-settings-file-and-autoload.md)). Cost if wrong: move six numbers. (2026-12-29)
+- A key that is already used swaps, so no action is ever without a key. Cost if wrong: one rule. (2026-12-29)
+- Refused: Esc, the arrow keys, keypad Enter, the Windows or Command key, and the key that shows collision outlines. Cost if wrong: one list. (2026-12-29)
+- Keys are kept by their place, so WASD stays in one spot on every keyboard. Cost if wrong: a new file version. (2026-12-29)
+- Default: Reset puts back everything held here, touch settings too once they exist. Cost if wrong: a second function. (2026-12-29)
+- Default: a value in the file that can't be used gets its start key, or, if that one is taken, the start key of the action that took it. A later action then doesn't wipe the player's keys. Cost if wrong: one function. (2026-12-29)
+- Default: a file with another version, or with a `(`, counts as damaged, and stays as it is until the player changes something. Cost if wrong: players choose their keys again. (2026-12-29)
+
+## Scaling
+
+Six numbers in one small file, written only when the player changes something. Nothing runs per frame. The page is what runs out of room first ([ui](../ui/AGENTS.md)).
+
+## More
+
+- [Spec](../docs/specs/2026-12-29-menu-and-controls.md), [0004](../docs/adr/0004-movement-and-menu-actions.md), [0005](../docs/adr/0005-settings-file-and-autoload.md), [task 06](../docs/tasks/06-change-keys.md)

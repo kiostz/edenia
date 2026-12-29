@@ -1,0 +1,86 @@
+[gd_scene format=3 uid="uid://bsdhaga58qt62"]
+
+[ext_resource type="Script" uid="uid://c1dgk66xw2edf" path="res://ui/controls_page.gd" id="1_qiyg3"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4lgnu"]
+bg_color = Color(0.91764706, 0.9529412, 0.87058824, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ciuoq"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="Theme" id="Theme_vk837"]
+ChangedKey/base_type = &"Button"
+ChangedKey/colors/font_color = Color(0.09019608, 0.20392157, 0.015686275, 1)
+ChangedKey/colors/font_focus_color = Color(0.09019608, 0.20392157, 0.015686275, 1)
+ChangedKey/colors/font_hover_color = Color(0.09019608, 0.20392157, 0.015686275, 1)
+ChangedKey/colors/font_hover_pressed_color = Color(0.09019608, 0.20392157, 0.015686275, 1)
+ChangedKey/colors/font_pressed_color = Color(0.09019608, 0.20392157, 0.015686275, 1)
+ChangedKey/styles/hover = SubResource("StyleBoxFlat_4lgnu")
+ChangedKey/styles/hover_pressed = SubResource("StyleBoxFlat_4lgnu")
+ChangedKey/styles/normal = SubResource("StyleBoxFlat_4lgnu")
+ChangedKey/styles/pressed = SubResource("StyleBoxFlat_4lgnu")
+Label/font_sizes/font_size = 20
+WaitingKey/base_type = &"Button"
+WaitingKey/colors/font_color = Color(0.17254902, 0.17254902, 0.17254902, 1)
+WaitingKey/colors/font_focus_color = Color(0.17254902, 0.17254902, 0.17254902, 1)
+WaitingKey/colors/font_hover_color = Color(0.17254902, 0.17254902, 0.17254902, 1)
+WaitingKey/colors/font_hover_pressed_color = Color(0.17254902, 0.17254902, 0.17254902, 1)
+WaitingKey/colors/font_pressed_color = Color(0.17254902, 0.17254902, 0.17254902, 1)
+WaitingKey/styles/hover = SubResource("StyleBoxFlat_ciuoq")
+WaitingKey/styles/hover_pressed = SubResource("StyleBoxFlat_ciuoq")
+WaitingKey/styles/normal = SubResource("StyleBoxFlat_ciuoq")
+WaitingKey/styles/pressed = SubResource("StyleBoxFlat_ciuoq")
+
+[node name="ControlsPage" type="VBoxContainer" unique_id=355868230]
+visible = false
+custom_minimum_size = Vector2(560, 0)
+mouse_filter = 2
+theme = SubResource("Theme_vk837")
+theme_override_constants/separation = 16
+script = ExtResource("1_qiyg3")
+
+[node name="Title" type="Label" parent="." unique_id=780033536]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Controls"
+
+[node name="Rows" type="VBoxContainer" parent="." unique_id=544368767]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Message" type="Label" parent="." unique_id=20951826]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_constants/line_spacing = 0
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="." unique_id=1243685573]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Reset" type="Button" parent="Buttons" unique_id=1944771397]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Reset"
+
+[node name="Back" type="Button" parent="Buttons" unique_id=925082430]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Back"
+
+[node name="Catcher" type="Control" parent="." unique_id=156064510]
+visible = false
+top_level = true
+layout_mode = 2

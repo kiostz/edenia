@@ -34,6 +34,7 @@ From Godot 4.8's GDScript style guide, static typing, scene organization, autolo
 - An autoload only for a system that owns its own data and doesn't change other systems' data (save, audio bus, scene change).
 - Shared helpers are `static func` on a `class_name` script, not an autoload.
 - A new autoload changes the autoload structure, which is hard to undo: it needs an ADR first.
+- Reach an autoload through a typed reference, `@onready var _settings: GameSettings = get_node(^"/root/Settings")`, never by its bare name: the parse check doesn't know autoloads and fails.
 
 ## Tuning values in `Resource` files
 

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>controls page</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#191919}
+button{font:inherit}.sr-only{position:absolute;left:-9999px}
+#g{background:#247C55;border-radius:12px;padding:14px 0;display:flex;justify-content:center}
+#w{width:100%;max-width:468px;background:#2C2C2C;color:#fff;border-radius:9px;padding:24px;box-sizing:border-box;font-size:15px}
+#w .r{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#w button{background:#5E5E5E;color:#fff;border:0;border-radius:6px;font-size:18px;height:36px;width:150px}
+#w button:focus-visible{outline:3px solid #fff}
+#w .on{background:#fff;color:#2C2C2C}#w .ch{background:#EAF3DE;color:#173404}
+#w .b{display:flex;gap:12px}#w .b button{flex:1;height:48px}
+#m{height:42px;margin:12px 0;line-height:1.4}
+</style></head>
+<body>
+<h2 class="sr-only">Working mockup of the Controls page: choose a key box, press a key, and see swapping, refused keys, Reset and Back.</h2>
+<div id="g"><div id="w"><div style="font-size:18px;margin-bottom:12px">Controls</div><div id="l"></div><div id="m" aria-live="polite" aria-atomic="true">Choose a key box to change its key.</div><div class="b"><button id="rs">Reset</button><button id="bk">Back</button></div></div></div>
+<script>
+(function(){
+const S={'Walk up':'W','Walk left':'A','Walk down':'S','Walk right':'D','Jump':'Space','Chat':'Enter'};
+let k={...S},on=null,ch=[];const $=i=>document.getElementById(i),m=$('m'),bx={};
+for(const a in S){const r=document.createElement('div');r.className='r';const n=document.createElement('span');n.textContent=a;const b=document.createElement('button');b.onclick=e=>{e.stopPropagation();const same=on===a;on=same?null:a;ch=[];m.textContent=same?'Nothing changed.':'Press the new key for '+a+'.';d()};bx[a]=b;r.append(n,b);$('l').append(r)}
+function d(){for(const a in k){bx[a].textContent=on===a?'…':k[a];bx[a].className=on===a?'on':ch.includes(a)?'ch':'';bx[a].setAttribute('aria-label',a+': '+k[a])}}
+function stop(t){on=null;ch=[];m.textContent=t;d()}
+$('rs').onclick=e=>{e.stopPropagation();if(on)return stop('Nothing changed.');k={...S};stop('All keys are back to the start.')};
+$('bk').onclick=e=>{e.stopPropagation();stop(on?'Nothing changed.':'Back goes to Resume, Controls and Quit.')};
+$('g').onclick=()=>{if(on)stop('Nothing changed.')};
+let held=null;
+document.addEventListener('keyup',e=>{if(e.code===held){held=null;e.preventDefault()}},true);
+document.addEventListener('keydown',e=>{if(e.code===held){e.preventDefault();return}if(!on||e.repeat)return;e.preventDefault();e.stopPropagation();
+const c=e.code;if(c==='Escape')return stop('Nothing changed. Esc always opens the menu.');
+const no=c.startsWith('Arrow')?'The arrow keys always walk.':c==='NumpadEnter'?'Keypad Enter always opens chat.':c.startsWith('Meta')?'That key belongs to the computer.':c==='Backquote'?'That key is used for testing.':'';
+if(no){m.textContent=no+' Press another key.';return}
+held=c;const x=c==='Space'?'Space':c.startsWith('Numpad')?'Keypad '+c.slice(6):e.key.length===1?e.key.toUpperCase():e.key==='Control'?'Ctrl':e.key,a=on,o=Object.keys(k).find(q=>k[q]===x&&q!==a);
+if(k[a]===x)return stop(a+' stays '+x+'.');ch=[a];let t=a+' is now '+x+'.';if(o){k[o]=k[a];ch.push(o);t+=' '+o+' is now '+k[o]+'.'}k[a]=x;on=null;m.textContent=t;d()},true);
+d();
+})();
+</script>
+</body>
+</html>

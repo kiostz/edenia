@@ -5,11 +5,13 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 ## Files
 
 - `top_bar.tscn`, `top_bar.gd`: `TopBar`, the bar with its menu and chat buttons, tap and drag, and the height of the panel above it. Place it in a level.
-- `game_menu.tscn`, `game_menu.gd`: `GameMenu`, the window with Resume and Quit. Place it in a level.
+- `game_menu.tscn`, `game_menu.gd`: `GameMenu`, the window with Resume, Controls and Quit. Place it in a level.
+- `controls_page.tscn`, `controls_page.gd`: `ControlsPage`, the menu's second page, where the player changes keys. `GameMenu` holds it.
 - `top_bar_tuning.gd` / `top_bar_tuning.tres`: bar height, when a press becomes a drag, first height, and the lowest height that is remembered. Change numbers here, never in code.
 - `safe_area.gd`: `SafeArea`, the space to keep free at each screen edge for a phone's notch. No nodes.
 - `test/test_top_bar.tscn`, `test/test_top_bar.gd`: automatic checks with a simulated mouse, on the real map with chat and touch controls. A wrong result prints an error. Fingers aren't covered here.
 - `test/test_game_menu.tscn`, `test/test_game_menu.gd`: the same for the menu, with simulated keys, gamepad, mouse and fingers, and for walking and jumping around it. A real quit, resizing and the look need a real window.
+- `test/test_controls_page.tscn`, `test/test_controls_page.gd`: the same for the Controls page, and for changed keys in the game.
 
 ## How it works
 
@@ -26,11 +28,18 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - A press outside the window closes it when let go, by the same finger. Closed on the way down, the same press reached the menu button and opened it again.
 - Opened by key or gamepad, Resume has the focus. Opened by mouse or finger nothing has, so Enter presses nothing until Up, Down or Tab. Godot moves the highlight and presses the button with the `ui_*` actions.
 - A focused button doesn't use up Enter, so `world/level_hud.gd` also keeps the chat field closed while the menu is open.
-- Quit shows on Windows, macOS and Linux only; the window shrinks without it.
+- Quit and Controls show on Windows, macOS and Linux only; the window shrinks without them.
+- The window shows one of two pages: the buttons, or `ControlsPage`. `go_back()` takes one step: stop waiting, first page, closed. Closing always goes back to the first page.
+- `_waiting` in `ControlsPage` is the one thing that says which key box waits. The keys themselves are in [settings](../settings/AGENTS.md).
+- While a box waits, `_input()` takes every key, gamepad and stick event before the buttons see it. It also takes the repeats and the release of the key just chosen, or Enter would press the box again.
+- While a box waits, `Catcher` covers the screen, so a press and its release both land there and nothing below reacts. It is `top_level`, and its size is set in code: the editor doesn't save anchors inside a container.
+- A click leaves a button with focus that isn't shown, and Enter would press it. Key boxes and Reset drop that focus when let go.
+- Key names are looked up each time the page opens, from the letter printed on the key. Headless there is no keyboard to ask, so the checks see US names.
 
 ## Used by other features
 
 - `world/level_hud.tscn` holds the `TopBar` and the `GameMenu`, and connects them ([its page](../world/AGENTS.md)).
+- `ControlsPage` changes the keys in [settings](../settings/AGENTS.md).
 - `ChatPanel` of [chat](../chat/AGENTS.md) uses `SafeArea`; the bar uses chat's button picture.
 
 ## Decisions
@@ -42,10 +51,14 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - A tall panel shrinks while typing and then returns to its height ([mockup](../docs/mockups/2026-12-29-bar-messages-and-typing.html), question 2). The player can read while answering. Cost if wrong: remove the limit. (2026-12-29)
 - Default: dragging or tapping the bar while typing keeps the text; the chat button cancels. Cost if wrong: one connection. (2026-12-29)
 - Default: heights below 40 are not remembered for the next tap. Cost if wrong: one number. (2026-12-29)
-- The menu is a window in the middle, with Resume and Quit; Esc, the menu button and Start open it; the game keeps running; Quit doesn't ask ([spec](../docs/specs/2026-12-29-menu-and-controls.md)). Cost if wrong: small changes; a pause only works for a single player. (2026-12-29)
+- The menu is a window in the middle, with Resume, Controls and Quit; Esc, the menu button and Start open it; the game keeps running; Quit doesn't ask ([spec](../docs/specs/2026-12-29-menu-and-controls.md)). Cost if wrong: small changes; a pause only works for a single player. (2026-12-29)
 - Everything behind the menu is dimmed, the top bar included ([mockup](../docs/mockups/2026-12-29-menu-bar-dimmed.html), A). Cost if wrong: one number. (2026-12-29)
 - Gamepad A confirms and B goes back, in Godot's own menu actions ([0006](../docs/adr/0006-gamepad-buttons-in-menus.md)). Cost if wrong: two lines in the input map. (2026-12-29)
 - Default: a press outside closes the menu when let go; no highlight when opened by mouse or finger; the menu button is 80 wide and as high as the bar; the window is 400 wide. Cost if wrong: one condition or number each. (2026-12-29)
+- The Controls page is in the same window, 560 wide, with Reset and Back side by side under the rows ([mockup](../docs/mockups/2026-12-29-controls-page.html)). Cost if wrong: a new layout with the same buttons. (2026-12-29)
+- Computers show the keys; phones will show touch settings, so Controls is hidden there until then. Cost if wrong: one condition. (2026-12-29)
+- Default: a refused key keeps the box waiting; a press elsewhere only stops the waiting, and on another key box moves it there. Cost if wrong: one condition each. (2026-12-29)
+- Default: B goes back one page, like Esc. Cost if wrong: one line. (2026-12-29)
 
 ## Scaling
 
@@ -53,7 +66,9 @@ One bar, without `_process`: it costs nothing while nothing moves. Moving it cos
 
 One menu, without `_process`. Its column holds 6 buttons in the lowest view (648 pixels); from 7 on, put them in a `ScrollContainer`.
 
+The Controls page has 6 rows and takes 594 of those 648 pixels. With a 7th action, put `Rows` in a `ScrollContainer` with `follow_focus`. It has no `_process`, and listens to input only while a box waits or the chosen key is down.
+
 ## More
 
 - [Spec](../docs/specs/2026-12-29-chat-and-top-bar.md), [task 04](../docs/tasks/04-top-bar-and-chat-panel.md)
-- Menu: [spec](../docs/specs/2026-12-29-menu-and-controls.md), [task 05](../docs/tasks/05-menu-and-wasd.md)
+- Menu: [spec](../docs/specs/2026-12-29-menu-and-controls.md), [task 05](../docs/tasks/05-menu-and-wasd.md), [task 06](../docs/tasks/06-change-keys.md)

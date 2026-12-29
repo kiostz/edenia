@@ -21,17 +21,23 @@ var _open: bool = false
 var _outside: int = NOBODY
 
 @onready var _screen: Control = $Screen
+@onready var _rows: Control = $Screen/Window/Rows
 @onready var _resume: Button = $Screen/Window/Rows/Resume
+@onready var _controls: Button = $Screen/Window/Rows/Controls
 @onready var _quit: Button = $Screen/Window/Rows/Quit
+@onready var _page: ControlsPage = $Screen/Window/ControlsPage
 
 
 func _ready() -> void:
 	_screen.hide()
-	# Phones close apps themselves.
+	# Phones close apps themselves, and the page has only keys so far.
 	_quit.visible = OS.has_feature("pc")
+	_controls.visible = OS.has_feature("pc")
 	_screen.gui_input.connect(_on_screen_gui_input)
 	_resume.pressed.connect(close)
+	_controls.pressed.connect(_open_page)
 	_quit.pressed.connect(quit_chosen.emit)
+	_page.back_chosen.connect(go_back)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -41,10 +47,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		go_back()
 	elif _open and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		close()
+		go_back()
 	elif _open and get_viewport().gui_get_focus_owner() == null and _is_first_step(event):
 		get_viewport().set_input_as_handled()
-		_resume.grab_focus()
+		(_page.first() if _page.visible else _resume).grab_focus()
 
 
 func is_open() -> bool:
@@ -70,15 +76,42 @@ func close() -> void:
 	_open = false
 	# Hiding also takes the focus away.
 	_screen.hide()
+	# The next time, it opens on the first page.
+	_show_first_page()
 	opened_changed.emit(false)
 
 
-## What Esc, Start and a phone's back button do.
+## What Esc, Start, B, Back and a phone's back button do: one step back, or open.
 func go_back() -> void:
-	if _open:
+	if _page.is_waiting():
+		_page.stop_waiting()
+	elif _page.visible:
+		var highlight: bool = _shows_focus()
+		_show_first_page()
+		if highlight:
+			_controls.grab_focus()
+	elif _open:
 		close()
 	else:
 		open(true)
+
+
+func _open_page() -> void:
+	# Asked first, because hiding the buttons takes the focus away.
+	var highlight: bool = _shows_focus()
+	_rows.hide()
+	_page.open_page(highlight)
+
+
+func _show_first_page() -> void:
+	_page.close_page()
+	_rows.show()
+
+
+## Whether something is highlighted. After a click a button has focus without showing it.
+func _shows_focus() -> bool:
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	return focused != null and focused.has_focus(true)
 
 
 func _is_first_step(event: InputEvent) -> bool:

@@ -5,6 +5,8 @@ extends Node2D
 
 const TUNING: ChatTuning = preload("res://chat/chat_tuning.tres")
 const PANEL: PackedScene = preload("res://chat/chat_panel.tscn")
+## The keys come from here, never from the player's own settings.
+const SETTINGS_FILE: String = "user://test_settings.cfg"
 const TICK: float = 1.0 / 60.0
 ## Physics ticks to wait until the map's shapes are in the physics world.
 const SETTLE_TICKS: int = 2
@@ -44,6 +46,8 @@ func _ready() -> void:
 	Engine.max_fps = Engine.physics_ticks_per_second
 	# The checks run the player's ticks themselves, so none happens in between.
 	_player.set_physics_process(false)
+	_delete_file()
+	(get_node(^"/root/Settings") as GameSettings).use_file(SETTINGS_FILE)
 	_chat.message_posted.connect(_on_message_posted)
 	_chat.typing_changed.connect(_on_typing_changed)
 	_check_clean()
@@ -54,8 +58,14 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_delete_file()
 	if not _finished:
 		push_error("chat: the checks did not finish")
+
+
+func _delete_file() -> void:
+	if FileAccess.file_exists(SETTINGS_FILE):
+		DirAccess.remove_absolute(SETTINGS_FILE)
 
 
 func _run() -> void:

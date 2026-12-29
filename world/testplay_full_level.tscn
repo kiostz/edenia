@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://cao8a5cskno6x"]
 
-[ext_resource type="Script" uid="uid://cjasktkcyihl" path="res://world/test_level.gd" id="1_x27he"]
+[ext_resource type="Script" uid="uid://cjasktkcyihl" path="res://world/testplay_full_level.gd" id="1_x27he"]
 [ext_resource type="TileSet" uid="uid://dueulau8vf4b" path="res://world/some_tiles.tres" id="2_mmx4b"]
 [ext_resource type="PackedScene" uid="uid://ubkuftqcbn7s" path="res://player/player.tscn" id="3_yi58r"]
 [ext_resource type="Script" uid="uid://be26846h6gpy8" path="res://world/collision_outline.gd" id="4_dnf1e"]
@@ -17,7 +17,7 @@ normal = Vector2(0, 1)
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_v3fn7"]
 
-[node name="TestLevel" type="Node2D" unique_id=145442287]
+[node name="TestplayFullLevel" type="Node2D" unique_id=145442287]
 script = ExtResource("1_x27he")
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=1922243922]

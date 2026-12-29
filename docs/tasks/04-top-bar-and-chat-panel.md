@@ -3,7 +3,7 @@
 **State:** done
 **Date:** 2026-12-29
 **Size:** slice 2 of [Chat and top bar](../specs/2026-12-29-chat-and-top-bar.md)
-**Read first:** `AGENTS.md`; `.claude/rules/` (`gdscript.md`, `scenes.md`, `performance.md`, `architecture.md`); the spec above; [ADR 0001](../adr/0001-jump-input-action.md); [ADR 0003](../adr/0003-chat-input-action.md); `chat/AGENTS.md` and all of `chat/`; `player/AGENTS.md`, `player/player.gd`; `world/AGENTS.md`, `world/test_heights.gd`, `world/test_heights.tscn`
+**Read first:** `AGENTS.md`; `.claude/rules/` (`gdscript.md`, `scenes.md`, `performance.md`, `architecture.md`); the spec above; [ADR 0001](../adr/0001-jump-input-action.md); [ADR 0003](../adr/0003-chat-input-action.md); `chat/AGENTS.md` and all of `chat/`; `player/AGENTS.md`, `player/player.gd`; `world/AGENTS.md`, `world/test_heights.gd`, `world/testplay_small_map.tscn`
 
 ## Behaviour
 
@@ -71,7 +71,7 @@ No gamepad control (spec) and no new input action, so no ADR.
 - Saved history, snapping, sounds, and a "new messages" marker.
 - A phone build. None is set up, so the phone rows in the check table stay NOT MEASURED. Android's full-screen export setting is switched on when exports are set up.
 - A camera. The bar covers the top row of the test level (known risk in the spec).
-- Bar and chat in `player/test_walk.tscn`.
+- Bar and chat in `player/testplay_walk.tscn`.
 
 ## How others do it
 
@@ -110,16 +110,16 @@ Ruled in the spec, with their costs there: the bar moves with the chat; it stays
 | `ui/top_bar.tscn`, `.gd` | new `TopBar`: the bar, tap and drag, the chosen and the shown panel height |
 | `ui/top_bar_tuning.gd`, `.tres` | new `TopBarTuning` (`Resource`) |
 | `ui/safe_area.gd` | new `SafeArea`: static functions for the space to keep free at each screen edge. No nodes |
-| `ui/test_top_bar.tscn`, `.gd` | automatic checks of the functions, the bar, and the bar with chat on the real map |
+| `ui/test/test_top_bar.tscn`, `.gd` | automatic checks of the functions, the bar, and the bar with chat on the real map |
 | `ui/AGENTS.md`, `ui/CLAUDE.md` | the new feature's page with the headings from `AGENTS.md`; `CLAUDE.md` holds only `@AGENTS.md` |
 | `chat/chat_panel.tscn`, `.gd` | new `ChatPanel`: the message list |
 | `chat/chat_tuning.gd`, `.tres` | gets the two panel values |
 | `chat/chat_field.tscn`, `.gd` | loses `ChatCorner` and its button; gets `toggle()` and `space_changed` |
 | `chat/speech_bubble.gd` | gets `top_margin` |
-| `chat/test_chat.gd` | adjusted to the closed bar; checks for the panel added |
-| `chat/test_load_panel.tscn`, `.gd` | load test |
+| `chat/test/test_chat.gd` | adjusted to the closed bar; checks for the panel added |
+| `chat/test/test_load_panel.tscn`, `.gd` | load test |
 | `player/player.gd` | gets `set_bubble_top_margin()` |
-| `world/test_heights.tscn`, `.gd` | gets `ChatPanel` and `TopBar`; the script connects them |
+| `world/testplay_small_map.tscn`, `.gd` | gets `ChatPanel` and `TopBar`; the script connects them |
 | `chat/AGENTS.md`, `player/AGENTS.md`, `world/AGENTS.md` | updated to match |
 
 Create and save scenes, `.tres` files and their ids inside the editor. A `--headless --script` run that saves a resource drops its `uid`; what worked was a temporary editor plugin in a copy of the project, run with `--headless --editor`, with the files copied back.
@@ -273,7 +273,7 @@ First measurements, from the throwaway copy on the desktop PC. Time for one step
 
 Phones: NOT MEASURED. Many messages per second come with multiplayer; the server's limit per player is in the spec.
 
-**Load test:** `chat/test_load_panel.tscn` with a changed copy of `load-test-template.gd` (in the workspace: `.claude/skills/game-plan-task/`). There is one panel; `--count` is the number of messages kept, not the number of panels.
+**Load test:** `chat/test/test_load_panel.tscn` with a changed copy of `load-test-template.gd` (in the workspace: `.claude/skills/game-plan-task/`). There is one panel; `--count` is the number of messages kept, not the number of panels.
 
 - `duplicate()` the tuning before setting `panel_messages` to the count. Fill the panel to the limit with 80-character messages, and open it at 400 pixels.
 - After 60 warm-up frames, measure 200 frames each of: doing nothing; one new message per frame, at the limit; a new panel height every frame, as in a drag; one new message per frame while scrolled up.
@@ -284,13 +284,13 @@ Phones: NOT MEASURED. Many messages per second come with multiplayer; the server
 
 Both scenes call `push_error()` on a wrong result and finish within 120 frames; split into another `test_` scene if they don't. Headless, the window is 64 by 64 for a view of 1152 by 1152, so read the view size and multiply game pixels by `get_viewport().get_final_transform().get_scale()` for simulated events. Await `physics_frame` right before calling the player's `tick()`, and between a simulated key and the tick that reads it.
 
-`ui/test_top_bar.tscn`, functions:
+`ui/test/test_top_bar.tscn`, functions:
 
 - `is_drag` with 12: (0, 0) → no; (0, 11) → no; (0, 11.9) → no; (0, 12) → yes; (0, -12) → yes; (12, 0) → yes; (9, 9) → yes (12.7); (8, 8) → no (11.3).
 - `shown_height` with a bar of 64 (the function takes any), view 648, no inset: -5 → 0; 0 → 0; 180 → 180; 584 → 584; 585 → 584. Limit 560: 584 → 496. Limit 202.5: 180 → 138.5. Limit 50: 180 → 0. Inset 30: 584 → 554.
 - `insets`: safe area equal to the window → all 0. Window 844 by 390, scale 0.6, safe from (47, 0), size 750 by 369 → left 78.3, top 0, right 78.3, bottom 35, within 0.1. A safe area larger than the window → all 0.
 
-`ui/test_top_bar.tscn`, the bar on the real map, with simulated mouse events:
+`ui/test/test_top_bar.tscn`, the bar on the real map, with simulated mouse events:
 
 - Start: height 0, the bar at the top.
 - Press, move 11, release on an empty part → a tap: height 180. The same again → 0.
@@ -303,20 +303,20 @@ Both scenes call `push_error()` on a wrong result and finish within 120 frames; 
 - `set_lowest()` below, at and above the shown height, then `INF` → shrinks, unchanged, unchanged, then the old height again. A drag while limited → the new height stays after `INF`.
 - `moved` is sent once per change and not when nothing changed.
 
-`ui/test_top_bar.tscn`, with chat, player and touch controls:
+`ui/test/test_top_bar.tscn`, with chat, player and touch controls:
 
 - Panel at its largest, open the field → the bar's bottom edge is 8 above the row or higher. `follow_keyboard()` with rising heights → still so each time. Close → largest again.
 - Type text, drag and tap the bar → still open, same text. Chat button → closed, nothing sent.
 - Bar's bottom edge at the jump button's top → touch controls visible; 1 lower → hidden; back → visible. Typing with the bar at the top → hidden; closing with the bar low → still hidden.
 
-`chat/test_chat.tscn`, panel:
+`chat/test/test_chat.tscn`, panel:
 
 - 0 messages → empty. 1 → `You: hi` and one paragraph. 100 → 100. 101 → 100, the first is gone, the last is the newest.
 - `[b]hi[/b]` keeps its brackets. An 80-character word in a narrow panel wraps.
 - At the bottom, a new message → still at the bottom. Added while closed, then opened → at the bottom.
 - Scrolled up below the limit → the scroll value stays. Scrolled up at the limit → the same line at the same place, within 1 pixel. Scrolled to the very top at the limit → no error, value 0.
 
-`chat/test_chat.tscn`, existing checks that change:
+`chat/test/test_chat.tscn`, existing checks that change:
 
 - The view for the messages starts at the closed bar's bottom edge: `_expect_whole()` and the corner checks use it.
 - `_check_flip()`: the band where a message just fits moves down by the bar, so the jump loop goes from about 311 to 341 instead of 270 to 300. Confirm that at least one start in it still flips once, or the check tests nothing. New: player at 146 with one short message → below the player; the same with `top_margin` 0 → above.
@@ -326,8 +326,8 @@ Both scenes call `push_error()` on a wrong result and finish within 120 frames; 
 | Check | How to run it | Passes when | Result |
 |---|---|---|---|
 | Smoke | `smoke` (project.md) | last line `smoke: pass` | pass (2026-12-29) |
-| Functions, bar, panel, typing, messages | part of smoke: `ui/test_top_bar.tscn`, `chat/test_chat.tscn` | no error printed | pass: 218 checks of the bar, 401 of chat (2026-12-29) |
-| Drag and tap with the mouse | play `world/test_heights.tscn`: drag down, let go, drag to both ends, click the bar, drag from the chat button | the bar follows without a gap to the panel, stays, stops at both limits; a click opens and closes; a drag from the button does not open the field | pass with a simulated mouse; by hand: played by the user (2026-12-29) |
+| Functions, bar, panel, typing, messages | part of smoke: `ui/test/test_top_bar.tscn`, `chat/test/test_chat.tscn` | no error printed | pass: 218 checks of the bar, 401 of chat (2026-12-29) |
+| Drag and tap with the mouse | play `world/testplay_small_map.tscn`: drag down, let go, drag to both ends, click the bar, drag from the chat button | the bar follows without a gap to the panel, stays, stops at both limits; a click opens and closes; a drag from the button does not open the field | pass with a simulated mouse; by hand: played by the user (2026-12-29) |
 | Look | real window, pictures: closed, 1 message, 20 messages with a long one, largest | as the picked mockups; the newest line is next to the bar; no text cut off at the bottom; no empty buttons | pass, from pictures (2026-12-29) |
 | List | send messages until it scrolls; wheel, scroll bar; scroll up and send another | newest at the bottom; scrolled up, the view does not move | pass (2026-12-29) |
 | Text as typed | send `[b]hi[/b]` and `Tiếng Việt` | shown exactly so in the panel | pass (2026-12-29) |
@@ -338,12 +338,12 @@ Both scenes call `push_error()` on a wrong result and finish within 120 frames; 
 | Touch controls | real window, not headless, at `--position -6000,-6000`, with joystick and jump button set to always visible for the check: simulated touches | the bar drags and taps with the joystick held by another finger; a third finger on the bar changes nothing; a press on bar or panel over the joystick or jump button moves nothing; both hide and return at the jump button's top edge; dragging the list scrolls it; a cancelled touch is no tap; the chat button opens and cancels the field; nothing stays held after lifting | pass: 29 checks with simulated fingers (2026-12-29) |
 | Made-up notch | real window: give the bar and panel insets of 80 left, 30 top, 80 right for the check | button and text are inside, backgrounds reach the left and right edges, the strip above the closed bar has the bar's colour | pass (2026-12-29) |
 | Window size | resize the window while the panel is at its largest and while typing | the bar stays on screen and the height returns | pass (2026-12-29) |
-| Load, 100 | from the folder that holds `edenia/`: `"$GODOT" --path edenia --position -6000,-6000 --disable-vsync --fixed-fps 60 res://chat/test_load_panel.tscn -- --count=100` | numbers recorded for all four phases; budget NOT SET | budget NOT SET. Median ms per step (whole frame): idle 0.00 (0.24), add 0.13 (0.75), height 0.76 (1.38), add scrolled up 0.13 (0.75); 87.0 MB (2026-12-29) |
+| Load, 100 | from the folder that holds `edenia/`: `"$GODOT" --path edenia --position -6000,-6000 --disable-vsync --fixed-fps 60 res://chat/test/test_load_panel.tscn -- --count=100` | numbers recorded for all four phases; budget NOT SET | budget NOT SET. Median ms per step (whole frame): idle 0.00 (0.24), add 0.13 (0.75), height 0.76 (1.38), add scrolled up 0.13 (0.75); 87.0 MB (2026-12-29) |
 | Load, 400 | the same with `--count=400` | recorded, and what broke first named; budget NOT SET | budget NOT SET. idle 0.00 (0.24), add 0.25 (0.87), height 2.95 (3.69), add scrolled up 0.25 (0.89); 92.2 MB. Breaks first: laying out all text at a height change (2026-12-29) |
 | Idle cost | in the load test's first phase, and by reading the code | the bar and panel have no `_process`; nothing is allocated per frame when nothing moves | pass: no `_process` in the bar or panel (2026-12-29) |
 | Real phone: swipe and notch | needs a phone build, which isn't set up. When there is one, on Android with its full-screen setting on, and on iPhone: drag the closed bar down 10 times, tap it, look at the notch side in both landscape directions | the bar opens without the phone's own menu, or the tap does; buttons and text are clear of the notch; until then NOT MEASURED | NOT MEASURED (2026-12-29) |
 | Real phone: keyboard with the panel | the same build: open the field with a tall panel, switch keyboards, close it | the bar follows, stays above the field and returns; until then NOT MEASURED | NOT MEASURED (2026-12-29) |
-| Existing scenes | play `player/test_walk.tscn`; `world/test_height_rules.tscn` runs in smoke | unchanged, no error | pass in smoke, no error; `test_walk.tscn` not played by hand (2026-12-29) |
+| Existing scenes | play `player/testplay_walk.tscn`; `world/test/test_height_rules.tscn` runs in smoke | unchanged, no error | pass in smoke, no error; `testplay_walk.tscn` not played by hand (2026-12-29) |
 | Feature pages | read `ui/AGENTS.md` (new, with its one-line `CLAUDE.md`), `chat/AGENTS.md`, `player/AGENTS.md` and `world/AGENTS.md` against the diff | every line is true after this task; nothing still names the temporary chat button; their Decisions hold this task's rulings | pass (2026-12-29) |
-| Mac low-end run | on the Mac: `"$GODOT" --path edenia --rendering-method mobile --single-threaded-scene --frame-delay 20 --resolution 844x390 --max-fps 60 res://world/test_heights.tscn`, dragging the panel with 100 messages | numbers recorded (budget NOT SET), or NOT MEASURED | NOT MEASURED (2026-12-29) |
-| Feel | the user plays `world/test_heights.tscn` | the user says yes | pass: approved by the user on desktop, with the bar at 40 (2026-12-29) |
+| Mac low-end run | on the Mac: `"$GODOT" --path edenia --rendering-method mobile --single-threaded-scene --frame-delay 20 --resolution 844x390 --max-fps 60 res://world/testplay_small_map.tscn`, dragging the panel with 100 messages | numbers recorded (budget NOT SET), or NOT MEASURED | NOT MEASURED (2026-12-29) |
+| Feel | the user plays `world/testplay_small_map.tscn` | the user says yes | pass: approved by the user on desktop, with the bar at 40 (2026-12-29) |

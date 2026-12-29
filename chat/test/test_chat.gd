@@ -15,7 +15,7 @@ const LONG: String = "come look at this, I found a table you can jump on and a s
 const DRAWN: Rect2 = Rect2(-26.0, -62.0, 52.0, 66.0)
 ## Open ground with nothing beside it.
 const OPEN_GROUND: Vector2 = Vector2(160.0, 352.0)
-## Feet circle's place on the long table, as in `world/test_height_rules.gd`.
+## Feet circle's place on the long table, as in `world/test/test_height_rules.gd`.
 const ON_TABLE: Vector2 = Vector2(6.5 * 64.0, 7.75 * 64.0 + 8.0)
 
 var _checks: int = 0
@@ -24,18 +24,18 @@ var _posted: Array[String] = []
 var _senders: Array[int] = []
 var _typing_changes: Array[bool] = []
 
-@onready var _player: Player = $TestHeights/Sorted/Player
-@onready var _bubble: SpeechBubble = $TestHeights/Sorted/Player/SpeechBubble
-@onready var _tail: Sprite2D = $TestHeights/Sorted/Player/SpeechBubble/Tail
-@onready var _chat: ChatField = $TestHeights/LevelHud/ChatField
-@onready var _typing: Control = $TestHeights/LevelHud/ChatField/Typing
-@onready var _row: Control = $TestHeights/LevelHud/ChatField/Typing/Row
-@onready var _field: LineEdit = $TestHeights/LevelHud/ChatField/Typing/Row/Field
-@onready var _touch_controls: CanvasLayer = $TestHeights/LevelHud/TouchControls
-@onready var _map_list: RichTextLabel = $TestHeights/LevelHud/ChatPanel/Background/List
+@onready var _player: Player = $TestplaySmallMap/Sorted/Player
+@onready var _bubble: SpeechBubble = $TestplaySmallMap/Sorted/Player/SpeechBubble
+@onready var _tail: Sprite2D = $TestplaySmallMap/Sorted/Player/SpeechBubble/Tail
+@onready var _chat: ChatField = $TestplaySmallMap/LevelHud/ChatField
+@onready var _typing: Control = $TestplaySmallMap/LevelHud/ChatField/Typing
+@onready var _row: Control = $TestplaySmallMap/LevelHud/ChatField/Typing/Row
+@onready var _field: LineEdit = $TestplaySmallMap/LevelHud/ChatField/Typing/Row/Field
+@onready var _touch_controls: CanvasLayer = $TestplaySmallMap/LevelHud/TouchControls
+@onready var _map_list: RichTextLabel = $TestplaySmallMap/LevelHud/ChatPanel/Background/List
 ## The part of the view where messages over the player may be: below the closed bar.
 @onready var _free_view: Rect2 = get_viewport_rect().grow_side(
-	SIDE_TOP, -($TestHeights/LevelHud/TopBar as TopBar).closed_bottom()
+	SIDE_TOP, -($TestplaySmallMap/LevelHud/TopBar as TopBar).closed_bottom()
 )
 
 
@@ -253,7 +253,7 @@ func _check_send() -> void:
 	_forget()
 	_tap(KEY_ENTER)
 	_type("b")
-	($TestHeights/LevelHud/ChatField/Typing/Row/Send as Button).pressed.emit()
+	($TestplaySmallMap/LevelHud/ChatField/Typing/Row/Send as Button).pressed.emit()
 	_expect(_posted == (["b"] as Array[String]) and not _typing.visible, "Send sends and closes")
 
 

@@ -13,7 +13,7 @@ normal = Vector2(0, 1)
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_csuf7"]
 
-[node name="TestWalk" type="Node2D" unique_id=1787118685]
+[node name="TestplayWalk" type="Node2D" unique_id=1787118685]
 
 [node name="Ground" type="ColorRect" parent="." unique_id=623656262]
 offset_right = 1152.0

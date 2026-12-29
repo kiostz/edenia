@@ -10,8 +10,8 @@ The player types a message and sees it in a bubble over their head. Earlier mess
 - `chat_message.gd`: `ChatMessage.clean()`, the rules for a message's text. No nodes, so a server can run it.
 - `chat_tuning.gd` / `chat_tuning.tres`: message length, number of messages over a head and in the panel, bubble times and width, and text sizes. Change numbers here, never in code.
 - `sprites/`: `bubble.png` and `bubble_tail.png` are the drawn bubble, enlarged 4 times without smoothing. Another drawing of the same sizes can replace them; its left and right side must mirror each other, or a check fails. `chat_button.png`, shown in the [top bar](../ui/AGENTS.md), is a placeholder.
-- `test_chat.tscn`, `test_chat.gd`: automatic checks with simulated keys and the real player. A wrong result prints an error. Touch isn't covered: it needs a real window.
-- `test_load_panel.tscn`, `test_load_panel.gd`: load test of the panel; `--count` is the number of messages kept. The command is in task 04.
+- `test/test_chat.tscn`, `test/test_chat.gd`: automatic checks with simulated keys and the real player. A wrong result prints an error. Touch isn't covered: it needs a real window.
+- `test/test_load_panel.tscn`, `test/test_load_panel.gd`: load test of the panel; `--count` is the number of messages kept. The command is in task 04.
 
 ## How it works
 

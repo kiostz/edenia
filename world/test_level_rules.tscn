@@ -1,9 +1,0 @@
-[gd_scene format=3 uid="uid://d5ppuuof38sn"]
-
-[ext_resource type="Script" uid="uid://cxe0and13cxmi" path="res://world/test_level_rules.gd" id="1_hxusq"]
-[ext_resource type="PackedScene" uid="uid://cao8a5cskno6x" path="res://world/test_level.tscn" id="2_vvcye"]
-
-[node name="TestLevelRules" type="Node2D" unique_id=1926823033]
-script = ExtResource("1_hxusq")
-
-[node name="TestLevel" parent="." unique_id=145442287 instance=ExtResource("2_vvcye")]

@@ -7,12 +7,12 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - `height_rules.gd`: `HeightRules.blocks()` says whether an object stops the player at a feet height; a mark always does. `CLIMBABLE` lists the heights that can be climbed and their physics layers; `CLIMB_LIMIT` (32) is where objects become tall.
 - `some_tiles.tres`, `sprites/some_tiles.png`: the tile set, with every drawing of the sheet, and the sheet.
 - `level_hud.tscn`, `level_hud.gd`: `LevelHud`, the on-screen controls every level shares: touch controls, the [top bar](../ui/AGENTS.md) and [chat](../chat/AGENTS.md). It connects them to each other and to the `player` the level gives it.
-- `test_level.tscn`, `test_level.gd`: the full test level, one map of 72 by 20 squares with a grass, water, cave and brick area. Open it on its own; it is for testing and isn't the main scene. The script sets where the camera stops.
-- `test_heights.tscn`: the small map of the first jump checks, without a camera. The checks of the bar and chat run on it too.
+- `testplay_full_level.tscn`, `testplay_full_level.gd`: the full test level, and the one to open for trying the game: one map of 72 by 20 squares with a grass, water, cave and brick area. Open it on its own; it is for testing and isn't the main scene. The script sets where the camera stops.
+- `testplay_small_map.tscn`: the small map of the first jump checks, without a camera. The checks of the bar and chat run on it too.
 - `collision_outline.gd`: in both maps, the ` key (left of 1) outlines each base in its `layers` (red), its height above that base (yellow) and the player's body on the ground (white). Debug builds only, and not an input action.
-- `test_height_rules.tscn`, `test_height_rules.gd`: automatic checks of the rules, the jump maths, the tile data and the real player on `test_heights.tscn`. A wrong result prints an error.
-- `test_level_rules.tscn`, `test_level_rules.gd`: the same for the full level: every tile is there, what blocks, landing on each low object, drawing order, camera and bubble.
-- `test_load_level.tscn`, `test_load_level.gd`: load test; `--count` is the number of squares, 1440 or 5760. The command is in task 02.
+- `test/test_height_rules.tscn`, `test/test_height_rules.gd`: automatic checks of the rules, the jump maths, the tile data and the real player on `testplay_small_map.tscn`. A wrong result prints an error.
+- `test/test_level_rules.tscn`, `test/test_level_rules.gd`: the same for the full level: every tile is there, what blocks, landing on each low object, drawing order, camera and bubble.
+- `test/test_load_level.tscn`, `test/test_load_level.gd`: load test; `--count` is the number of squares, 1440 or 5760. The command is in task 02.
 
 ## How it works
 
@@ -36,10 +36,10 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - Sort line (`y_sort_origin`): low, 0.75 sheet pixels above the top of the base; tall, the middle of the base; a fence with a post, the middle of its rail. The checks fail if the player would be drawn on the wrong side. Someone pressed against a low object from behind stops 1 game pixel short of the line: Godot treats a gap under about 0.001 as a tie and drew the player in front.
 - A tile larger than one square is placed on the square that touches the ground (the long table: its left one). `texture_origin` moves the drawing there; positive moves it up and left.
 - The joystick and jump button hide while typing, and while the top bar is lower than the top of the jump button: a `TouchScreenButton` also reacts to a press on something above it. They hide at the end of the frame, because a joystick hidden in the middle of a touch lets go of the finger holding it.
-- The camera is a child of the player in `test_level.tscn`, not in the player scene, so with several players only the local one gets one. It runs in the physics step like the player; otherwise bubbles trail by a frame.
+- The camera is a child of the player in `testplay_full_level.tscn`, not in the player scene, so with several players only the local one gets one. It runs in the physics step like the player; otherwise bubbles trail by a frame.
 - The camera stops at the map's edges, and at the top higher by what the closed bar covers. `LevelHud` reports a change of that, such as a notch, with `covered_top_changed`.
 - `LevelHud` stands below the player in a level's scene, so the player is ready first.
-- `test_heights.tscn` has no camera, so the top bar covers its top row.
+- `testplay_small_map.tscn` has no camera, so the top bar covers its top row.
 
 ## Used by other features
 

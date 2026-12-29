@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://demmafu5m02ja"]
+
+[ext_resource type="Script" uid="uid://ddnkkpe353ert" path="res://chat/test/test_chat.gd" id="1_scrpt"]
+[ext_resource type="PackedScene" uid="uid://ci03vmrpr50xx" path="res://world/testplay_small_map.tscn" id="2_map"]
+
+[node name="TestChat" type="Node2D" unique_id=1386934964]
+script = ExtResource("1_scrpt")
+
+[node name="TestplaySmallMap" parent="." unique_id=432957608 instance=ExtResource("2_map")]

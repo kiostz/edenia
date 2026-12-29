@@ -24,14 +24,14 @@ var _finished: bool = false
 var _covered_sent: int = 0
 var _circle_query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 
-@onready var _ground: TileMapLayer = $TestLevel/Ground
-@onready var _decoration: TileMapLayer = $TestLevel/Decoration
-@onready var _objects: TileMapLayer = $TestLevel/Sorted/Objects
-@onready var _player: Player = $TestLevel/Sorted/Player
-@onready var _camera: Camera2D = $TestLevel/Sorted/Player/Camera2D
-@onready var _bubble: SpeechBubble = $TestLevel/Sorted/Player/SpeechBubble
-@onready var _hud: LevelHud = $TestLevel/LevelHud
-@onready var _bar: Control = $TestLevel/LevelHud/TopBar/Bar
+@onready var _ground: TileMapLayer = $TestplayFullLevel/Ground
+@onready var _decoration: TileMapLayer = $TestplayFullLevel/Decoration
+@onready var _objects: TileMapLayer = $TestplayFullLevel/Sorted/Objects
+@onready var _player: Player = $TestplayFullLevel/Sorted/Player
+@onready var _camera: Camera2D = $TestplayFullLevel/Sorted/Player/Camera2D
+@onready var _bubble: SpeechBubble = $TestplayFullLevel/Sorted/Player/SpeechBubble
+@onready var _hud: LevelHud = $TestplayFullLevel/LevelHud
+@onready var _bar: Control = $TestplayFullLevel/LevelHud/TopBar/Bar
 @onready var _source: TileSetAtlasSource = _objects.tile_set.get_source(0) as TileSetAtlasSource
 
 

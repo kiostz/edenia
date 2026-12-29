@@ -22,25 +22,25 @@ var _cells: Array[Vector2i] = []
 var _next_cell: int = 0
 var _swapped: bool = false
 
-@onready var _objects: TileMapLayer = $TestLevel/Sorted/Objects
-@onready var _player: Player = $TestLevel/Sorted/Player
-@onready var _camera: Camera2D = $TestLevel/Sorted/Player/Camera2D
+@onready var _objects: TileMapLayer = $TestplayFullLevel/Sorted/Objects
+@onready var _player: Player = $TestplayFullLevel/Sorted/Player
+@onready var _camera: Camera2D = $TestplayFullLevel/Sorted/Player/Camera2D
 
 
 func _ready() -> void:
-	var ground: TileMapLayer = $TestLevel/Ground
+	var ground: TileMapLayer = $TestplayFullLevel/Ground
 	var map: Vector2i = ground.get_used_rect().size
 	_count = map.x * map.y
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--count="):
 			_count = argument.trim_prefix("--count=").to_int()
 	if _count == map.x * map.y * 4:
-		for layer: TileMapLayer in [ground, $TestLevel/Decoration, _objects]:
+		for layer: TileMapLayer in [ground, $TestplayFullLevel/Decoration, _objects]:
 			_copy_two_by_two(layer, map)
 		_camera.limit_right *= 2
 		_camera.limit_bottom *= 2
-		($TestLevel/Edges/Right as Node2D).position.x *= 2.0
-		($TestLevel/Edges/Bottom as Node2D).position.y *= 2.0
+		($TestplayFullLevel/Edges/Right as Node2D).position.x *= 2.0
+		($TestplayFullLevel/Edges/Bottom as Node2D).position.y *= 2.0
 	elif _count != map.x * map.y:
 		push_error("load: --count must be %d or %d" % [map.x * map.y, map.x * map.y * 4])
 	_cells = _objects.get_used_cells()

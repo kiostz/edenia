@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://c4aekw5onqi1d"]
+
+[ext_resource type="Script" uid="uid://cy003hxp4t8e0" path="res://ui/test/test_top_bar.gd" id="1_scrpt"]
+[ext_resource type="PackedScene" uid="uid://ci03vmrpr50xx" path="res://world/testplay_small_map.tscn" id="2_map"]
+
+[node name="TestTopBar" type="Node2D" unique_id=1316758896]
+script = ExtResource("1_scrpt")
+
+[node name="TestplaySmallMap" parent="." unique_id=1328495330 instance=ExtResource("2_map")]

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c8b6wqn0o2afw"]
 
-[ext_resource type="Script" uid="uid://c2gyrpyocuag0" path="res://chat/test_load_panel.gd" id="1_scrpt"]
+[ext_resource type="Script" uid="uid://c2gyrpyocuag0" path="res://chat/test/test_load_panel.gd" id="1_scrpt"]
 
 [node name="TestLoadPanel" type="Node2D" unique_id=39583225]
 script = ExtResource("1_scrpt")

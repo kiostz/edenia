@@ -3,7 +3,7 @@
 **State:** done
 **Date:** 2026-12-29
 **Size:** slice 1 of [Chat and top bar](../specs/2026-12-29-chat-and-top-bar.md)
-**Read first:** `AGENTS.md`; `.claude/rules/` (`gdscript.md`, `scenes.md`, `performance.md`, `architecture.md`); the spec above; [ADR 0003](../adr/0003-chat-input-action.md); [ADR 0001](../adr/0001-jump-input-action.md); `player/AGENTS.md`, `player/player.gd`, `player/player.tscn`; `world/AGENTS.md`, `world/test_heights.tscn`; `project.godot`
+**Read first:** `AGENTS.md`; `.claude/rules/` (`gdscript.md`, `scenes.md`, `performance.md`, `architecture.md`); the spec above; [ADR 0003](../adr/0003-chat-input-action.md); [ADR 0001](../adr/0001-jump-input-action.md); `player/AGENTS.md`, `player/player.gd`, `player/player.tscn`; `world/AGENTS.md`, `world/testplay_small_map.tscn`; `project.godot`
 
 ## Behaviour
 
@@ -70,7 +70,7 @@ No gamepad button (ADR 0003).
 - The top bar, the chat panel and its load test: task 04 in `docs/plan.md`. The chat button moves into the bar there.
 - Sending to other players, names, muting and word filters: with multiplayer. No network code here.
 - A phone build. The user will test on a phone later, when they choose to.
-- Chat in `player/test_walk.tscn`.
+- Chat in `player/testplay_walk.tscn`.
 
 ## How others do it
 
@@ -97,7 +97,7 @@ Ruled in the spec, with their costs there: Enter opens and sends (ADR 0003); the
 - Default: the temporary chat button shows on touch screens only, like the jump button.
 - Default: the Send button is part of the field on desktop too.
 - Default: a mouse click outside keeps the field open; only a touch outside cancels.
-- Default: chat is added to `world/test_heights.tscn` only, because it has jumping, objects and both touch controls.
+- Default: chat is added to `world/testplay_small_map.tscn` only, because it has jumping, objects and both touch controls.
 - Default: the text field uses text size 24 and is 64 pixels high, for fingers.
 - Default: the field's right-click menu is off. Ctrl+V still pastes.
 - Default: the bubble's tail stays under the head when the bubble moves inward, as far as the bubble's corners allow.
@@ -115,12 +115,12 @@ Ruled in the spec, with their costs there: Enter opens and sends (ADR 0003); the
 | `chat/speech_bubble.tscn`, `.gd` | new `SpeechBubble`: shows a text for a time, stays on screen |
 | `chat/sprites/chat_button.png` | placeholder picture |
 | `chat/sprites/bubble.png`, `bubble_tail.png` | the two pictures from `Samples/chat/`, enlarged 4 times |
-| `chat/test_chat.tscn`, `.gd` | automatic checks |
+| `chat/test/test_chat.tscn`, `.gd` | automatic checks |
 | `chat/AGENTS.md`, `chat/CLAUDE.md` | the new feature's page; `CLAUDE.md` holds only `@AGENTS.md` |
 | `player/player.gd`, `player.tscn` | gets the bubble, `say()` and `set_controls_enabled()` |
 | `player/AGENTS.md` | updated for the bubble and the controls switch, linked to `chat/AGENTS.md` |
-| `world/test_heights.tscn`, `world/test_heights.gd` | gets the `ChatField`; the new script on the root connects it to the player and the touch controls |
-| `world/AGENTS.md` | its line on `test_heights.tscn` names the chat and the new script |
+| `world/testplay_small_map.tscn`, `world/test_heights.gd` | gets the `ChatField`; the new script on the root connects it to the player and the touch controls |
+| `world/AGENTS.md` | its line on `testplay_small_map.tscn` names the chat and the new script |
 
 ### How the parts connect
 
@@ -262,7 +262,7 @@ No load test here: one player has three boxes, and new messages reuse them. Mess
 
 ## Tests first
 
-`chat/test_chat.tscn` calls `push_error()` on a wrong result and finishes within 120 frames. It calls `advance()` and `tick()` with chosen times instead of waiting. Call the player's `tick()` right after `await physics_frame`, or it moves by the wrong distance.
+`chat/test/test_chat.tscn` calls `push_error()` on a wrong result and finishes within 120 frames. It calls `advance()` and `tick()` with chosen times instead of waiting. Call the player's `tick()` right after `await physics_frame`, or it moves by the wrong distance.
 
 Functions, no scene needed:
 
@@ -303,14 +303,14 @@ If these need more than 120 frames together, split them into a second `test_` sc
 | Check | How to run it | Passes when | Result |
 |---|---|---|---|
 | Smoke | `smoke` (project.md) | last line `smoke: pass` | pass (2026-12-29) |
-| Functions, field, player and bubble | part of smoke: `chat/test_chat.tscn` | no error printed | pass, 365 checks. They found that opening the field while walking left it not ready to type; fixed in `chat_field.gd` |
-| Send and cancel | play `world/test_heights.tscn`: Enter, type, Enter; then Enter, type, Esc; then click Send | the first and last show a bubble, the second shows none | pass with simulated keys and mouse; the user plays it under Feel |
+| Functions, field, player and bubble | part of smoke: `chat/test/test_chat.tscn` | no error printed | pass, 365 checks. They found that opening the field while walking left it not ready to type; fixed in `chat_field.gd` |
+| Send and cancel | play `world/testplay_small_map.tscn`: Enter, type, Enter; then Enter, type, Esc; then click Send | the first and last show a bubble, the second shows none | pass with simulated keys and mouse; the user plays it under Feel |
 | Holding Enter | real window: hold Enter for 2 seconds with the field closed, then with text in it | it opens once and stays; then it sends once and stays closed | pass (simulated repeats for 2 seconds each) |
 | Paste | copy 100 characters over two lines, Ctrl+V in the field, Enter | at most 80 characters show, with no line break kept from the paste | pass for two lines inserted into the field: 80 characters, the break became a space. Ctrl+V itself: not run, it would overwrite the user's clipboard |
 | Standing still | hold an arrow, press Enter, type words with spaces, use the arrows in the text | the player doesn't move or jump until the field closes | pass |
 | Mouse, Tab, Up and Down | with text in the field, click the map and press each key | the field stays open with its text | pass |
 | Bubble look | real window, pictures of 2, 20 and 80 characters, a long word, `[b]hi[/b]` and `Tiếng Việt` | text is size 20 as in the picked mockup; the corners look the same at every size and the tail looks joined; no text cut off; brackets show; no wrong-size flash in the first frame | pass, also stacked and below the player |
-| Jump with a bubble | send, then jump, then stand on a table | the bubble rises and lands with the drawing | pass in `chat/test_chat.tscn` (at the top of a jump and on the long table) |
+| Jump with a bubble | send, then jump, then stand on a table | the bubble rises and lands with the drawing | pass in `chat/test/test_chat.tscn` (at the top of a jump and on the long table) |
 | Screen edges | send, then walk to all four edges and corners | the whole bubble stays visible | pass |
 | Drawing order | send behind the wall, the sign and the mailpost, and under the jump button | in front of every object, behind the button | pass |
 | Touch controls | real window, not headless, at `--position -6000,-6000`, with the chat button set to always visible for the check: simulated touches | one tap on the chat button opens the field and it stays open, also while the joystick is held; the walk stops, joystick and jump button hide; Send works; a touch outside cancels; after closing nothing stays held | pass; nothing stays held once the finger lifts |
@@ -319,7 +319,7 @@ If these need more than 120 frames together, split them into a second `test_` sc
 | Typing with an input method on the Mac | on the Mac: type Vietnamese and Chinese with the system's own input method, then send while the player was walking | Enter that only confirms a word doesn't send; the player doesn't walk on after closing; NOT MEASURED on this PC | NOT MEASURED |
 | Script cost of a visible bubble | time `advance()` over 10,000 calls with `Time.get_ticks_usec()` | microseconds per call recorded; budget NOT SET | desktop PC: 2.5 microseconds per call with 1 message, 4.5 with 3; budget NOT SET |
 | Load | none | nothing grows here; see Scaling | none needed |
-| Existing scenes | play `player/test_walk.tscn`; `world/test_height_rules.tscn` runs in smoke | walking is unchanged, Enter does nothing there, no error | pass |
+| Existing scenes | play `player/testplay_walk.tscn`; `world/test/test_height_rules.tscn` runs in smoke | walking is unchanged, Enter does nothing there, no error | pass |
 | Feature page | read `chat/AGENTS.md`, `player/AGENTS.md` and `world/AGENTS.md` against the diff | every line is true after this task, and their Decisions hold this task's rulings | pass |
-| Mac low-end run | on the Mac: `"$GODOT" --path edenia --rendering-method mobile --single-threaded-scene --frame-delay 20 --resolution 844x390 --max-fps 60 res://world/test_heights.tscn`, with a bubble showing | numbers recorded (budget NOT SET), or NOT MEASURED | NOT MEASURED |
-| Feel | the user plays `world/test_heights.tscn` | the user says yes | pass: approved by the user on desktop (2026-12-29) |
+| Mac low-end run | on the Mac: `"$GODOT" --path edenia --rendering-method mobile --single-threaded-scene --frame-delay 20 --resolution 844x390 --max-fps 60 res://world/testplay_small_map.tscn`, with a bubble showing | numbers recorded (budget NOT SET), or NOT MEASURED | NOT MEASURED |
+| Feel | the user plays `world/testplay_small_map.tscn` | the user says yes | pass: approved by the user on desktop (2026-12-29) |

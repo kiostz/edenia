@@ -65,7 +65,7 @@ Edges:
 - Ruled: fences are tall — they protect an area — change one stored number and its shape (2026-12-29)
 - Ruled: objects are tiles with a height — see ADR 0002 — rebuild the map data (2026-12-29)
 - Default: the jump animation plays once over the jump. A fall from an object holds the fifth frame.
-- Default: the test scene is opened on its own; the main scene stays `player/test_walk.tscn`.
+- Default: the test scene is opened on its own; the main scene stays `player/testplay_walk.tscn`.
 - Default: the map fits one screen, so there is no camera.
 
 ## Build
@@ -81,9 +81,9 @@ Edges:
 | `player/player_frames.tres`, `player/sprites/base_jump.png` | adds `jump_side`, `jump_down`, `jump_up`, not looping, 6 frames over 0.55 seconds |
 | `world/height_rules.gd` | new `HeightRules`: `blocks()`, the 32 pixel limit, and which physics layer holds which climbable height |
 | `world/some_tiles.tres`, `world/sprites/some_tiles.png` | the tile set for the objects listed below |
-| `world/test_heights.tscn` | the small test map to play |
+| `world/testplay_small_map.tscn` | the small test map to play |
 | `world/collision_outline.gd` | the ` key outlines each base (red), its height (yellow) and the player's body (white) on the test map, in debug builds |
-| `world/test_height_rules.tscn`, `.gd` | automatic checks |
+| `world/test/test_height_rules.tscn`, `.gd` | automatic checks |
 | `world/AGENTS.md`, `world/CLAUDE.md` | the new feature's page; `CLAUDE.md` holds only `@AGENTS.md` |
 | `player/AGENTS.md` | updated for jumping, linked to `world/AGENTS.md` |
 
@@ -136,15 +136,15 @@ Player (CharacterBody2D)
 ### Test map scene
 
 ```
-TestHeights (Node2D)
+TestplaySmallMap (Node2D)
   Ground (TileMapLayer, scale 4)
   Sorted (Node2D, y-sort on)
     Objects (TileMapLayer, scale 4, y-sort on)
     Player
-  Edges (StaticBody2D, as in player/test_walk.tscn)
+  Edges (StaticBody2D, as in player/testplay_walk.tscn)
   CollisionOutline (Node2D)
   TouchControls (CanvasLayer)
-    VirtualJoystick  as in player/test_walk.tscn
+    VirtualJoystick  as in player/testplay_walk.tscn
     JumpCorner (Control anchored bottom right, ignores the mouse)
       JumpButton (TouchScreenButton, action jump, touch screens only)
 ```
@@ -217,7 +217,7 @@ The two checks run only while the player is off the ground, jumping or sliding o
 
 ## Tests first
 
-`world/test_height_rules.tscn` calls `push_error()` on a wrong result and finishes within 120 frames.
+`world/test/test_height_rules.tscn` calls `push_error()` on a wrong result and finishes within 120 frames.
 
 Rules and maths, no scene needed:
 
@@ -248,8 +248,8 @@ If these need more than 120 frames together, split them into a second `test_` sc
 | Check | How to run it | Passes when | Result |
 |---|---|---|---|
 | Smoke | `smoke` (project.md) | last line `smoke: pass` | pass: `smoke: pass` (2026-12-29) |
-| Rules, maths, tile data, physics | part of smoke: `world/test_height_rules.tscn` | no error printed | pass: 2728 checks, no error |
-| Jump onto each low object | play `world/test_heights.tscn` | the player stands on the stools, tables and long table, and never on the sign or mailpost | pass by script from in front and behind; the user's play is under Feel |
+| Rules, maths, tile data, physics | part of smoke: `world/test/test_height_rules.tscn` | no error printed | pass: 2728 checks, no error |
+| Jump onto each low object | play `world/testplay_small_map.tscn` | the player stands on the stools, tables and long table, and never on the sign or mailpost | pass by script from in front and behind; the user's play is under Feel |
 | Step off | walk off each side of the table | the player drops and is never stuck | pass by script, all four sides |
 | Object to object | jump from the table at 13,3 to the stool at 15,3 | the player lands on the stool | pass by script |
 | Table beside wall | jump on the table at 9,3 towards the wall | the player never gets onto or through the wall | pass by script |
@@ -260,10 +260,10 @@ If these need more than 120 frames together, split them into a second `test_` sc
 | Touch controls | real window, not headless, at `--position -6000,-6000`: send one touch that holds the joystick and a second on the jump button | the player moves and jumps at once | pass: simulated touches moved and jumped at once |
 | Touch on a real phone | needs a phone export, which isn't set up | both thumbs work together, or NOT MEASURED | NOT MEASURED: no phone export |
 | Load | none | nothing grows here; task 02 has it | none: nothing grows here |
-| Existing walk scene | play `player/test_walk.tscn` | walking is unchanged | pass: same positions and animations as before in 8 directions and against a wall; the player now has a shadow |
+| Existing walk scene | play `player/testplay_walk.tscn` | walking is unchanged | pass: same positions and animations as before in 8 directions and against a wall; the player now has a shadow |
 | Feature page | read `world/AGENTS.md` and `player/AGENTS.md` against the diff | every line is true after this task, and their Decisions hold this task's rulings | pass |
-| Mac low-end run | on the Mac: `"$GODOT" --path edenia --rendering-method mobile --single-threaded-scene --frame-delay 20 --resolution 844x390 --max-fps 60 res://world/test_heights.tscn` | numbers recorded (budget NOT SET), or NOT MEASURED | NOT MEASURED: this PC can't do it (budget NOT SET) |
-| Feel | the user plays `world/test_heights.tscn` | the user says yes | first play: heights, sign drawing order and jump height changed as asked; second play: stool drawing order fixed and sign width changed as asked; third play: shadow and front edge fixed, outline shows heights; fourth play: yes (2026-12-29) |
+| Mac low-end run | on the Mac: `"$GODOT" --path edenia --rendering-method mobile --single-threaded-scene --frame-delay 20 --resolution 844x390 --max-fps 60 res://world/testplay_small_map.tscn` | numbers recorded (budget NOT SET), or NOT MEASURED | NOT MEASURED: this PC can't do it (budget NOT SET) |
+| Feel | the user plays `world/testplay_small_map.tscn` | the user says yes | first play: heights, sign drawing order and jump height changed as asked; second play: stool drawing order fixed and sign width changed as asked; third play: shadow and front edge fixed, outline shows heights; fourth play: yes (2026-12-29) |
 
 ## Found while building
 

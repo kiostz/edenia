@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://denw1i5521njy"]
+
+[ext_resource type="Script" uid="uid://ds67nqvsktqmq" path="res://world/test/test_height_rules.gd" id="1_rir5p"]
+[ext_resource type="PackedScene" uid="uid://ci03vmrpr50xx" path="res://world/testplay_small_map.tscn" id="2_ybmsu"]
+
+[node name="TestHeightRules" type="Node2D" unique_id=2091474972]
+script = ExtResource("1_rir5p")
+
+[node name="TestplaySmallMap" parent="." unique_id=1545589583 instance=ExtResource("2_ybmsu")]

@@ -19,7 +19,8 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 ## Folder layout
 
 - Grouped by feature: `<feature>/` holds that feature's scenes, scripts, `Resource` files and tests (for example `player/`, `combat/`, `ui/`). Code moves to a shared folder only once two features need it.
-- Test scenes stay in their feature's folder, named `test_<what>.tscn`.
+- `<feature>/test/`: that feature's automatic checks and load tests, named `test_<what>.tscn` (`test_load_<what>.tscn` for load tests). People don't open these.
+- `testplay_<what>.tscn`, in a feature's folder: a map a person opens to try the game by hand.
 - Third-party code in `addons/`.
 - snake_case for folder and file names; PascalCase for node names and `class_name`.
 - `docs/`: game specs, ADRs, the game's plan and backlog (`docs/index.md`). Godot skips it (`.gdignore`).

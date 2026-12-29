@@ -3,20 +3,20 @@
 **State:** done
 **Date:** 2026-12-29
 **Size:** slice 2 of [Block heights and jumping](../specs/2026-12-29-block-heights-and-jump.md)
-**Read first:** `AGENTS.md`; `.claude/rules/` (`gdscript.md`, `scenes.md`, `performance.md`, `architecture.md`); the spec above; [ADR 0002](../adr/0002-map-objects-as-tiles.md); [task 01](01-jump-and-height-rules.md) (shapes, drawing order, found while building); `world/AGENTS.md` and all of `world/`; `player/AGENTS.md`, `player/player.gd`, `player/player.tscn`; `ui/AGENTS.md`, `chat/AGENTS.md`; the node paths at the top of `ui/test_top_bar.gd` and `chat/test_chat.gd`
+**Read first:** `AGENTS.md`; `.claude/rules/` (`gdscript.md`, `scenes.md`, `performance.md`, `architecture.md`); the spec above; [ADR 0002](../adr/0002-map-objects-as-tiles.md); [task 01](01-jump-and-height-rules.md) (shapes, drawing order, found while building); `world/AGENTS.md` and all of `world/`; `player/AGENTS.md`, `player/player.gd`, `player/player.tscn`; `ui/AGENTS.md`, `chat/AGENTS.md`; the node paths at the top of `ui/test/test_top_bar.gd` and `chat/test/test_chat.gd`
 
 ## Behaviour
 
 A square is 16 sheet pixels, drawn at 4x: 64 game pixels. "Pixels" means game pixels unless it says sheet pixels. Squares are column,row from 0.
 
-1. `world/test_level.tscn` is one map of 72 by 20 squares with four areas side by side, each 18 wide: grass and village, water, cave, brick. It holds every drawing of the tile sheet ([picture](../mockups/2026-12-29-full-level-map.png)).
+1. `world/testplay_full_level.tscn` is one map of 72 by 20 squares with four areas side by side, each 18 wide: grass and village, water, cave, brick. It holds every drawing of the tile sheet ([picture](../mockups/2026-12-29-full-level-map.png)).
 2. The player starts on square 2,10, between a row of low objects (row 9) and a row of tall ones (row 12).
 3. The camera keeps the player in the middle of the screen, without delay, and stops at the edges of the map. At the top it stops 40 pixels higher, so the top bar covers empty space and not the first row. On a phone with a notch it stops higher by the notch too.
 4. Low objects can be jumped onto, tall ones always block. The heights are in the table under Build.
 5. Water and pits block the whole square, on foot and in the air, from any feet height. They store height 0 and the mark `water` or `pit`.
 6. Trees block only at the trunk. The leaves cover a player behind the tree, and the player can stand beside the trunk.
 7. Flat decorations and dropped items never block. The player is always drawn in front of them.
-8. Top bar, chat, message bubbles and touch controls work as in `world/test_heights.tscn`. Bar, panel, text field and touch controls stay fixed on the screen while the map moves. Bubbles move with the player and stay on the screen.
+8. Top bar, chat, message bubbles and touch controls work as in `world/testplay_small_map.tscn`. Bar, panel, text field and touch controls stay fixed on the screen while the map moves. Bubbles move with the player and stay on the screen.
 9. The ` key outlines all bases here too, water and pits included.
 
 Edges:
@@ -47,7 +47,7 @@ No new input action. The camera has no controls.
 
 - Swimming, falling in, walking over water or pits: later (spec).
 - Placing, breaking, stacking, picking up items, opening chests, entering the house or the cave, network code: outside the spec.
-- Making this level the main scene. `player/test_walk.tscn` stays the main scene and gets no camera.
+- Making this level the main scene. `player/testplay_walk.tscn` stays the main scene and gets no camera.
 - Camera smoothing, zoom and shake.
 - A phone build. None is set up, so the phone and Mac rows stay NOT MEASURED.
 
@@ -84,15 +84,15 @@ Ruled in the spec, with their costs there: real drawn heights, under 32 can be c
 | `world/some_tiles.tres` | every tile of the sheet; physics layers 4 and 5; custom data `mark` |
 | `world/height_rules.gd` | `CLIMBABLE` gets 16 and 20; `blocks()` gets the mark |
 | `world/level_hud.tscn`, `.gd` | new `LevelHud`: touch controls, chat field, chat panel and top bar, with their connecting code |
-| `world/test_heights.tscn` | uses `LevelHud`; its root script goes |
+| `world/testplay_small_map.tscn` | uses `LevelHud`; its root script goes |
 | `world/test_heights.gd`, `.uid` | deleted: its code moves to `level_hud.gd` |
-| `world/test_level.tscn`, `.gd` | the level; the script sets the camera's limits |
+| `world/testplay_full_level.tscn`, `.gd` | the level; the script sets the camera's limits |
 | `world/collision_outline.gd` | takes a list of layers instead of one |
-| `world/test_height_rules.gd` | adjusted: number of tiles, mark, new layers |
-| `world/test_level_rules.tscn`, `.gd` | automatic checks of the level |
-| `world/test_load_level.tscn`, `.gd` | load test |
+| `world/test/test_height_rules.gd` | adjusted: number of tiles, mark, new layers |
+| `world/test/test_level_rules.tscn`, `.gd` | automatic checks of the level |
+| `world/test/test_load_level.tscn`, `.gd` | load test |
 | `player/player.tscn` | collision mask 7 → 31; both checks' masks 6 → 30 |
-| `ui/test_top_bar.gd`, `chat/test_chat.gd` | node paths: `$TestHeights/X` → `$TestHeights/LevelHud/X` for `TouchControls`, `ChatField`, `ChatPanel`, `TopBar` |
+| `ui/test/test_top_bar.gd`, `chat/test/test_chat.gd` | node paths: `$TestHeights/X` → `$TestHeights/LevelHud/X` for `TouchControls`, `ChatField`, `ChatPanel`, `TopBar` |
 | `world/AGENTS.md`, `player/AGENTS.md`, `ui/AGENTS.md`, `chat/AGENTS.md` | updated; those that name `test_heights.gd` name `level_hud.gd` |
 
 Create and save scenes and `.tres` files inside the editor. A `--headless --script` run drops their `uid`. What worked before: a temporary editor plugin in a copy of the project, run with `--headless --editor`, and the files copied back. Change `some_tiles.tres` in place, so the ten existing tiles keep their data.
@@ -100,7 +100,7 @@ Create and save scenes and `.tres` files inside the editor. A `--headless --scri
 ### Level scene
 
 ```
-TestLevel (Node2D, test_level.gd)
+TestplayFullLevel (Node2D, testplay_full_level.gd)
   Ground (TileMapLayer, scale 4, nearest filter)
   Decoration (TileMapLayer, the same)
   Sorted (Node2D, y-sort on)
@@ -114,7 +114,7 @@ TestLevel (Node2D, test_level.gd)
 
 The camera is added in the level, not in `player.tscn`: the other scenes have none, and with multiplayer only the local player gets one. `Physics` matters: the player moves in the physics tick, and with `Idle` the camera moves after the bubble has read the view, so the bubble trails by a frame.
 
-`test_level.gd`:
+`testplay_full_level.gd`:
 
 - `_ready()`: left, right and bottom limits from `Ground.get_used_rect()` times 64. Connect `LevelHud.covered_top_changed` and call its handler once.
 - Handler: `camera.limit_top = -ceili(covered)`.
@@ -123,7 +123,7 @@ The camera is added in the level, not in `player.tscn`: the other scenes have no
 
 ```
 LevelHud (Node, level_hud.gd, @export var player: Player)
-  TouchControls, ChatField, ChatPanel, TopBar   moved from test_heights.tscn, unchanged
+  TouchControls, ChatField, ChatPanel, TopBar   moved from testplay_small_map.tscn, unchanged
 ```
 
 The code of `test_heights.gd` moves here unchanged, with these differences: `_player` becomes the exported `player`; new `signal covered_top_changed(height: float)` and `func covered_top() -> float`, which returns `_top_bar.closed_bottom()`. The signal is sent from the `moved` handler only when the value differs from the last one sent. `LevelHud` stands below `Sorted` in the scene, so the player is ready first.
@@ -252,9 +252,9 @@ First measurements, from the throwaway copy on the desktop PC. Time per frame, m
 
 The layout had 133 objects then; two of them became pits, so it now has 131. Phones: NOT MEASURED.
 
-**Load test:** `world/test_load_level.tscn` with a changed copy of `load-test-template.gd` (in the workspace: `.claude/skills/game-plan-task/`). `--count` is the number of squares: 1440 is the level once, 5760 four times (2 by 2).
+**Load test:** `world/test/test_load_level.tscn` with a changed copy of `load-test-template.gd` (in the workspace: `.claude/skills/game-plan-task/`). `--count` is the number of squares: 1440 is the level once, 5760 four times (2 by 2).
 
-- It instances `test_level.tscn` and copies its three layers' cells 2 by 2 for 5760, with the camera limits and map edges to match. It moves the player with `tick()`.
+- It instances `testplay_full_level.tscn` and copies its three layers' cells 2 by 2 for 5760, with the camera limits and map edges to match. It moves the player with `tick()`.
 - After 60 warm-up frames, 300 frames each of: standing still, walking right, 1, 64 and all objects changed per frame. A change swaps between the brick wall (23,4) and the sign (9,2) at the objects' own squares.
 - Print per phase: `load: count=%d phase=%s frame_ms median=%.2f p95=%.2f memory_mb=%.1f`.
 - Smoke also runs it, headless and for 120 frames. It must not print an error when stopped early.
@@ -263,14 +263,14 @@ The layout had 133 objects then; two of them became pits, so it now has 131. Pho
 
 Each scene calls `push_error()` on a wrong result and finishes within 120 frames. Await `physics_frame` right before calling `tick()`.
 
-`world/test_height_rules.tscn`, changed:
+`world/test/test_height_rules.tscn`, changed:
 
 - `blocks` with mark `water` and `pit`: height 0 at feet 0, 32, 56 and 100 → blocks. Empty mark and height 0 → does not.
 - 16 and 20: just below → blocks; at the height → does not.
 - Tile data, every tile and alternative of the set: a mark → height 0 and one shape on layer 1; height 32 or more → one shape on layer 1; a climbable height → one shape on its own layer; height 0 without a mark → none. No other height exists.
 - The player's three masks hold every layer in `CLIMBABLE`.
 
-`world/test_level_rules.tscn`, on the real level:
+`world/test/test_level_rules.tscn`, on the real level:
 
 - Every cell of the sheet with a visible pixel is covered by a tile that is on the map.
 - No tile without a shape is in `Objects`; no tile with a shape is in `Decoration`.
@@ -287,16 +287,16 @@ Each scene calls `push_error()` on a wrong result and finishes within 120 frames
 - `covered_top_changed` is not sent again when the panel opens or the view changes without a new inset. With a covered height of 70, the top limit is -70.
 - A message at the map's top left corner is fully inside the view and below the closed bar.
 
-`ui/test_top_bar.tscn` and `chat/test_chat.tscn`: only their node paths change, and they still pass.
+`ui/test/test_top_bar.tscn` and `chat/test/test_chat.tscn`: only their node paths change, and they still pass.
 
 ## Check table
 
 | Check | How to run it | Passes when | Result |
 |---|---|---|---|
 | Smoke | `smoke` (project.md) | last line `smoke: pass` | pass: `smoke: pass` (2026-12-29) |
-| Rules, tile data, level, camera | part of smoke: `world/test_height_rules.tscn`, `world/test_level_rules.tscn` | no error printed | pass: 4223 and 5455 checks, no error. Broken on purpose in 4 ways (fence corner, tree base, camera top, repeated signal), the level checks fail each time |
+| Rules, tile data, level, camera | part of smoke: `world/test/test_height_rules.tscn`, `world/test/test_level_rules.tscn` | no error printed | pass: 4223 and 5455 checks, no error. Broken on purpose in 4 ways (fence corner, tree base, camera top, repeated signal), the level checks fail each time |
 | Every tile is there | part of smoke; also compare the running level with the [picture](../mockups/2026-12-29-full-level-map.png), area by area | nothing missing, shifted or cut off | pass: no visible cell of the sheet missing; the drawn level and the picture differ in 0 pixels |
-| Start | open `world/test_level.tscn` | the player stands between the low and the tall row | pass, from a picture |
+| Start | open `world/testplay_full_level.tscn` | the player stands between the low and the tall row | pass, from a picture |
 | Low and tall objects | play: jump at each object in rows 7, 9 and 12, the cave row and the brick rows | stands on the low ones with the feet on the drawn top; tall ones stop | pass by script: every low object from in front and behind, every tall one from each free side with the feet at 0, 32 and 56; the user's play is under Feel |
 | Water and pits | walk and jump at the pond, the cave water, the pool, the green water and the three pits | never gets onto one | pass by script: from every free side, feet at 0, 32 and 56 |
 | Trees | walk behind each tree, and up to the trunk from both sides | leaves cover the player behind; only the trunk stops | pass by script: beside each trunk free, trunk stops from both sides, behind it the leaves are in front |
@@ -307,12 +307,12 @@ Each scene calls `push_error()` on a wrong result and finishes within 120 frames
 | Camera and chat | send a message while walking, in the middle and in each corner; open the panel and walk | the bubble stays over the head without trailing and stays on the screen; bar and panel do not move | pass by script: tail 0 pixels off the player in 150 drawn frames; message whole in the top left corner; the panel opens without moving the camera's limit |
 | Window shapes | run at 1152x648, 844x390, 2400x1080 and 1024x768 | no empty space beside the map | pass: no empty space at 15 places in each shape. 2400x1080 doesn't fit this PC's screen, so its shape was run at 1200x540 |
 | Touch controls | real window, not headless, at `--position -6000,-6000`, with both controls set to always visible for the check: one simulated finger on the joystick, one on the jump button, then the bar dragged | walks and jumps at once while the map moves; the controls stay in place and hide as before | pass with simulated fingers in a real window, in all four shapes |
-| Existing test map | play `world/test_heights.tscn` | jumping, chat, bar and touch controls unchanged; no camera | pass: same picture and same player movement as the committed version; its jump, chat and bar checks pass; no camera |
-| Main scene | play `player/test_walk.tscn` | unchanged | pass: same picture and same player movement as the committed version |
-| Load, 1440 | from the folder that holds `edenia/`, nothing else running: `"$GODOT" --path edenia --position -6000,-6000 --disable-vsync --fixed-fps 60 res://world/test_load_level.tscn -- --count=1440` | numbers recorded for all five phases; budget NOT SET | recorded, 2 runs, median ms: standing 0.49 and 0.54, walking 0.61 and 0.51, 1 changed 0.97 and 0.64, 64 changed 1.01 and 0.96, all changed 1.05 and 1.09; highest p95 1.66; 88.5 MB; budget NOT SET |
+| Existing test map | play `world/testplay_small_map.tscn` | jumping, chat, bar and touch controls unchanged; no camera | pass: same picture and same player movement as the committed version; its jump, chat and bar checks pass; no camera |
+| Main scene | play `player/testplay_walk.tscn` | unchanged | pass: same picture and same player movement as the committed version |
+| Load, 1440 | from the folder that holds `edenia/`, nothing else running: `"$GODOT" --path edenia --position -6000,-6000 --disable-vsync --fixed-fps 60 res://world/test/test_load_level.tscn -- --count=1440` | numbers recorded for all five phases; budget NOT SET | recorded, 2 runs, median ms: standing 0.49 and 0.54, walking 0.61 and 0.51, 1 changed 0.97 and 0.64, 64 changed 1.01 and 0.96, all changed 1.05 and 1.09; highest p95 1.66; 88.5 MB; budget NOT SET |
 | Load, 5760 | the same with `--count=5760` | recorded, and what broke first named; budget NOT SET | recorded, 2 runs, median ms: standing 0.48 and 0.52, walking 0.48 and 0.55, 1 changed 0.66 and 0.79, 64 changed 1.42 and 1.65, all changed 2.17 and 2.58; highest p95 3.23; 91.2 MB. Breaks first: many objects changed in one frame; budget NOT SET |
-| Idle cost | read the code | `LevelHud` and `test_level.gd` have no `_process`; the outline works only while it shows | pass: neither has `_process`; the outline's is off while hidden |
+| Idle cost | read the code | `LevelHud` and `testplay_full_level.gd` have no `_process`; the outline works only while it shows | pass: neither has `_process`; the outline's is off while hidden |
 | Real phone | needs a phone build, which isn't set up | joystick and jump button together, notch, frame time, memory, heat; until then NOT MEASURED | NOT MEASURED: no phone build |
 | Feature pages | read the four `AGENTS.md` pages against the diff | every line is true after this task; nothing still names `test_heights.gd`; `world/AGENTS.md` holds this task's rulings, the new layers, the marks and the load numbers | pass |
-| Mac low-end run | on the Mac: `"$GODOT" --path edenia --rendering-method mobile --single-threaded-scene --frame-delay 20 --resolution 844x390 --max-fps 60 res://world/test_level.tscn` | numbers recorded (budget NOT SET), or NOT MEASURED | NOT MEASURED: this PC can't do it (budget NOT SET) |
-| Feel | the user plays `world/test_level.tscn` | the user says yes | first play: yes (2026-12-29) |
+| Mac low-end run | on the Mac: `"$GODOT" --path edenia --rendering-method mobile --single-threaded-scene --frame-delay 20 --resolution 844x390 --max-fps 60 res://world/testplay_full_level.tscn` | numbers recorded (budget NOT SET), or NOT MEASURED | NOT MEASURED: this PC can't do it (budget NOT SET) |
+| Feel | the user plays `world/testplay_full_level.tscn` | the user says yes | first play: yes (2026-12-29) |

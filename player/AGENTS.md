@@ -9,7 +9,7 @@ The character the player controls: walks in 8 directions, jumps, stands on low o
 - `jump_motion.gd`: `JumpMotion`, the feet height and the states GROUND, STANDING (on an object) and AIR. No nodes, input or drawing, so a server can run it.
 - `player_tuning.gd` / `player_tuning.tres`: movement and jump values. Change numbers here, never in code.
 - `player_frames.tres`, `sprites/`: walk, idle and jump animations. `shadow.png` and `jump_button.png` are placeholders.
-- `test_walk.tscn`: walled ground with an on-screen joystick. The main scene until the game has a real one.
+- `testplay_walk.tscn`: walled ground with an on-screen joystick. The main scene until the game has a real one.
 
 ## How it works
 
@@ -27,8 +27,8 @@ The character the player controls: walks in 8 directions, jumps, stands on low o
 
 ## Used by other features
 
-- `world/test_height_rules.gd` and `world/test_level_rules.gd` drive the player through `tick()` and `motion`.
-- `world/level_hud.gd` calls `say()`, `set_controls_enabled()` and `set_bubble_top_margin()`; `chat/test_chat.gd` checks them.
+- `world/test/test_height_rules.gd` and `world/test/test_level_rules.gd` drive the player through `tick()` and `motion`.
+- `world/level_hud.gd` calls `say()`, `set_controls_enabled()` and `set_bubble_top_margin()`; `chat/test/test_chat.gd` checks them.
 - The player holds the `SpeechBubble` of [chat](../chat/AGENTS.md).
 - The player uses `HeightRules` and the physics layers of [world](../world/AGENTS.md).
 

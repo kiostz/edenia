@@ -7,7 +7,7 @@ The dark bar across the top of the screen. Dragging it down makes room for a pan
 - `top_bar.tscn`, `top_bar.gd`: `TopBar`, the bar with its chat button, tap and drag, and the height of the panel above it. Place it in a level.
 - `top_bar_tuning.gd` / `top_bar_tuning.tres`: bar height, when a press becomes a drag, first height, and the lowest height that is remembered. Change numbers here, never in code.
 - `safe_area.gd`: `SafeArea`, the space to keep free at each screen edge for a phone's notch. No nodes.
-- `test_top_bar.tscn`, `test_top_bar.gd`: automatic checks with a simulated mouse, on the real map with chat and touch controls. A wrong result prints an error. Fingers aren't covered: they need a real window.
+- `test/test_top_bar.tscn`, `test/test_top_bar.gd`: automatic checks with a simulated mouse, on the real map with chat and touch controls. A wrong result prints an error. Fingers aren't covered: they need a real window.
 
 ## How it works
 

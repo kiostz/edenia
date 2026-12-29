@@ -17,8 +17,8 @@ var _ticks: int = 0
 var _checks: int = 0
 var _finished: bool = false
 
-@onready var _map: Node2D = $TestHeights
-@onready var _player: Player = $TestHeights/Sorted/Player
+@onready var _map: Node2D = $TestplaySmallMap
+@onready var _player: Player = $TestplaySmallMap/Sorted/Player
 
 
 func _ready() -> void:
@@ -380,7 +380,7 @@ func _check_land_on_each_low_object() -> void:
 ## Right behind an object on the ground, the player is above its sort line; standing on
 ## the back edge of a low one, below it.
 func _check_drawn_behind() -> void:
-	var objects: TileMapLayer = $TestHeights/Sorted/Objects
+	var objects: TileMapLayer = $TestplaySmallMap/Sorted/Objects
 	for cell: Vector2i in objects.get_used_cells():
 		if cell == Vector2i(10, 3):
 			continue  # the lower wall tile: nobody fits behind it

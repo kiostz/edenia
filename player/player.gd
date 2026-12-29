@@ -110,6 +110,12 @@ func say(text: String) -> void:
 	_bubble.show_message(text)
 
 
+## Keeps the messages over the head below a strip of `margin` pixels at the top of the
+## view.
+func set_bubble_top_margin(margin: float) -> void:
+	_bubble.top_margin = margin
+
+
 ## Switches the player's own input on or off. While off the player stands still, but a
 ## jump in the air finishes.
 func set_controls_enabled(enabled: bool) -> void:

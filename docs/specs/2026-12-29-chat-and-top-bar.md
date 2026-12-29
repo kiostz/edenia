@@ -51,7 +51,7 @@ The three values live in a tuning `Resource`.
 
 ## Top bar and chat panel
 
-- The bar is 64 pixels high, as wide as the screen and always visible.
+- The bar is 40 pixels high, as wide as the screen and always visible.
 - Its first version holds only the chat button, on the right. The left end is kept for the menu and the space beside the chat button for coins. No empty buttons are shown.
 - **The bar moves with the chat.** Dragging it down opens the panel above it, and the bar rides on the panel's bottom edge. Letting go leaves it there. Dragging it back up closes the panel.
 - The panel can be any height from closed to the screen height minus the bar, so the bar can always be reached.
@@ -132,9 +132,10 @@ Ruled by the user:
 - The bar moves with the chat. The whole row is one thing to grab. Cost if wrong: the bar is fixed in place and the panel gets its own handle. ([mockup](../mockups/2026-12-29-top-bar.html))
 - Only the chat button at first. Every visible button works. Cost if wrong: none, the places are kept. ([mockup](../mockups/2026-12-29-top-bar.html))
 - Enter opens and sends. See [0003](../adr/0003-chat-input-action.md). ([mockup](../mockups/2026-12-29-chat-open-and-type.html))
+- The bar is 40 pixels high, with a wide chat button of 80 by 30, after playing it at 64. Cost if wrong: one number and a picture. ([mockup](../mockups/2026-12-29-bar-height.html))
 - Standing still while typing, 80 characters, 5 seconds, up to 3 stacked messages, messages below the player near the top of the screen, bubble before panel, and sending to others with multiplayer. Cost if wrong: a changed number or build order.
 
-Defaults the user confirmed: Esc and tapping outside cancel; the fade time and widest bubble; 64-pixel bar; the 12-pixel tap limit; tapping the bar opens the panel; 100 messages kept; `You` as the name; controls hidden on touch while typing.
+Defaults the user confirmed: Esc and tapping outside cancel; the fade time and widest bubble; the 12-pixel tap limit; tapping the bar opens the panel; 100 messages kept; `You` as the name; controls hidden on touch while typing.
 
 ## How others do it
 

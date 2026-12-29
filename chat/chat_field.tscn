@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://unfhpy2ip4ad" path="res://chat/chat_field.gd" id="1_scrpt"]
 [ext_resource type="Resource" uid="uid://cd71luyejp5mu" path="res://chat/chat_tuning.tres" id="2_tune"]
-[ext_resource type="Texture2D" uid="uid://d30toltuewafv" path="res://chat/sprites/chat_button.png" id="3_btn"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_field"]
 content_margin_left = 16.0
@@ -33,19 +32,6 @@ corner_radius_bottom_left = 8
 layer = 2
 script = ExtResource("1_scrpt")
 tuning = ExtResource("2_tune")
-
-[node name="ChatCorner" type="Control" parent="." unique_id=1786701334]
-layout_mode = 3
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-grow_horizontal = 0
-mouse_filter = 2
-
-[node name="ChatButton" type="TouchScreenButton" parent="ChatCorner" unique_id=1459420878]
-position = Vector2(-80, 16)
-texture_normal = ExtResource("3_btn")
-visibility_mode = 1
 
 [node name="Typing" type="Control" parent="." unique_id=626221327]
 visible = false

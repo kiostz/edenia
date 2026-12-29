@@ -29,6 +29,10 @@ const RETURN_ROOM: float = 40.0
 ## How far under this node the tail ends when the messages are below the player.
 @export var below: float = 0.0
 
+## Height of the strip at the top of the view that something covers, in view pixels. The
+## messages stay below it.
+var top_margin: float = 0.0
+
 ## Oldest first. All boxes are made once and reused.
 var _shown: Array[Message] = []
 var _free: Array[Message] = []
@@ -152,7 +156,8 @@ func _place() -> void:
 	if newest == null:
 		return
 
-	var screen: Rect2 = get_canvas_transform().affine_inverse() * get_viewport_rect()
+	var view: Rect2 = get_viewport_rect().grow_side(SIDE_TOP, -top_margin)
+	var screen: Rect2 = get_canvas_transform().affine_inverse() * view
 	var tip: Vector2 = global_position
 	var out: float = _tail_size.y - TAIL_OVERLAP
 	_choose_side(tip.y - screen.position.y, screen.end.y - tip.y - below, height + out)

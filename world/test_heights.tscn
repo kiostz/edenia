@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://be26846h6gpy8" path="res://world/collision_outline.gd" id="4_outln"]
 [ext_resource type="Script" uid="uid://c2x0yxy7b7lkl" path="res://world/test_heights.gd" id="5_scrpt"]
 [ext_resource type="PackedScene" uid="uid://d35dl2u4s7jed" path="res://chat/chat_field.tscn" id="6_chat"]
+[ext_resource type="PackedScene" uid="uid://cu68apcwq0lhn" path="res://chat/chat_panel.tscn" id="7_panel"]
+[ext_resource type="PackedScene" uid="uid://ccfhugj1a7los" path="res://ui/top_bar.tscn" id="8_bar"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_ed0rg"]
 normal = Vector2(1, 0)
@@ -97,3 +99,7 @@ action = "jump"
 visibility_mode = 1
 
 [node name="ChatField" parent="." unique_id=1829521861 instance=ExtResource("6_chat")]
+
+[node name="ChatPanel" parent="." unique_id=1349628844 instance=ExtResource("7_panel")]
+
+[node name="TopBar" parent="." unique_id=1600961753 instance=ExtResource("8_bar")]

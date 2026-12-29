@@ -1,0 +1,82 @@
+[gd_scene format=3 uid="uid://ccfhugj1a7los"]
+
+[ext_resource type="Script" uid="uid://nq2ofa5oypce" path="res://ui/top_bar.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://uj1ct1mlpe58" path="res://ui/top_bar_tuning.tres" id="2_tune"]
+[ext_resource type="Texture2D" uid="uid://d30toltuewafv" path="res://chat/sprites/chat_button.png" id="3_chat"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
+bg_color = Color(0.172549, 0.172549, 0.172549, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grip"]
+bg_color = Color(1, 1, 1, 0.6)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_button"]
+content_margin_left = 0.0
+content_margin_top = 5.0
+content_margin_right = 0.0
+content_margin_bottom = 5.0
+
+[node name="TopBar" type="CanvasLayer" unique_id=1741603163]
+layer = 3
+script = ExtResource("1_scrpt")
+tuning = ExtResource("2_tune")
+
+[node name="Cap" type="ColorRect" parent="." unique_id=341308359]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.172549, 0.172549, 0.172549, 1)
+
+[node name="Bar" type="Panel" parent="." unique_id=822907933]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 40.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bar")
+
+[node name="Grip" type="Panel" parent="Bar" unique_id=451620089]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -24.0
+offset_top = -2.0
+offset_right = 24.0
+offset_bottom = 2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_grip")
+
+[node name="Buttons" type="HBoxContainer" parent="Bar" unique_id=280054462]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_right = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 2
+
+[node name="ChatButton" type="Button" parent="Bar/Buttons" unique_id=1352269059]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 1
+theme_override_colors/icon_pressed_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_styles/normal = SubResource("StyleBoxEmpty_button")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_button")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_button")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_button")
+icon = ExtResource("3_chat")
+icon_alignment = 1
+expand_icon = true

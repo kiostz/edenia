@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="TopBarTuning" format=3 uid="uid://uj1ct1mlpe58"]
+
+[ext_resource type="Script" uid="uid://bvp7wqsru8cie" path="res://ui/top_bar_tuning.gd" id="1_tune"]
+
+[resource]
+script = ExtResource("1_tune")

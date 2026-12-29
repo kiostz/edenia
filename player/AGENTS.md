@@ -18,7 +18,7 @@ The character the player controls: walks in 8 directions, jumps, stands on low o
 - Speed is always full, in the air too: the direction snaps to 8 ways and joystick tilt is ignored.
 - The body stays at its ground position. A jump only raises the drawing and stops low objects from blocking once the feet are above them. The shadow stays on the surface below.
 - `set_controls_enabled(false)` makes the player ignore all input while the chat field is open. `tick()` keeps running, so a jump in the air finishes.
-- `say()` shows a text in the bubble over the head. The bubble rises with the drawing, not with the body.
+- `say()` shows a text in the bubble over the head. The bubble rises with the drawing, not with the body. `set_bubble_top_margin()` keeps it below the closed top bar.
 - `tick()` runs one physics step with the input given to it. Keep its order: surface and body checks, jump maths, blocking, move, drawing. It is what keeps the player from ending up inside an object.
 - Standing needs the drawn feet over the object, not just the body circle, which reaches 20 pixels further up the screen. In that gap the player slides off the front, and the object blocks again once the body is clear.
 - `jump_height` must stay above the tallest height in `HeightRules.CLIMBABLE`, or that object can't be jumped onto. A check covers it.
@@ -27,7 +27,7 @@ The character the player controls: walks in 8 directions, jumps, stands on low o
 ## Used by other features
 
 - `world/test_height_rules.gd` drives the player through `tick()` and `motion`.
-- `world/test_heights.gd` calls `say()` and `set_controls_enabled()`; `chat/test_chat.gd` checks them.
+- `world/test_heights.gd` calls `say()`, `set_controls_enabled()` and `set_bubble_top_margin()`; `chat/test_chat.gd` checks them.
 - The player holds the `SpeechBubble` of [chat](../chat/AGENTS.md).
 - The player uses `HeightRules` and the physics layers of [world](../world/AGENTS.md).
 
@@ -43,4 +43,4 @@ One player, so nothing grows. The checks run only off the ground, on a jump pres
 ## More
 
 - [Spec](../docs/specs/2026-12-29-block-heights-and-jump.md), [task 01](../docs/tasks/01-jump-and-height-rules.md)
-- Bubble and controls switch: [task 03](../docs/tasks/03-type-and-see-a-bubble.md)
+- Bubble and controls switch: [task 03](../docs/tasks/03-type-and-see-a-bubble.md); room for the top bar: [task 04](../docs/tasks/04-top-bar-and-chat-panel.md)

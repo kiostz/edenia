@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://cu68apcwq0lhn"]
+
+[ext_resource type="Script" uid="uid://njlvay3pt5gy" path="res://chat/chat_panel.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://cd71luyejp5mu" path="res://chat/chat_tuning.tres" id="2_tune"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.172549, 0.172549, 0.172549, 0.85)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_list"]
+
+[node name="ChatPanel" type="CanvasLayer" unique_id=593769348]
+layer = 3
+script = ExtResource("1_scrpt")
+tuning = ExtResource("2_tune")
+
+[node name="Background" type="Panel" parent="." unique_id=1984273574]
+clip_contents = true
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="List" type="RichTextLabel" parent="Background" unique_id=1702365303]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxEmpty_list")
+scroll_following = true
+vertical_alignment = 2

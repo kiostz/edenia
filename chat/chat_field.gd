@@ -1,18 +1,21 @@
 class_name ChatField
 extends CanvasLayer
-## The text field where the player types a message, with its Send button and the chat
-## button that opens it on touch. It says what happened; the scene that holds it decides
-## what that does to the player.
+## The text field where the player types a message, with its Send button. It says what
+## happened; the scene that holds it decides what that does to the player.
 
 ## The field opened (true) or closed (false).
 signal typing_changed(typing: bool)
 ## A message was sent. `text` is already cleaned and never empty.
 signal message_posted(sender_id: int, text: String)
+## Other controls may now reach down to `bottom`, in game pixels. INF while closed.
+signal space_changed(bottom: float)
 
 const ROW_HEIGHT: float = 64.0
 ## Space below the row: to the edge of the screen, or to the phone's keyboard.
 const EDGE_GAP: float = 16.0
 const KEYBOARD_GAP: float = 8.0
+## Space kept free above the row.
+const TOP_GAP: float = 8.0
 
 @export var tuning: ChatTuning
 
@@ -24,8 +27,9 @@ var sender_id: int = 1
 var _open: bool = false
 ## Last height of the phone's keyboard, in window pixels.
 var _keyboard: int = 0
+## The last `space_changed`.
+var _space: float = INF
 
-@onready var _chat_button: TouchScreenButton = $ChatCorner/ChatButton
 @onready var _typing: Control = $Typing
 @onready var _row: HBoxContainer = $Typing/Row
 @onready var _field: LineEdit = $Typing/Row/Field
@@ -39,7 +43,6 @@ func _ready() -> void:
 	_field.max_length = tuning.max_length
 	_typing.hide()
 	set_process(false)
-	_chat_button.pressed.connect(_on_chat_button_pressed)
 	_typing.gui_input.connect(_on_typing_gui_input)
 	_field.text_submitted.connect(_on_field_text_submitted)
 	_field.editing_toggled.connect(_on_field_editing_toggled)
@@ -66,6 +69,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_open_field()
 
 
+## Opens the field, or cancels it when it is open.
+func toggle() -> void:
+	if _open:
+		_close()
+	else:
+		_open_field()
+
+
 ## Keeps the row above a phone keyboard `height` window pixels high. A keyboard that
 ## closes again throws the text away.
 func follow_keyboard(height: int) -> void:
@@ -76,6 +87,7 @@ func follow_keyboard(height: int) -> void:
 	_row.position.y = row_top(
 		_typing.size.y, height, get_viewport().get_final_transform().get_scale().y
 	)
+	_set_space(_row.position.y - TOP_GAP)
 
 
 func _open_field() -> void:
@@ -84,8 +96,8 @@ func _open_field() -> void:
 	_open = true
 	_keyboard = 0
 	_field.clear()
-	_chat_button.hide()
 	_typing.show()
+	follow_keyboard(0)
 	_field.grab_focus()
 	# With a direction held (walking), Godot gives the field focus but doesn't start editing.
 	if not _field.is_editing():
@@ -99,11 +111,18 @@ func _close() -> void:
 		return
 	_open = false
 	_typing.hide()
-	_chat_button.show()
 	set_process(false)
+	_set_space(INF)
 	if _has_keyboard:
 		DisplayServer.virtual_keyboard_hide()
 	typing_changed.emit(false)
+
+
+func _set_space(bottom: float) -> void:
+	if bottom == _space:
+		return
+	_space = bottom
+	space_changed.emit(bottom)
 
 
 func _send() -> void:
@@ -113,11 +132,6 @@ func _send() -> void:
 	_close()
 	if not text.is_empty():
 		message_posted.emit(sender_id, text)
-
-
-func _on_chat_button_pressed() -> void:
-	# Opened at once, this same touch would also land outside the field and close it.
-	_open_field.call_deferred()
 
 
 func _on_typing_gui_input(event: InputEvent) -> void:

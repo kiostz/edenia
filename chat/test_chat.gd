@@ -1,9 +1,10 @@
 extends Node2D
-## Automatic checks of the message rules, the text field and the bubble, with simulated
-## keys and the real player on the real test map. A wrong result is a push_error(), which
+## Automatic checks of the message rules, the text field, the bubble and the panel, with
+## simulated keys and the real player on the real test map. A wrong result is a push_error(), which
 ## `smoke` catches. Touch needs a real window and is not covered here.
 
 const TUNING: ChatTuning = preload("res://chat/chat_tuning.tres")
+const PANEL: PackedScene = preload("res://chat/chat_panel.tscn")
 const TICK: float = 1.0 / 60.0
 ## Physics ticks to wait until the map's shapes are in the physics world.
 const SETTLE_TICKS: int = 2
@@ -31,6 +32,11 @@ var _typing_changes: Array[bool] = []
 @onready var _row: Control = $TestHeights/ChatField/Typing/Row
 @onready var _field: LineEdit = $TestHeights/ChatField/Typing/Row/Field
 @onready var _touch_controls: CanvasLayer = $TestHeights/TouchControls
+@onready var _map_list: RichTextLabel = $TestHeights/ChatPanel/Background/List
+## The part of the view where messages over the player may be: below the closed bar.
+@onready var _free_view: Rect2 = get_viewport_rect().grow_side(
+	SIDE_TOP, -($TestHeights/TopBar as TopBar).closed_bottom()
+)
 
 
 func _ready() -> void:
@@ -55,7 +61,7 @@ func _exit_tree() -> void:
 func _run() -> void:
 	for i: int in SETTLE_TICKS:
 		await get_tree().physics_frame
-	_check_open()
+	await _check_open()
 	_check_send()
 	_check_limit()
 	_check_empty_and_cancel()
@@ -71,6 +77,12 @@ func _run() -> void:
 	await _check_flip()
 	await _check_bubble_corners()
 	_check_drawing()
+	_check_map_panel()
+	await _check_panel_count()
+	await _check_panel_text()
+	await _check_panel_at_bottom()
+	await _check_panel_scrolled_up()
+	await _check_panel_resized()
 	_finished = true
 	print("chat: %d checks done" % _checks)
 
@@ -202,8 +214,10 @@ func _check_open() -> void:
 		_tap(code)
 		_expect(_is_open(), "key %d opens the field, ready to type" % code)
 		_expect(_field.text == "", "the field opens empty")
+		await get_tree().process_frame
 		_expect(not _touch_controls.visible, "touch controls are hidden while typing")
 		_tap(KEY_ESCAPE)
+		await get_tree().process_frame
 		_expect(_touch_controls.visible, "touch controls are back after closing")
 		_expect(_typing_changes == ([true, false] as Array[bool]), "one signal each, got %s" % [_typing_changes])
 
@@ -421,6 +435,10 @@ func _say(text: String) -> PanelContainer:
 
 
 func _check_bubble_time() -> void:
+	# Several physics steps can share one frame, so messages sent above may still wait for
+	# their size. Only after that can they be cleared.
+	for i: int in SHOW_FRAMES:
+		await get_tree().process_frame
 	_clear()
 	_expect(not _bubble.visible and not _bubble.is_processing(), "the bubble is idle when hidden")
 	_player.say("")
@@ -505,10 +523,10 @@ func _check_stack() -> void:
 	_expect(_boxes().is_empty() and not _bubble.is_processing(), "all gone")
 
 
-## Every box and the tail are on the screen, no two boxes overlap, and the tail touches
+## Every box and the tail are on the screen and below the closed bar, no two boxes overlap, and the tail touches
 ## the player's side of the stack.
 func _expect_whole(what: String) -> void:
-	var view: Rect2 = get_viewport_rect().grow(0.01)
+	var view: Rect2 = _free_view.grow(0.01)
 	var boxes: Array[PanelContainer] = _boxes()
 	_expect(view.encloses(_tail_rect()), "%s: tail off screen %s" % [what, _tail_rect()])
 	for n: int in boxes.size():
@@ -543,7 +561,8 @@ func _check_flip() -> void:
 
 	# A jump right where it just fits may flip it once, never back and forth.
 	await get_tree().physics_frame
-	for y: float in range(270, 300, 5):
+	var all_flips: int = 0
+	for y: float in range(311, 341, 5):
 		_place(Vector2(576.0, 500.0))
 		_bubble.advance(0.0)
 		_place(Vector2(576.0, y))
@@ -556,16 +575,33 @@ func _check_flip() -> void:
 			flips += int(_tail.flip_v != before)
 			before = _tail.flip_v
 		_expect(flips <= 1, "a jump at %s flips the messages %d times" % [y, flips])
+		all_flips += flips
+	_expect(all_flips > 0, "no jump flipped the messages, so these heights test nothing")
+	_clear()
+
+	# One short message fits above a player at 146, but not below the bar.
+	await _say("hi")
+	_place(Vector2(576.0, 146.0))
+	_player.tick(TICK, Vector2.ZERO, false)
+	_bubble.advance(0.0)
+	_expect(_tail.flip_v, "the message is not below the player near the bar")
+	_expect_whole("one message near the bar")
+	var margin: float = _bubble.top_margin
+	_clear()
+	_bubble.top_margin = 0.0
+	await _say("hi")
+	_bubble.advance(0.0)
+	_expect(not _tail.flip_v, "without the bar the message is above")
+	_bubble.top_margin = margin
 	_clear()
 
 
 func _check_bubble_corners() -> void:
-	var view: Rect2 = get_viewport_rect()
 	for text: String in ["hi", LONG]:
 		for count: int in 3:
 			await _say(text)
 			for corner: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN, Vector2.ONE]:
-				_place(view.size * corner)
+				_place(_free_view.position + _free_view.size * corner)
 				_bubble.advance(0.0)
 				_expect_whole("%s times %d in corner %s" % [text, count + 1, corner])
 		_place(OPEN_GROUND)
@@ -578,3 +614,157 @@ func _check_drawing() -> void:
 	var mirrored: Image = drawing.duplicate() as Image
 	mirrored.flip_x()
 	_expect(drawing.get_data() == mirrored.get_data(), "the bubble's right corners differ from its left ones")
+
+
+# Panel
+
+
+## The messages sent in the checks above are in the map's own panel.
+func _check_map_panel() -> void:
+	_forget()
+	_tap(KEY_ENTER)
+	_type("b")
+	_tap(KEY_ENTER)
+	var lines: PackedStringArray = _map_list.get_parsed_text().split("\n")
+	_expect(lines[-1] == "You: b", "the sent message is in the panel, got %s" % lines[-1])
+	_clear()
+
+
+## A panel of its own, open and with `count` messages: "0", "1" and so on.
+func _new_panel(count: int, height: float = 200.0) -> ChatPanel:
+	var panel: ChatPanel = PANEL.instantiate() as ChatPanel
+	add_child(panel)
+	panel.place(0.0, height)
+	for i: int in count:
+		panel.add_message(ChatPanel.LOCAL_NAME, str(i))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	return panel
+
+
+func _list_of(panel: ChatPanel) -> RichTextLabel:
+	return panel.get_node("Background/List") as RichTextLabel
+
+
+func _is_at_bottom(list: RichTextLabel) -> bool:
+	var bar: VScrollBar = list.get_v_scroll_bar()
+	return absf(bar.value - (bar.max_value - bar.page)) <= 1.0
+
+
+func _check_panel_count() -> void:
+	_expect(TUNING.panel_messages == 100, "the panel keeps 100 messages")
+	var panel: ChatPanel = await _new_panel(0)
+	var list: RichTextLabel = _list_of(panel)
+	_expect(list.get_parsed_text() == "", "the panel starts empty")
+	panel.add_message(ChatPanel.LOCAL_NAME, "hi")
+	_expect(list.get_parsed_text() == "You: hi", "one message reads %s" % list.get_parsed_text())
+	_expect(list.get_paragraph_count() == 1, "one message is %d paragraphs" % list.get_paragraph_count())
+	for i: int in range(2, 101):
+		panel.add_message(ChatPanel.LOCAL_NAME, str(i))
+	var lines: PackedStringArray = list.get_parsed_text().split("\n")
+	_expect(lines.size() == 100 and list.get_paragraph_count() == 100, "100 messages are %d lines" % lines.size())
+	_expect(lines[0] == "You: hi", "the first of 100 is still there")
+	panel.add_message(ChatPanel.LOCAL_NAME, "101")
+	lines = list.get_parsed_text().split("\n")
+	_expect(lines.size() == 100 and list.get_paragraph_count() == 100, "101 messages are %d lines" % lines.size())
+	_expect(lines[0] == "You: 2" and lines[-1] == "You: 101", "after 101: %s to %s" % [lines[0], lines[-1]])
+	panel.free()
+
+
+func _check_panel_text() -> void:
+	var panel: ChatPanel = await _new_panel(0)
+	var list: RichTextLabel = _list_of(panel)
+	panel.add_message(ChatPanel.LOCAL_NAME, "[b]hi[/b]")
+	_expect(list.get_parsed_text() == "You: [b]hi[/b]", "brackets became %s" % list.get_parsed_text())
+	_expect(list.get_line_count() == 1, "a short message takes %d lines" % list.get_line_count())
+	(panel.get_node("Background") as Control).set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	(panel.get_node("Background") as Control).size = Vector2(300.0, 200.0)
+	panel.add_message(ChatPanel.LOCAL_NAME, "a".repeat(80))
+	await get_tree().process_frame
+	_expect(list.get_line_count() > 3, "a word of 80 takes %d lines" % list.get_line_count())
+	_expect(list.get_content_width() <= list.size.x, "a word of 80 is cut off")
+	panel.free()
+
+
+func _check_panel_at_bottom() -> void:
+	var panel: ChatPanel = await _new_panel(30)
+	var list: RichTextLabel = _list_of(panel)
+	_expect(list.get_v_scroll_bar().max_value > list.size.y, "30 messages scroll")
+	_expect(_is_at_bottom(list), "the panel starts at the newest message")
+	panel.add_message(ChatPanel.LOCAL_NAME, LONG)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_expect(_is_at_bottom(list), "a new message scrolls to the bottom")
+	panel.place(0.0, 0.0)
+	_expect(not panel.visible, "a height of 0 hides the panel")
+	for i: int in 5:
+		panel.add_message(ChatPanel.LOCAL_NAME, "closed")
+	panel.place(0.0, 200.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_expect(_is_at_bottom(list), "opened at the messages added while closed")
+	panel.free()
+
+
+func _check_panel_scrolled_up() -> void:
+	# Below the limit.
+	var panel: ChatPanel = await _new_panel(50)
+	var bar: VScrollBar = _list_of(panel).get_v_scroll_bar()
+	bar.value = 300.0
+	panel.add_message(ChatPanel.LOCAL_NAME, LONG)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_expect(bar.value == 300.0, "reading further up moved to %s" % bar.value)
+	panel.free()
+
+	# At the limit, where each new message removes the oldest.
+	panel = await _new_panel(TUNING.panel_messages)
+	var list: RichTextLabel = _list_of(panel)
+	bar = list.get_v_scroll_bar()
+	bar.value = 600.0
+	var place: float = list.get_paragraph_offset(40) - bar.value
+	for i: int in 3:
+		panel.add_message(ChatPanel.LOCAL_NAME, LONG)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var moved: float = list.get_paragraph_offset(37) - bar.value - place
+	_expect(absf(moved) <= 1.0, "the line being read moved by %s" % moved)
+	bar.value = 0.0
+	panel.add_message(ChatPanel.LOCAL_NAME, LONG)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_expect(bar.value == 0.0, "at the very top it moved to %s" % bar.value)
+	panel.free()
+
+
+## Godot scrolls a list up by a line at each change of its height, if it isn't at the end.
+func _check_panel_resized() -> void:
+	var panel: ChatPanel = await _new_panel(50)
+	var list: RichTextLabel = _list_of(panel)
+	var bar: VScrollBar = list.get_v_scroll_bar()
+	bar.value = 300.0
+	# Several in one frame, as in a fast drag, and in frames of their own.
+	for height: float in [210.0, 220.0, 260.0, 230.0]:
+		panel.place(0.0, height)
+	await get_tree().process_frame
+	_expect(bar.value == 300.0, "dragged in one frame, reading moved to %s" % bar.value)
+	for height: float in [300.0, 180.0, 0.0, 200.0]:
+		panel.place(0.0, height)
+		await get_tree().process_frame
+	_expect(bar.value == 300.0, "dragged over frames, reading moved to %s" % bar.value)
+
+	# Made so large that its end shows: from there on it follows new messages again.
+	bar.value = 400.0
+	panel.place(0.0, 1100.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_expect(_is_at_bottom(list), "enlarged to its end")
+	panel.add_message(ChatPanel.LOCAL_NAME, LONG)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_expect(_is_at_bottom(list), "a new message doesn't show after enlarging")
+	panel.place(0.0, 200.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_expect(_is_at_bottom(list), "made small again, the newest message is gone")
+	panel.free()

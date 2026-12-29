@@ -1,33 +1,41 @@
 # player
 
-The character the player controls: walks in 8 directions and idles facing the last one.
+The character the player controls: walks in 8 directions, jumps, and stands on low objects.
 
 ## Files
 
-- `player.tscn`: the player scene (`CharacterBody2D`, sprite, circle collision shape). Other scenes instance this.
-- `player.gd`: reads input, moves, picks the animation. `direction_index()` turns an input vector into one of 8 directions.
-- `player_tuning.gd` / `player_tuning.tres`: movement values. Change numbers here, never in code.
-- `player_frames.tres`, `sprites/`: walk and idle animations.
+- `player.tscn`: the player scene (`CharacterBody2D`, shadow, sprite, circle collision shape, surface and body checks). Other scenes instance this.
+- `player.gd`: reads input, moves, switches what blocks, raises the drawing, picks the animation. `direction_index()` turns an input vector into one of 8 directions.
+- `jump_motion.gd`: `JumpMotion`, the feet height and the states GROUND, STANDING (on an object) and AIR. No nodes, input or drawing, so a server can run it.
+- `player_tuning.gd` / `player_tuning.tres`: movement and jump values. Change numbers here, never in code.
+- `player_frames.tres`, `sprites/`: walk, idle and jump animations. `shadow.png` and `jump_button.png` are placeholders.
 - `test_walk.tscn`: walled ground with an on-screen joystick. The main scene until the game has a real one.
 
 ## How it works
 
-- Input: the built-in `ui_left`, `ui_right`, `ui_up`, `ui_down` actions (arrow keys, gamepad); on touch, the joystick in the scene drives the same actions.
-- Speed is always full: the direction snaps to 8 ways and joystick tilt is ignored.
-- The art has side, front and back views. Diagonals use the side view; left is the side view mirrored.
+- Move: the built-in `ui_left`, `ui_right`, `ui_up`, `ui_down` actions (arrow keys, gamepad); on touch, the joystick in the scene drives the same actions.
+- Jump: the `jump` action (Space, bottom face button; on touch, a button in `world/test_heights.tscn`). A press in the air is ignored, and holding gives one jump.
+- Speed is always full, in the air too: the direction snaps to 8 ways and joystick tilt is ignored.
+- The body stays at its ground position. A jump only raises the drawing and stops low objects from blocking once the feet are above them. The shadow stays on the surface below.
+- `tick()` runs one physics step with the input given to it. Keep its order: surface and body checks, jump maths, blocking, move, drawing. It is what keeps the player from ending up inside an object.
+- Standing needs the drawn feet over the object, not just the body circle, which reaches 20 pixels further up the screen. In that gap the player slides off the front, and the object blocks again once the body is clear.
+- `jump_height` must stay above the tallest height in `HeightRules.CLIMBABLE`, or that object can't be jumped onto. A check covers it.
+- The art has side, front and back views. Diagonals use the side view; left is the side view mirrored. The jump animation stretches to `jump_time`; falling off an object holds its fifth frame.
 
 ## Used by other features
 
-No signals or public methods for others yet.
+- `world/test_height_rules.gd` drives the player through `tick()` and `motion`.
+- The player uses `HeightRules` and the physics layers of [world](../world/AGENTS.md).
 
 ## Decisions
 
-None ruled yet.
+- Jump is a button, with its own input action ([0001](../docs/adr/0001-jump-input-action.md)). Cost if wrong: an unused action. (2026-12-29)
+- A jump is half a square high. Stool, table and bench can be climbed; signs can't. Cost if wrong: one number, and which props can be climbed. (2026-12-29)
 
 ## Scaling
 
-One player, so nothing grows. Frame time on phones: NOT MEASURED.
+One player, so nothing grows. The checks run only off the ground, on a jump press or while sliding off, and reuse their nodes. One tick on the desktop PC: about 3 microseconds on the ground, 7 in the air (script and physics, no drawing). Frame time on phones: NOT MEASURED.
 
 ## More
 
-None yet: no spec, ADR or task file.
+- [Spec](../docs/specs/2026-12-29-block-heights-and-jump.md), [task 01](../docs/tasks/01-jump-and-height-rules.md)

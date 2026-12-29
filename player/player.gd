@@ -1,7 +1,8 @@
 class_name Player
 extends CharacterBody2D
-## Walks in 8 directions. The art has side, front and back views: diagonals use
-## the side view, and left is the side view mirrored.
+## Walks in 8 directions and jumps. The body stays at its ground position: a jump only
+## raises the drawing and changes what blocks. The art has side, front and back views:
+## diagonals use the side view, and left is the side view mirrored.
 
 ## One entry per 45 degrees, clockwise from east: matches Vector2.angle() with y down.
 const WALK_ANIMATIONS: Array[StringName] = [
@@ -12,30 +13,131 @@ const IDLE_ANIMATIONS: Array[StringName] = [
 	&"idle_side", &"idle_side", &"idle_down", &"idle_side",
 	&"idle_side", &"idle_side", &"idle_up", &"idle_side",
 ]
+const JUMP_ANIMATIONS: Array[StringName] = [
+	&"jump_side", &"jump_side", &"jump_down", &"jump_side",
+	&"jump_side", &"jump_side", &"jump_up", &"jump_side",
+]
 const DIRECTION_STEP: float = TAU / 8.0
 const SOUTH: int = 2
+## Frame of the jump animation held while falling off an object.
+const FALL_FRAME: int = 4
 
 @export var tuning: PlayerTuning
 
+var motion: JumpMotion
+
 var _direction: int = SOUTH
+## The feet slipped off the front of a low object and the body is not clear of it yet.
+var _sliding_off: bool = false
+var _jump_animation_speed: float = 1.0
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var _shadow: Sprite2D = $Shadow
+@onready var _surface_check: ShapeCast2D = $SurfaceCheck
+@onready var _body_check: ShapeCast2D = $BodyCheck
+@onready var _sprite_ground_y: float = _sprite.position.y
+@onready var _shadow_ground_y: float = _shadow.position.y
 
 
-func _physics_process(_delta: float) -> void:
-	var input: Vector2 = Input.get_vector(&"ui_left", &"ui_right", &"ui_up", &"ui_down")
-	if input.is_zero_approx():
+func _ready() -> void:
+	motion = JumpMotion.new(tuning.jump_height, tuning.jump_time)
+	# Stretch the animation to the tuned jump time.
+	var frames: SpriteFrames = _sprite.sprite_frames
+	var length: float = (
+		frames.get_frame_count(&"jump_side") / frames.get_animation_speed(&"jump_side")
+	)
+	_jump_animation_speed = length / tuning.jump_time
+
+
+func _physics_process(delta: float) -> void:
+	tick(
+		delta,
+		Input.get_vector(&"ui_left", &"ui_right", &"ui_up", &"ui_down"),
+		Input.is_action_just_pressed(&"jump")
+	)
+
+
+## One physics tick with the given input. The order matters: a low object blocks again
+## only once the body is clear of it, so the player can't end up inside one. Until then
+## the player slides off its front.
+func tick(delta: float, input: Vector2, jump_pressed: bool) -> void:
+	var state_before: JumpMotion.State = motion.state
+	var surface: float = 0.0
+	var touched: int = 0
+	var check: bool = state_before != JumpMotion.State.GROUND or jump_pressed or _sliding_off
+	if check:
+		surface = _surface_below()
+		touched = _layers_touched(_body_check)
+	motion.step(delta, jump_pressed, surface)
+	_sliding_off = false
+	for layer: int in HeightRules.CLIMBABLE:
+		var blocking: bool = HeightRules.blocks(HeightRules.CLIMBABLE[layer], motion.feet)
+		if blocking and touched & (1 << (layer - 1)):
+			blocking = false
+			_sliding_off = true
+		set_collision_mask_value(layer, blocking)
+
+	var moving: bool = not input.is_zero_approx()
+	if moving:
+		_direction = direction_index(input)
+		_sprite.flip_h = _direction >= 3 and _direction <= 5
+		velocity = Vector2.from_angle(_direction * DIRECTION_STEP) * tuning.walk_speed
+	else:
 		velocity = Vector2.ZERO
-		_sprite.play(IDLE_ANIMATIONS[_direction])
-		return
-
-	_direction = direction_index(input)
-	velocity = Vector2.from_angle(_direction * DIRECTION_STEP) * tuning.walk_speed
-	_sprite.flip_h = _direction >= 3 and _direction <= 5
-	_sprite.play(WALK_ANIMATIONS[_direction])
+	if _sliding_off:
+		velocity.y = tuning.walk_speed
 	move_and_slide()
+
+	_sprite.position.y = _sprite_ground_y - motion.feet
+	# Looked up again after the move, or the shadow is one tick behind the player.
+	_shadow.position.y = _shadow_ground_y - (_surface_below() if check else 0.0)
+	if motion.state != JumpMotion.State.AIR:
+		_sprite.play(WALK_ANIMATIONS[_direction] if moving else IDLE_ANIMATIONS[_direction])
+	else:
+		var left_surface: bool = state_before != JumpMotion.State.AIR
+		_animate_air(left_surface and jump_pressed, left_surface and not jump_pressed)
 
 
 ## Index of the direction nearest to `input`: 0 is east, 2 south, 4 west, 6 north.
 static func direction_index(input: Vector2) -> int:
 	return wrapi(roundi(input.angle() / DIRECTION_STEP), 0, 8)
+
+
+## Height of the highest object under the drawn feet that isn't above them, or 0 for the
+## ground.
+func _surface_below() -> float:
+	var touched: int = _layers_touched(_surface_check)
+	var highest: float = 0.0
+	for layer: int in HeightRules.CLIMBABLE:
+		var height: float = HeightRules.CLIMBABLE[layer]
+		if touched & (1 << (layer - 1)) and height <= motion.feet:
+			highest = maxf(highest, height)
+	return highest
+
+
+## The physics layers of every object `check` overlaps right now, as a bit mask.
+func _layers_touched(check: ShapeCast2D) -> int:
+	var layers: int = 0
+	check.force_shapecast_update()
+	for index: int in check.get_collision_count():
+		layers |= PhysicsServer2D.body_get_collision_layer(check.get_collider_rid(index))
+	return layers
+
+
+func _animate_air(jumped: bool, fell: bool) -> void:
+	var animation: StringName = JUMP_ANIMATIONS[_direction]
+	if jumped:
+		_sprite.play(animation, _jump_animation_speed)
+	elif fell:
+		_sprite.play(animation)
+		_sprite.set_frame_and_progress(FALL_FRAME, 0.0)
+		_sprite.pause()
+	elif _sprite.animation != animation:
+		# Turned in the air: carry on from the same moment in the other view.
+		var frame: int = _sprite.frame
+		var progress: float = _sprite.frame_progress
+		var playing: bool = _sprite.is_playing()
+		_sprite.play(animation, _jump_animation_speed)
+		_sprite.set_frame_and_progress(frame, progress)
+		if not playing:
+			_sprite.pause()

@@ -42,6 +42,7 @@ Each loads by file type in Claude Code; other tools and people read them directl
 
 - `.claude/rules/gdscript.md` (`.gd`): static typing, naming and code order, signals up and calls down, few autoloads, tuning values in `Resource` files, how to search code.
 - `.claude/rules/scenes.md` (`.tscn`, `.tres`, `.uid`, `project.godot`): hand-edit rules, UIDs, project settings, re-import afterwards.
+- `.claude/rules/architecture.md` (`.gd`, `.tscn`, `.tres`, `project.godot`): one-line rules from the Accepted decision records.
 - `.claude/rules/performance.md` (`.gd`): no allocation every frame, `delta`, pooling, the budgets, what review always treats as Critical.
 
 ## Working rules

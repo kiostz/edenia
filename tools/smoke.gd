@@ -1,7 +1,7 @@
 extends SceneTree
 ## smoke: imports the project, loads every file, then runs every test_*.tscn, without a window.
 ## Each check is a Godot process of its own with a time limit, so a crash or a hang takes down
-## one check, not the run. The command is in AGENTS.md. Made for and checked on macOS only.
+## one check, not the run. The command is in AGENTS.md. Checked on macOS and Windows.
 ##
 ## Name no project class here: on a fresh clone they are unknown until the import has run.
 

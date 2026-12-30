@@ -36,7 +36,7 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 - Parse check one script: `"$GODOT" --headless --path edenia --check-only --script res://<path>.gd`. Clean: only the version line. Bad: `SCRIPT ERROR: Parse Error: …`. The exit code is 0 either way, so read the output.
 - Import everything (after any hand edit of `.tscn`, `.tres`, `.uid` or `project.godot`): `"$GODOT" --headless --path edenia --import`, then read the output for `ERROR`.
 - Untyped code is an error: `project.godot` sets `debug/gdscript/warnings/untyped_declaration` to Error, so the parse check fails on it (`addons/` excluded).
-- Smoke (import, load every file, run every `test_*.tscn`, no window): `"$GODOT" --headless --path edenia --script res://tools/smoke.gd`. Clean: the last line starts with `smoke: pass` and the exit code is 0. Bad: `smoke: FAIL`, exit code 1, with everything each test printed above it; no last line is a FAIL too. Made for and checked on macOS only; nobody has run it on Windows yet.
+- Smoke (import, load every file, run every `test_*.tscn`, no window): `"$GODOT" --headless --path edenia --script res://tools/smoke.gd`. Clean: the last line starts with `smoke: pass` and the exit code is 0. Bad: `smoke: FAIL`, exit code 1, with everything each test printed above it; no last line is a FAIL too. Checked on macOS and Windows; not on Linux.
 - Exports: not set up yet.
 
 ## Rule files

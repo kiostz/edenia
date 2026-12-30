@@ -1,6 +1,6 @@
 # Game plan
 
-**Now:** Tasks 01 to 08 are committed. The first two specs still need their real phone run and Mac low-end run; tasks 05 to 08 need the same, and 05 and 06 a real gamepad. Task 06 also needs a look on a French keyboard. Task 10 works on the PC with the small model; judging its replies, the 10-minute talks and the phone half wait for the user's word. Next: 09 or 11.
+**Now:** Tasks 01 to 08, 11 and the PC half of 10 are committed. Every spec still needs its real phone run and Mac low-end run; 05 and 06 also a real gamepad, and 06 a look on a French keyboard. Kiostz talks with the small model, whose memory between talks and some replies are weak; judging its replies, the 10-minute talks and the phone half of 10 wait for the user's word. The ready-made add-on still has to be attached to a GitHub release with the tag `local-ai-1`. Next: 09.
 
 ## Next
 
@@ -15,4 +15,4 @@
 | 07 | [Touch controls: size, seen on the real ones](tasks/07-touch-size.md) | [Menu and controls](specs/2026-12-29-menu-and-controls.md) | committed bb522b8 |
 | 08 | [Drag the touch controls to another place](tasks/08-drag-touch-controls.md) | [Menu and controls](specs/2026-12-29-menu-and-controls.md) | committed d3de152 |
 | 10 | [AI trial: talk to Kiostz on a test screen, two models compared, with our own add-on](tasks/10-ai-trial.md), on the PC and then an Android phone (the phone half needs the first Android build) | [Kiostz](specs/2026-12-29-npc-kiostz.md) | committed 1abc031 (PC half; reply judging, 10-minute talks and phone half open) |
-| 11 | [Kiostz on the map](tasks/11-kiostz-on-the-map.md): Talk button, talk, bubbles, summary and written replies, with the small model | [Kiostz](specs/2026-12-29-npc-kiostz.md) | building |
+| 11 | [Kiostz on the map](tasks/11-kiostz-on-the-map.md): Talk button, talk, bubbles, summary and written replies, with the small model | [Kiostz](specs/2026-12-29-npc-kiostz.md) | committed 1e6d8ea |

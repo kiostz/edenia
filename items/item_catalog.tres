@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemCatalog" format=3 uid="uid://b7kjq2u2vfswv"]
+
+[ext_resource type="Script" uid="uid://dh2wyvui522nt" path="res://items/item_catalog.gd" id="1"]
+[ext_resource type="Resource" path="res://items/loose/potion/potion.tres" id="2"]
+[ext_resource type="Resource" path="res://items/loose/shield/shield.tres" id="3"]
+[ext_resource type="Resource" path="res://items/loose/sword/sword.tres" id="4"]
+[ext_resource type="Resource" path="res://items/loose/book/book.tres" id="5"]
+[ext_resource type="Resource" path="res://items/loose/pickaxe/pickaxe.tres" id="6"]
+[ext_resource type="Resource" path="res://items/loose/shovel/shovel.tres" id="7"]
+[ext_resource type="Resource" path="res://items/loose/key/key.tres" id="8"]
+[ext_resource type="Resource" uid="uid://ds8eq0ytebr6b" path="res://items/blocks/stool/stool.tres" id="9"]
+[ext_resource type="Resource" uid="uid://bxnorcknpt7kw" path="res://items/blocks/table/table.tres" id="10"]
+[ext_resource type="Resource" uid="uid://4etlix3qqvak" path="res://items/blocks/crate/crate.tres" id="11"]
+[ext_resource type="Resource" uid="uid://2q2qfcmv17we" path="res://items/blocks/pot/pot.tres" id="12"]
+[ext_resource type="Resource" uid="uid://bpaj6ejs058j2" path="res://items/blocks/bench/bench.tres" id="13"]
+[ext_resource type="Resource" uid="uid://baicwtmv3hve7" path="res://items/blocks/chest/chest.tres" id="14"]
+[ext_resource type="Resource" uid="uid://d0mh66gcsqkw0" path="res://items/blocks/lamp_post/lamp_post.tres" id="15"]
+[ext_resource type="Resource" uid="uid://c3h5hmxonur2i" path="res://items/blocks/mailpost/mailpost.tres" id="16"]
+[ext_resource type="Script" uid="uid://bu2r88q43u08n" path="res://items/item_kind.gd" id="99"]
+
+[resource]
+script = ExtResource("1")
+kinds = Array[ExtResource("99")]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16")])

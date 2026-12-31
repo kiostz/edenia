@@ -13,4 +13,5 @@ How a feature works now is on its own page, `<feature>/AGENTS.md`, not here. Thi
 - `adr/0008-npc-ai-on-the-device.md` — the NPC's AI model runs on the player's device.
 - `adr/0009-own-ai-add-on.md` — our own C++ add-on runs that model, instead of a ready-made plugin.
 - `adr/0010-performance-budgets.md` — frame time and memory limits for desktop and mobile.
+- `adr/0011-bag-and-hotbar-keys.md` — Tab opens the bag, 1 to 7 pick a hotbar slot.
 - `.gdignore` — keeps Godot from scanning this folder.

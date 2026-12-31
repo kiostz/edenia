@@ -28,3 +28,6 @@ One line per rule, each from an Accepted decision record in `docs/adr/`. The rec
 - One loaded model per level, shared by all its NPCs (0008).
 - Never put an API key in the game (0008).
 - Keep built libraries, llama.cpp and model files out of git; `addons/local_ai/setup.sh` names their exact versions and fingerprints (0008, 0009).
+- Read `bag` and `hotbar_1` to `hotbar_7` from unhandled key input, so menus and text fields get Tab and the numbers first (0011).
+- Controls that show during play take no focus, or they would use up Tab (0011).
+- The keys 1 to 7 are fixed: never offer them for another action (0011).

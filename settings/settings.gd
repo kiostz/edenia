@@ -13,12 +13,13 @@ const FILE_VERSION: int = 1
 ## The actions whose main key can be changed, in the order the player sees them.
 const ACTIONS: Array[StringName] = [
 	&"move_up", &"move_left", &"move_down", &"move_right", &"jump", &"chat",
-	&"interact",
+	&"interact", &"bag",
 ]
-## Keys with a fixed job. The last one shows collision outlines; it is refused in every
+## Keys with a fixed job. `KEY_QUOTELEFT` shows collision outlines; it is refused in every
 ## build, so a file means the same everywhere.
 const REFUSED: Array[Key] = [
 	KEY_ESCAPE, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT, KEY_KP_ENTER, KEY_META, KEY_QUOTELEFT,
+	KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7,
 ]
 ## The size of the touch controls, in percent of the size they are drawn for.
 const LEAST_TOUCH_SIZE: int = 75

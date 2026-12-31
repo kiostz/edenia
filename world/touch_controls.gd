@@ -26,6 +26,10 @@ var _dragged_from: Vector2
 var _grip: Vector2
 ## Bottom edge of what lies over the top of the view.
 var _covered: float = 0.0
+## What else takes presses in front of the jump button.
+var _taken: Array[Rect2] = []
+## Where neither control may be dragged to, besides onto the other one.
+var _kept_free: Rect2 = Rect2()
 ## The part of the jump button that takes presses.
 var _jump_shape: ConvexPolygonShape2D = ConvexPolygonShape2D.new()
 ## The joystick's mode from before editing.
@@ -185,6 +189,17 @@ func set_covered(bottom: float) -> void:
 	_shape_jump_button()
 
 
+## `parts` of the view lie over the jump button and take its presses.
+func set_taken(parts: Array[Rect2]) -> void:
+	_taken = parts
+	_shape_jump_button()
+
+
+## Neither control can be dragged onto `part` of the view.
+func keep_free(part: Rect2) -> void:
+	_kept_free = part
+
+
 ## Puts both controls on the screen, from their middles.
 func _show_places() -> void:
 	var ring: Vector2 = _middles[JOYSTICK]
@@ -207,12 +222,15 @@ func _show_places() -> void:
 ## Leaves the covered part of the jump button out of the shape that takes presses. The
 ## button keeps its action: taken away under a finger, the jump would stay pressed.
 func _shape_jump_button() -> void:
-	var side: float = tuning.jump_size
-	var top_edge: float = _middles[JUMP].y - _sides[JUMP] / 2.0
-	var top: float = maxf((_covered - top_edge) / _jump_button.scale.y, 0.0)
-	if top < side:
+	var whole: Rect2 = square(_middles[JUMP], _sides[JUMP])
+	var free: Rect2 = area_beside(whole, Rect2(0.0, 0.0, _view.x, _covered), whole.get_center())
+	for part: Rect2 in _taken:
+		free = area_beside(free, part, whole.get_center())
+	if free.has_area():
+		var from: Vector2 = (free.position - whole.position) / _jump_button.scale
+		var to: Vector2 = (free.end - whole.position) / _jump_button.scale
 		_jump_shape.points = PackedVector2Array([
-			Vector2(0.0, top), Vector2(side, top), Vector2(side, side), Vector2(0.0, side),
+			from, Vector2(to.x, from.y), to, Vector2(from.x, to.y),
 		])
 	else:
 		# Far off the screen. An empty shape would print an error at each press.
@@ -254,19 +272,20 @@ func _on_mover_pressed(at: Vector2) -> void:
 		_grip = _middles[_dragged] - at
 
 
-## Beside the other control it waits until the finger is past it. If they already meet, as
-## after a larger size, it may move, or it could never get away.
+## Beside the other control and the hotbar it waits until the finger is past them. If they
+## already meet, as after a larger size, it may move, or it could never get away.
 func _on_mover_dragged(to: Vector2) -> void:
 	if _dragged == NOTHING:
 		return
 	var middle: Vector2 = _as_kept(_dragged, to + _grip)
 	var side: float = _sides[_dragged]
 	var other: Rect2 = square(_middles[_other(_dragged)], _sides[_other(_dragged)])
-	if (
-		square(middle, side).intersects(other)
-		and not square(_middles[_dragged], side).intersects(other)
-	):
-		return
+	for part: Rect2 in [other, _kept_free] as Array[Rect2]:
+		if (
+			square(middle, side).intersects(part)
+			and not square(_middles[_dragged], side).intersects(part)
+		):
+			return
 	_middles[_dragged] = middle
 	_show_places()
 

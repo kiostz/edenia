@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dvnuksall48jw"]
+
+[ext_resource type="Script" uid="uid://d1n3155ep2msd" path="res://inventory/test/test_load_bag.gd" id="1"]
+
+[node name="TestLoadBag" type="Node"]
+script = ExtResource("1")

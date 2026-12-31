@@ -55,10 +55,10 @@ shape = SubResource("WorldBoundaryShape2D_soklo")
 position = Vector2(576, 640)
 shape = SubResource("WorldBoundaryShape2D_sykaw")
 
-[node name="CollisionOutline" type="Node2D" parent="." unique_id=599801814 node_paths=PackedStringArray("layers", "feet")]
+[node name="CollisionOutline" type="Node2D" parent="." unique_id=599801814 node_paths=PackedStringArray("layers", "player")]
 script = ExtResource("4_outln")
 layers = [NodePath("../Sorted/Objects")]
-feet = NodePath("../Sorted/Player/CollisionShape2D")
+player = NodePath("../Sorted/Player")
 
 [node name="LevelHud" parent="." unique_id=1701815755 node_paths=PackedStringArray("player") instance=ExtResource("4_x23vf")]
 player = NodePath("../Sorted/Player")

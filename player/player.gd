@@ -18,6 +18,11 @@ const JUMP_ANIMATIONS: Array[StringName] = [
 	&"jump_side", &"jump_side", &"jump_up", &"jump_side",
 ]
 const DIRECTION_STEP: float = TAU / 8.0
+## The neighbouring square in each of those directions.
+const FRONTS: Array[Vector2i] = [
+	Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1),
+	Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1),
+]
 const SOUTH: int = 2
 ## Frame of the jump animation held while falling off an object.
 const FALL_FRAME: int = 4
@@ -42,6 +47,8 @@ var _controls_back_at: int = -JUMP_WAIT - 1
 @onready var _surface_check: ShapeCast2D = $SurfaceCheck
 @onready var _body_check: ShapeCast2D = $BodyCheck
 @onready var _bubble: SpeechBubble = $SpeechBubble
+@onready var _feet: CollisionShape2D = $CollisionShape2D
+@onready var _feet_radius: float = (_feet.shape as CircleShape2D).radius
 @onready var _sprite_ground_y: float = _sprite.position.y
 @onready var _shadow_ground_y: float = _shadow.position.y
 @onready var _bubble_ground_y: float = _bubble.position.y
@@ -114,6 +121,29 @@ func tick(delta: float, input: Vector2, jump_pressed: bool) -> void:
 	else:
 		var left_surface: bool = state_before != JumpMotion.State.AIR
 		_animate_air(left_surface and jump_pressed, left_surface and not jump_pressed)
+
+
+## The middle of the feet circle on the ground, in the level.
+func feet() -> Vector2:
+	return _feet.global_position
+
+
+func feet_radius() -> float:
+	return _feet_radius
+
+
+## How high the feet are above the ground: 0, or the height of what the player stands on.
+func feet_height() -> float:
+	return motion.feet
+
+
+func is_in_air() -> bool:
+	return motion.state == JumpMotion.State.AIR
+
+
+## The step to the square the player faces, one of eight.
+func front() -> Vector2i:
+	return FRONTS[_direction]
 
 
 ## Shows `text` in a bubble over the head.

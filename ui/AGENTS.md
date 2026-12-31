@@ -25,7 +25,7 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - Pointer positions are measured from the bar, which moves along. Past a limit, the bar waits until the pointer is back where it grabbed it.
 - One pointer at a time; others are ignored. Mouse events that Godot makes from the first finger are ignored too, or each move would count twice.
 - A new button goes in `Bar/Buttons`, with mouse filter Pass and no focus. Pass lets a drag start on it; a focused button would react to Enter and Space.
-- The bar and panel are on canvas layer 3, above the game, the touch controls (1) and the text field (2). The menu is on layer 4, so it takes every press while open, except on the touch page.
+- The bar and panel are on canvas layer 3, above the game, the touch controls (1), the text field and the bag (2). The menu is on layer 4, as the drop dialog is, so it takes every press while open, except on the touch page.
 - `GameMenu` knows nothing about the game either. It reports `opened_changed`, `touch_page_changed` and `quit_chosen`; the game keeps running behind it.
 - Esc and Start (`menu`) open and close it, from unhandled input: a text field being typed in uses up Esc itself, so the first Esc only closes the field. Esc is also in `ui_cancel`, so `menu` is tested first.
 - A press outside the window closes it when let go, by the same finger. Closed on the way down, the same press reached the menu button and opened it again.
@@ -45,6 +45,7 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 
 ## Used by other features
 
+- [inventory](../inventory/AGENTS.md) uses `SafeArea`, and `TouchSlider` in its drop dialog.
 - [npc](../npc/AGENTS.md) names keys with `ControlsPage.key_name()`.
 - `world/level_hud.tscn` holds the `TopBar` and the `GameMenu`, and connects them ([its page](../world/AGENTS.md)).
 - `ControlsPage` changes the keys in [settings](../settings/AGENTS.md), and `TouchPage` the size of the touch controls.
@@ -79,4 +80,4 @@ One menu, without `_process`. Its column holds 6 buttons in the lowest view (648
 
 The touch page holds one slider and a hint: beside a notch on both sides, 30 of the 1152 pixels are left, and the hint is left out. A second slider needs a second row. It has no `_process`.
 
-The Controls page takes 626 of those 648 pixels. Its 7 rows scroll in 360 of them, so half of the 7th shows that there is more; further actions only make the list longer. It has no `_process`, and listens to input only while a box waits or the chosen key is down.
+The Controls page takes 626 of those 648 pixels. Its 8 rows scroll in 360 of them, so half of the 7th shows that there is more; further actions only make the list longer. It has no `_process`, and listens to input only while a box waits or the chosen key is down.

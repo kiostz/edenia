@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="InventoryTuning" format=3 uid="uid://dba3gvb4x34ud"]
+
+[ext_resource type="Script" uid="uid://c0lppbgeh27j4" path="res://inventory/inventory_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")

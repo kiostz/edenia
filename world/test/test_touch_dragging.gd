@@ -27,6 +27,7 @@ var _changes: int = 0
 @onready var _joystick: TouchJoystick = $TestplaySmallMap/LevelHud/TouchControls/VirtualJoystick
 @onready var _jump_button: TouchScreenButton = $TestplaySmallMap/LevelHud/TouchControls/JumpCorner/JumpButton
 @onready var _shade: Control = $TestplaySmallMap/LevelHud/TouchControls/Shade
+@onready var _bag: BagPanel = $TestplaySmallMap/LevelHud/BagPanel
 @onready var _top_bar: TopBar = $TestplaySmallMap/LevelHud/TopBar
 
 
@@ -69,6 +70,7 @@ func _run() -> void:
 	_check_no_drag()
 	_check_limits()
 	_check_overlap()
+	_check_hotbar_place()
 	_check_grab()
 	_check_fingers()
 	_check_interrupted()
@@ -78,6 +80,7 @@ func _run() -> void:
 	await _check_nothing_left()
 	await _check_walk_in_new_area()
 	await _check_covered()
+	await _check_under_bag()
 	_finished = true
 	print("touch dragging: %d checks done in %d frames" % [_checks, Engine.get_process_frames()])
 
@@ -346,6 +349,27 @@ func _check_overlap() -> void:
 	_expect(_joystick.size.is_equal_approx(whole), "the area stays %s" % _joystick.size)
 
 
+## Neither control can be left on the hotbar, but one that is there may leave.
+func _check_hotbar_place() -> void:
+	var bar: Rect2 = _bag.closed_bar()
+	# As on the menu's touch page.
+	_bag.set_mode(BagPanel.Mode.LOOK)
+	for control: String in ["joystick", "jump"]:
+		_settings.reset()
+		var from: Vector2 = _middle(control)
+		_finger(from, true)
+		_finger_move(from + Vector2(0.0, -100.0))
+		_finger_move(bar.get_center())
+		_expect_at(control, from + Vector2(0.0, -100.0), "dragged onto the hotbar")
+		_finger(bar.get_center(), false)
+		_settings.set_touch_place(control, TouchControls.place_of(bar.get_center(), get_viewport_rect().size))
+		var out: Vector2 = Vector2(bar.get_center().x, bar.position.y - 150.0)
+		_drag(_middle(control), out)
+		_expect_at(control, out, "dragged off the hotbar")
+	_bag.set_mode(BagPanel.Mode.PLAY)
+	_settings.reset()
+
+
 ## A small control is grabbed in a square of 96 around its middle.
 func _check_grab() -> void:
 	for case: Vector2 in [Vector2(47.0, 1.0), Vector2(49.0, 0.0)]:
@@ -535,3 +559,29 @@ func _check_covered() -> void:
 	await _ticks(1)
 	_expect_walk(Vector2.RIGHT, "with the chat open")
 	_finger(press, false)
+
+
+## The hotbar and the open bag take the presses of a jump button below them.
+func _check_under_bag() -> void:
+	_top_bar._wanted = 0.0
+	_top_bar._layout()
+	var view: Vector2 = get_viewport_rect().size
+	for size: int in [75, 100, 150]:
+		_settings.reset()
+		_settings.set_touch_size(size)
+		_settings.set_touch_place("jump", Vector2i(-200, 100))
+		await _ticks(1)
+		var button: Rect2 = _jump_rect()
+		_expect(_jumps(button.get_center()), "%d: no jump beside the hotbar" % size)
+		_bag.set_open(true)
+		await _ticks(1)
+		var top: float = _bag.taken()[-1].position.y
+		_expect(not _jumps(Vector2(button.get_center().x, maxf(button.position.y, top) + 2.0)), "%d: jumps under the bag" % size)
+		_bag.set_open(false)
+		_settings.set_touch_place("jump", TouchControls.place_of(Vector2(view.x / 2.0, view.y - 110.0), view))
+		await _ticks(1)
+		button = _jump_rect()
+		var bar: float = _bag.closed_bar().position.y
+		_expect(not _jumps(Vector2(button.get_center().x, bar + 40.0)), "%d: jumps under the hotbar" % size)
+		_expect(_jumps(Vector2(button.get_center().x, bar - 18.0)) == (button.position.y < bar - 18.0), "%d: above the handle" % size)
+	_settings.reset()

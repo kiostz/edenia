@@ -6,19 +6,21 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 
 - `height_rules.gd`: `HeightRules.blocks()` says whether an object stops the player at a feet height; a mark always does. `CLIMBABLE` lists the heights that can be climbed and their physics layers; `CLIMB_LIMIT` (32) is where objects become tall.
 - `some_tiles.tres`, `sprites/some_tiles.png`: the tile set, with every drawing of the sheet, and the sheet.
-- `level_hud.tscn`, `level_hud.gd`: `LevelHud`, the on-screen controls every level shares: touch controls, the [top bar and menu](../ui/AGENTS.md) [chat](../chat/AGENTS.md) and [talking with NPCs](../npc/AGENTS.md). It connects them to each other and to the `player` and `npcs` the level gives it.
+- `map_squares.gd`: `MapSquares`, what is on a square of the map, from the tiles and their bases.
+- `level_hud.tscn`, `level_hud.gd`: `LevelHud`, the on-screen controls every level shares: touch controls, the [top bar and menu](../ui/AGENTS.md), the [bag and hotbar](../inventory/AGENTS.md), [chat](../chat/AGENTS.md) and [talking with NPCs](../npc/AGENTS.md). It connects them to each other and to the `player`, `npcs` and `piles` the level gives it.
 - `touch_controls.gd`: `TouchControls`, on that node of `level_hud.tscn`: sizes and places the joystick and jump button, and lets the player drag them.
 - `touch_mover.gd`: `TouchMover`, follows one finger over the whole screen and reports it.
 - `touch_joystick.gd`: `TouchJoystick`, Godot's joystick with its ring kept on the screen.
 - `touch_tuning.gd` / `touch_tuning.tres`: the sizes at 100%, and the places. Change numbers here, never in code.
-- `testplay_full_level.tscn`, `testplay_full_level.gd`: the full test level, and the one to open for trying the game: one map of 72 by 20 squares with a grass, water, cave and brick area, and Kiostz to talk to. Open it on its own; it is for testing and isn't the main scene. The script sets where the camera stops.
+- `testplay_full_level.tscn`, `testplay_full_level.gd`: the full test level, and the one to open for trying the game: one map of 72 by 20 squares with a grass, water, cave and brick area, piles to pick up, and Kiostz to talk to. Open it on its own; it is for testing and isn't the main scene. The script sets where the camera stops.
 - `testplay_phone.tscn`, `testplay_phone.gd`: the full test level as on a phone, for trying the touch controls on a computer: the mouse is one finger, the menu shows the touch page, and the window has a phone's shape. It uses the player's real settings.
 - `testplay_small_map.tscn`: the small map of the first jump checks, without a camera. The checks of the bar, menu, chat and touch controls run on it too.
-- `collision_outline.gd`: in both maps, the ` key (left of 1) outlines each base in its `layers` (red), its height above that base (yellow) and the player's body on the ground (white). Debug builds only, and not an input action. Players can't choose this key for anything ([settings](../settings/AGENTS.md)).
+- `collision_outline.gd`: in both maps, the ` key (left of 1) goes through four views. First the collision boxes, what blocks walking: each base in its `layers` (red), its height above that base (yellow) and the player's body on the ground (white). Then the hitboxes, what touches what: the player's feet, drawn as high as they are, so they follow a jump (white), and the items lying around (blue). Then the squares of the map: each item's box on the ground, a dot in its middle, which decides its square, and how many of the stacks that fit there are taken. Then nothing. Debug builds only, and not an input action. Players can't choose this key for anything ([settings](../settings/AGENTS.md)).
 - `test/test_height_rules.tscn`, `test/test_height_rules.gd`: automatic checks of the rules, the jump maths, the tile data and the real player on `testplay_small_map.tscn`. A wrong result prints an error.
-- `test/test_level_rules.tscn`, `test/test_level_rules.gd`: the same for the full level: every tile is there, what blocks, landing on each low object, drawing order, camera and bubble.
+- `test/test_collision_outline.tscn`: the ` key goes through its views on both maps without an error; not the look.
+- `test/test_level_rules.tscn`, `test/test_level_rules.gd`: the same for the full level: every drawing is on the map or in a pile, the piles lie on free squares, what blocks, landing on each low object, drawing order, camera and bubble.
 - `test/test_touch_controls.tscn`, `test/test_touch_controls.gd`: the same for the touch controls: places for each view, notch and size, and walking with simulated fingers.
-- `test/test_touch_dragging.tscn`, `test/test_touch_dragging.gd`: the same for moved controls: limits, overlap, the joystick's area, dragging, and what the chat covers.
+- `test/test_touch_dragging.tscn`, `test/test_touch_dragging.gd`: the same for moved controls: limits, overlap, the joystick's area, dragging, and what the chat, the hotbar and the bag cover.
 - `test/test_load_level.tscn`, `test/test_load_level.gd`: load test; `--count` is the number of squares, 1440 or 5760. Run from the folder that holds `edenia/`: `"$GODOT" --path edenia --position -6000,-6000 --disable-vsync --fixed-fps 60 res://world/test/test_load_level.tscn -- --count=1440`.
 
 ## How it works
@@ -26,7 +28,7 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - A square is 16 sheet pixels, drawn at 4x: 64 game pixels. Shapes and sort lines in the tile set are in sheet pixels, measured from the middle of the square; the layer's scale enlarges them.
 - Each tile stores `height`: how tall the object is drawn, in game pixels (0 for ground). The player stands at that height, so the feet are on the drawn top.
 - Water and pits store height 0 and the mark `water` or `pit`, and block their whole square. They are tiles of the ground.
-- A map has three tile layers. `Ground` is under everything. `Decoration` holds what never blocks: flat drawings and dropped items, always behind the player. `Objects` holds everything else with a base, one per square, sorted with the player. A tile with a shape never goes in `Decoration`, one without never in `Objects`; the checks fail otherwise.
+- A map has three tile layers. `Ground` is under everything. `Decoration` holds what never blocks: flat drawings, always behind the player. Items lying around are piles, not tiles ([inventory](../inventory/AGENTS.md)). `Objects` holds everything else with a base, one per square, sorted with the player. A tile with a shape never goes in `Decoration`, one without never in `Objects`; the checks fail otherwise.
 - Each object has one shape, its base. On a low object it is also where the player can stand.
 
 | Physics layer | Holds | Stops the player |
@@ -42,14 +44,14 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - Fence corners at the bottom are alternative tile 1 of 0,18 and 2,18. With the plain tile a gap stays open that the player fits through.
 - Sort line (`y_sort_origin`): low, 0.75 sheet pixels above the top of the base; tall, the middle of the base; a fence with a post, the middle of its rail. The checks fail if the player would be drawn on the wrong side. Someone pressed against a low object from behind stops 1 game pixel short of the line: Godot treats a gap under about 0.001 as a tie and drew the player in front.
 - A tile larger than one square is placed on the square that touches the ground (the long table: its left one). `texture_origin` moves the drawing there; positive moves it up and left.
-- `LevelHud` is the only one that switches the player's controls: on when neither the chat field nor the menu is open; a talk with an NPC counts as typing. The Talk button goes with them. It also turns the chat field off behind the menu, quits the game, and makes Android's back button work like Esc, one step back at a time on the menu's pages (Quit On Go Back is off in `project.godot`).
+- `LevelHud` is the only one that switches the player's controls: on when neither the chat field, the menu nor the drop dialog is open; a talk with an NPC counts as typing. The Talk button and the hotbar go with them. It also turns the chat field off behind the menu and the dialog, quits the game, and makes Android's back button work like Esc, one step back at a time: the dialog, the bag, the menu's pages (Quit On Go Back is off in `project.godot`).
 - For a talk, `LevelHud` carries messages from the chat field to `NpcTalk` and its replies to the NPC's bubble and the chat panel. It shows the player's keys anew when the player comes near an NPC, because `testplay_phone.gd` says "phone" only after it is ready.
-- While the menu's touch page is open, `LevelHud` shows the joystick and jump button and hides the top bar and the chat panel. The bar keeps the panel's height meanwhile. The player ignores the jump button there, because the menu keeps the controls off.
-- Otherwise the joystick and jump button hide while typing and behind the menu. They hide at the end of the frame, because a joystick hidden in the middle of a touch lets go of the finger holding it.
-- The bar and the chat panel only cover them. A `TouchScreenButton` also reacts to a press on something above it, so `set_covered()` cuts the covered part out of the jump button's shape. Its action stays: taken away under a finger, the jump would stay pressed.
+- While the menu's touch page is open, `LevelHud` shows the joystick, the jump button and the hotbar, which takes no presses there, and hides the top bar and the chat panel. The bar keeps the panel's height meanwhile. The player ignores the jump button there, because the menu keeps the controls off.
+- Otherwise the joystick and jump button hide while typing, and behind the menu and the drop dialog. They hide at the end of the frame, because a joystick hidden in the middle of a touch lets go of the finger holding it.
+- The bar and the chat panel only cover them. A `TouchScreenButton` also reacts to a press on something above it, so `set_covered()` cuts the covered part out of the jump button's shape. `set_taken()` does the same for the hotbar and the open bag. Its action stays: taken away under a finger, the jump would stay pressed.
 - `TouchControls.place()` runs at the start, when [settings](../settings/AGENTS.md) report a change, and when the view changes size. Its maths are static functions, so the checks can give them any view and notch.
 - The joystick's rectangle is where a thumb can start it, up to the screen's edges, and stays the same at every size. It moves along with the ring, stops at the edges, and gives way to the jump button (`area_beside()`), so it is smaller beside it. `limits` is where the ring's middle may be: `TouchJoystick` moves a press to there before Godot's own code sees it. The docs don't promise that order; the checks fail if it changes.
-- On the touch page `Mover` lies over both controls and takes the presses. A dragged control is shown in whole pixels, as it will be kept, and the settings get its place when the finger is let go or the page closes. It can't be dragged onto the other one. If a larger size makes them meet, either can be dragged away.
+- On the touch page `Mover` lies over both controls and takes the presses. A dragged control is shown in whole pixels, as it will be kept, and the settings get its place when the finger is let go or the page closes. It can't be dragged onto the other one, nor onto the closed hotbar (`keep_free()`). If a larger size makes them meet, either can be dragged away.
 - `TouchMover` listens to touches made from the mouse too, unlike `TouchSlider`: with the mouse as a finger there are no others.
 - The joystick grows right and down only (`grow_*` End). With Both, setting its size also moves it.
 - The camera is a child of the player in `testplay_full_level.tscn`, not in the player scene, so with several players only the local one gets one. It runs in the physics step like the player; otherwise bubbles trail by a frame.
@@ -59,6 +61,7 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 
 ## Used by other features
 
+- [inventory](../inventory/AGENTS.md) asks `MapSquares` where a pile can lie.
 - `player/` calls `HeightRules` and uses layers 1 to 5 ([its page](../player/AGENTS.md)).
 
 ## Decisions
@@ -82,7 +85,8 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - Default: the joystick stays hidden until touched; only the touch page shows it at rest. Cost if wrong: one setting. (2026-12-29)
 - Default: the jump button keeps 48 pixels to the edges at every size, and 16 to a notch if that is more. The area that starts the joystick shows only on the touch page. Cost if wrong: one number each. (2026-12-29)
 - Objects are tiles with a height ([0002](../docs/adr/0002-map-objects-as-tiles.md)). Cost if wrong: rebuild the map data. (2026-12-29)
-- Android's back button closes the text field, else closes or opens the menu, and never quits. Cost if wrong: one setting. (2026-12-29)
+- Default: the hotbar shows on the touch page, so the player sees which place is taken. Cost if wrong: one condition. (2026-12-31)
+- Android's back button closes the text field, else closes the drop dialog, the bag or the menu, else opens the menu, and never quits. Cost if wrong: one setting. (2026-12-29)
 
 ## Scaling
 
@@ -98,5 +102,7 @@ Load test on the desktop PC, time per frame, median of two runs each:
 | Memory | 88.5 MB | 91.2 MB |
 
 Map size costs nothing measurable here. Many objects changing in one frame break first, as when a map arrives: spread them over frames once a batch takes too much of the frame-time budget (`.claude/rules/performance.md`). Split the map into pieces before a few hundred thousand squares. Each climbable height uses one of Godot's 32 collision layers, and at most 7 heights fit below 32. Phones: NOT MEASURED.
+
+Dropping an item asks `MapSquares` only about the squares around the player, whatever the size of the map.
 
 Two touch controls, without `_process`. The right thumb's reach runs out first: at 150% a button is 144 pixels wide, so only one fits in the corner. With a third, let the joystick's area give way to each button in turn, and compare a dragged one with all others.

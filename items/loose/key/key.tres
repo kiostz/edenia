@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemKind" format=3 uid="uid://puv1g32ivv0o"]
+
+[ext_resource type="Script" uid="uid://bu2r88q43u08n" path="res://items/item_kind.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dj4gbdlwl8mwr" path="res://world/sprites/some_tiles.png" id="2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("2")
+region = Rect2(384, 160, 16, 16)
+
+[resource]
+script = ExtResource("1")
+id = &"key"
+name = "key"
+icon = SubResource("AtlasTexture_icon")

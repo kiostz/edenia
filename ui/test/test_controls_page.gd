@@ -12,7 +12,7 @@ const SETTLE_TICKS: int = 2
 const OPEN_GROUND: Vector2 = Vector2(160.0, 352.0)
 ## Beside the window, over the game.
 const BESIDE: Vector2 = Vector2(100.0, 1000.0)
-const START: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_ENTER, KEY_E]
+const START: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_ENTER, KEY_E, KEY_TAB]
 const JUMP_ROW: int = 4
 const NOTHING: String = "Nothing changed."
 
@@ -236,8 +236,8 @@ func _check_layout() -> void:
 		_expect(box.size == Vector2(200.0, 48.0), "a key box is %s" % box.size)
 	for button: Button in [_reset, _back]:
 		_expect(button.size == Vector2(272.0, 64.0), "%s is %s" % [button.name, button.size])
-	var names: Array[String] = ["Walk up", "Walk left", "Walk down", "Walk right", "Jump", "Chat", "Talk"]
-	var keys: Array[String] = ["W", "A", "S", "D", "Space", "Enter", "E"]
+	var names: Array[String] = ["Walk up", "Walk left", "Walk down", "Walk right", "Jump", "Chat", "Talk", "Bag"]
+	var keys: Array[String] = ["W", "A", "S", "D", "Space", "Enter", "E", "Tab"]
 	for index: int in _boxes.size():
 		_expect((_boxes[index].get_parent().get_child(0) as Label).text == names[index], "the name of row %d" % index)
 		_expect(_boxes[index].text == keys[index], "row %d shows %s" % [index, _boxes[index].text])
@@ -324,6 +324,8 @@ func _check_highlight() -> void:
 	_tap_key(KEY_DOWN)
 	var focused: Control = get_viewport().gui_get_focus_owner()
 	_expect(focused == _back or focused == _reset, "Down from the last row goes to %s" % focused)
+	# The list scrolls to the last row at the next frame.
+	await get_tree().process_frame
 	_tap_key(KEY_UP)
 	_expect_focus(_boxes[-1], "Up to the last row")
 	_back.grab_focus()
@@ -371,6 +373,8 @@ func _check_refused() -> void:
 		KEY_NONE: "The game doesn't know that key. Press another key.",
 		KEY_UNKNOWN: "The game doesn't know that key. Press another key.",
 	}
+	for key: Key in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7]:
+		lines[key] = "1 to 7 pick a hotbar slot. Press another key."
 	for key: Key in lines:
 		_tap_key(key)
 		_expect_waiting(JUMP_ROW, "refused key %d" % key)

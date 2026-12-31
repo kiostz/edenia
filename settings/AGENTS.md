@@ -1,6 +1,6 @@
 # settings
 
-What the player can change in the menu, for the whole game, and the file that remembers it. Today: the main key of seven actions, and the size and places of the touch controls.
+What the player can change in the menu, for the whole game, and the file that remembers it. Today: the main key of eight actions, and the size and places of the touch controls.
 
 ## Files
 
@@ -29,13 +29,13 @@ What the player can change in the menu, for the whole game, and the file that re
 - `ControlsPage` of [ui](../ui/AGENTS.md) shows and changes the keys, and `TouchPage` the size.
 - `TouchControls` of [world](../world/AGENTS.md) sizes and places the joystick and jump button with it, and keeps the places the player drags them to.
 - [npc](../npc/AGENTS.md) puts the player's keys in what NPCs know and on the Talk button.
-- [player](../player/AGENTS.md) and [chat](../chat/AGENTS.md) read the same input actions as before and don't know about it.
+- [player](../player/AGENTS.md), [chat](../chat/AGENTS.md) and [inventory](../inventory/AGENTS.md) read the same input actions as before and don't know about it.
 
 ## Decisions
 
-- Own file and one autoload, apart from any game save ([0005](../docs/adr/0005-settings-file-and-autoload.md)). Cost if wrong: move twelve numbers. (2026-12-29)
+- Own file and one autoload, apart from any game save ([0005](../docs/adr/0005-settings-file-and-autoload.md)). Cost if wrong: move thirteen numbers. (2026-12-29)
 - A key that is already used swaps, so no action is ever without a key. Cost if wrong: one rule. (2026-12-29)
-- Refused: Esc, the arrow keys, keypad Enter, the Windows or Command key, and the key that shows collision outlines. Cost if wrong: one list. (2026-12-29)
+- Refused: Esc, the arrow keys, keypad Enter, the Windows or Command key, the key that shows collision outlines, and 1 to 7, which pick a hotbar slot ([0011](../docs/adr/0011-bag-and-hotbar-keys.md)). Cost if wrong: one list. (2026-12-29)
 - Keys are kept by their place, so WASD stays in one spot on every keyboard. Cost if wrong: a new file version. (2026-12-29)
 - Default: Reset puts back everything held here, the touch size and places too, from either page. Cost if wrong: a second function. (2026-12-29)
 - Default: the size is kept as a whole percentage, so other steps or limits later don't change what an old file means. Changes are remembered without a Save button. Cost if wrong: a new file version. (2026-12-29)
@@ -45,9 +45,10 @@ What the player can change in the menu, for the whole game, and the file that re
 
 ## Scaling
 
-Up to twelve numbers in one small file, written only when the player changes something. Nothing runs per frame. The page is what runs out of room first ([ui](../ui/AGENTS.md)).
+Up to thirteen numbers in one small file, written only when the player changes something. Nothing runs per frame. The page is what runs out of room first ([ui](../ui/AGENTS.md)).
 
 ## More
 
 - [0004](../docs/adr/0004-movement-and-menu-actions.md)
 - [0005](../docs/adr/0005-settings-file-and-autoload.md)
+- [0011](../docs/adr/0011-bag-and-hotbar-keys.md)

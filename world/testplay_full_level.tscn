@@ -8,6 +8,24 @@
 [ext_resource type="PackedScene" uid="uid://dyqohy81p0xs" path="res://npc/npc.tscn" id="6_npc"]
 [ext_resource type="Resource" path="res://npc/kiostz.tres" id="7_sheet"]
 [ext_resource type="Resource" uid="uid://cgmejuehymisr" path="res://npc/kiostz_replies.tres" id="8_replies"]
+[ext_resource type="Script" path="res://inventory/piles.gd" id="p1"]
+[ext_resource type="Script" path="res://inventory/pile_start.gd" id="p2"]
+[ext_resource type="Resource" path="res://inventory/inventory_tuning.tres" id="p3"]
+[ext_resource type="Resource" path="res://items/loose/potion/potion.tres" id="i_potion"]
+[ext_resource type="Resource" path="res://items/loose/shield/shield.tres" id="i_shield"]
+[ext_resource type="Resource" path="res://items/loose/sword/sword.tres" id="i_sword"]
+[ext_resource type="Resource" path="res://items/loose/book/book.tres" id="i_book"]
+[ext_resource type="Resource" path="res://items/loose/pickaxe/pickaxe.tres" id="i_pickaxe"]
+[ext_resource type="Resource" path="res://items/loose/shovel/shovel.tres" id="i_shovel"]
+[ext_resource type="Resource" path="res://items/loose/key/key.tres" id="i_key"]
+[ext_resource type="Resource" path="res://items/blocks/stool/stool.tres" id="i_stool"]
+[ext_resource type="Resource" path="res://items/blocks/table/table.tres" id="i_table"]
+[ext_resource type="Resource" path="res://items/blocks/crate/crate.tres" id="i_crate"]
+[ext_resource type="Resource" path="res://items/blocks/pot/pot.tres" id="i_pot"]
+[ext_resource type="Resource" path="res://items/blocks/bench/bench.tres" id="i_bench"]
+[ext_resource type="Resource" path="res://items/blocks/chest/chest.tres" id="i_chest"]
+[ext_resource type="Resource" path="res://items/blocks/lamp_post/lamp_post.tres" id="i_lamp_post"]
+[ext_resource type="Resource" path="res://items/blocks/mailpost/mailpost.tres" id="i_mailpost"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_qpyc1"]
 normal = Vector2(1, 0)
@@ -19,6 +37,101 @@ normal = Vector2(-1, 0)
 normal = Vector2(0, 1)
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_v3fn7"]
+
+[sub_resource type="Resource" id="pile_1"]
+script = ExtResource("p2")
+item = ExtResource("i_potion")
+square = Vector2i(2, 13)
+
+[sub_resource type="Resource" id="pile_2"]
+script = ExtResource("p2")
+item = ExtResource("i_shield")
+square = Vector2i(4, 13)
+
+[sub_resource type="Resource" id="pile_3"]
+script = ExtResource("p2")
+item = ExtResource("i_sword")
+square = Vector2i(6, 13)
+
+[sub_resource type="Resource" id="pile_4"]
+script = ExtResource("p2")
+item = ExtResource("i_book")
+square = Vector2i(8, 13)
+
+[sub_resource type="Resource" id="pile_5"]
+script = ExtResource("p2")
+item = ExtResource("i_pickaxe")
+square = Vector2i(43, 17)
+
+[sub_resource type="Resource" id="pile_6"]
+script = ExtResource("p2")
+item = ExtResource("i_shovel")
+square = Vector2i(45, 18)
+
+[sub_resource type="Resource" id="pile_7"]
+script = ExtResource("p2")
+item = ExtResource("i_key")
+square = Vector2i(50, 17)
+
+[sub_resource type="Resource" id="pile_8"]
+script = ExtResource("p2")
+item = ExtResource("i_stool")
+amount = 100
+square = Vector2i(15, 10)
+
+[sub_resource type="Resource" id="pile_9"]
+script = ExtResource("p2")
+item = ExtResource("i_table")
+amount = 100
+square = Vector2i(16, 10)
+
+[sub_resource type="Resource" id="pile_10"]
+script = ExtResource("p2")
+item = ExtResource("i_crate")
+amount = 100
+square = Vector2i(17, 10)
+
+[sub_resource type="Resource" id="pile_11"]
+script = ExtResource("p2")
+item = ExtResource("i_pot")
+amount = 100
+square = Vector2i(18, 10)
+
+[sub_resource type="Resource" id="pile_12"]
+script = ExtResource("p2")
+item = ExtResource("i_bench")
+amount = 100
+square = Vector2i(19, 10)
+
+[sub_resource type="Resource" id="pile_13"]
+script = ExtResource("p2")
+item = ExtResource("i_chest")
+amount = 100
+square = Vector2i(15, 11)
+
+[sub_resource type="Resource" id="pile_14"]
+script = ExtResource("p2")
+item = ExtResource("i_lamp_post")
+amount = 100
+square = Vector2i(16, 11)
+
+[sub_resource type="Resource" id="pile_15"]
+script = ExtResource("p2")
+item = ExtResource("i_mailpost")
+amount = 100
+square = Vector2i(17, 11)
+
+[sub_resource type="Resource" id="pile_16"]
+script = ExtResource("p2")
+item = ExtResource("i_crate")
+amount = 100
+square = Vector2i(18, 11)
+
+[sub_resource type="Resource" id="pile_17"]
+script = ExtResource("p2")
+item = ExtResource("i_table")
+amount = 100
+square = Vector2i(19, 11)
 
 [node name="TestplayFullLevel" type="Node2D" unique_id=145442287]
 script = ExtResource("1_x27he")
@@ -32,7 +145,7 @@ tile_set = ExtResource("2_mmx4b")
 [node name="Decoration" type="TileMapLayer" parent="." unique_id=513338236]
 texture_filter = 1
 scale = Vector2(4, 4)
-tile_map_data = PackedByteArray("AAAxAAIAAAATAAAAAAAyAAIAAAAUAAAAAAAzAAIAAAAVAAAAAAAPAAMAAAAJAAAAAAAxAAMAAAATAAEAAAAzAAMAAAAVAAEAAAALAAQAAAAFAAAAAAANAAQAAAAGAAAAAAAPAAQAAAAJAAEAAAAxAAQAAAATAAIAAAAyAAQAAAAUAAIAAAAzAAQAAAAVAAIAAAA0AAQAAAAVAAMAAAALAAUAAAAFAAEAAAAzAAgAAAASAAUAAAAdAAkAAAAGAAEAAAAKAA0AAAAGAAEAAAAfAAkAAAAIAAYAAAAMAA0AAAAIAAYAAAAhAAkAAAAFAAcAAAAOAA0AAAAFAAcAAAAtAAkAAAAUAAgAAAA0AAoAAAATAAgAAAAuAAsAAAANAAAAAAAvAAsAAAAOAAAAAAAwAAsAAAAPAAAAAAAxAAsAAAAQAAAAAAAyAAsAAAARAAAAAAA0AAsAAAATAAkAAAAmAAwAAAANAAMAAAAnAAwAAAAOAAMAAAAoAAwAAAAPAAMAAAApAAwAAAAQAAMAAAAqAAwAAAARAAMAAAAuAAwAAAANAAEAAAAwAAwAAAAPAAEAAAAxAAwAAAAQAAEAAAAyAAwAAAARAAEAAAACAA0AAAAGAAIAAAAEAA0AAAAHAAIAAAAGAA0AAAAGAAMAAAAIAA0AAAAHAAQAAAAmAA0AAAANAAQAAAAoAA0AAAAPAAQAAAApAA0AAAAQAAQAAAAqAA0AAAARAAQAAAAuAA0AAAANAAIAAAAvAA0AAAAOAAIAAAAwAA0AAAAPAAIAAAAxAA0AAAAQAAIAAAAyAA0AAAARAAIAAAAmAA4AAAANAAUAAAAnAA4AAAAOAAUAAAAoAA4AAAAPAAUAAAApAA4AAAAQAAUAAAAqAA4AAAARAAUAAAA5AA4AAAAZAAUAAAA6AA4AAAAaAAUAAAA7AA4AAAAbAAUAAAA5AA8AAAAZAAYAAAA7AA8AAAAbAAYAAAA5ABAAAAAZAAcAAAA6ABAAAAAaAAcAAAA7ABAAAAAbAAcAAAABABEAAAAAAAAAAAACABEAAAABAAAAAAADABEAAAACAAAAAAAEABEAAAADAAAAAAAFABEAAAAEAAAAAAAHABEAAAAAAAYAAAAIABEAAAABAAYAAAAJABEAAAACAAYAAAAKABEAAAADAAYAAAALABEAAAAEAAYAAAANABEAAAAAAA0AAAAOABEAAAABAA0AAAAPABEAAAACAA0AAAAQABEAAAADAA0AAAARABEAAAAEAA0AAAAlABEAAAATAAsAAAAnABEAAAAUAAsAAAApABEAAAATAAwAAAArABEAAAAWAAoAAAAyABEAAAAYAAoAAAA0ABEAAAAYAAkAAAABABIAAAAAAAEAAAACABIAAAABAAEAAAADABIAAAACAAEAAAAEABIAAAADAAEAAAAFABIAAAAEAAEAAAAHABIAAAAAAAcAAAAIABIAAAABAAcAAAAJABIAAAACAAcAAAAKABIAAAADAAcAAAALABIAAAAEAAcAAAANABIAAAAAAA4AAAAOABIAAAABAA4AAAAPABIAAAACAA4AAAAQABIAAAADAA4AAAARABIAAAAEAA4AAAAtABIAAAAXAAoAAAABABMAAAAAAAIAAAACABMAAAABAAIAAAADABMAAAACAAIAAAAEABMAAAADAAIAAAAFABMAAAAEAAIAAAAHABMAAAAAAAgAAAAIABMAAAABAAgAAAAJABMAAAACAAgAAAAKABMAAAADAAgAAAALABMAAAAEAAgAAAANABMAAAAAAA8AAAAOABMAAAABAA8AAAAPABMAAAACAA8AAAAQABMAAAADAA8AAAARABMAAAAEAA8AAAA=")
+tile_map_data = PackedByteArray("AAAxAAIAAAATAAAAAAAyAAIAAAAUAAAAAAAzAAIAAAAVAAAAAAAPAAMAAAAJAAAAAAAxAAMAAAATAAEAAAAzAAMAAAAVAAEAAAALAAQAAAAFAAAAAAANAAQAAAAGAAAAAAAPAAQAAAAJAAEAAAAxAAQAAAATAAIAAAAyAAQAAAAUAAIAAAAzAAQAAAAVAAIAAAA0AAQAAAAVAAMAAAALAAUAAAAFAAEAAAAzAAgAAAASAAUAAAAdAAkAAAAGAAEAAAAKAA0AAAAGAAEAAAAfAAkAAAAIAAYAAAAMAA0AAAAIAAYAAAAhAAkAAAAFAAcAAAAOAA0AAAAFAAcAAAAtAAkAAAAUAAgAAAA0AAoAAAATAAgAAAAuAAsAAAANAAAAAAAvAAsAAAAOAAAAAAAwAAsAAAAPAAAAAAAxAAsAAAAQAAAAAAAyAAsAAAARAAAAAAA0AAsAAAATAAkAAAAmAAwAAAANAAMAAAAnAAwAAAAOAAMAAAAoAAwAAAAPAAMAAAApAAwAAAAQAAMAAAAqAAwAAAARAAMAAAAuAAwAAAANAAEAAAAwAAwAAAAPAAEAAAAxAAwAAAAQAAEAAAAyAAwAAAARAAEAAAAmAA0AAAANAAQAAAAoAA0AAAAPAAQAAAApAA0AAAAQAAQAAAAqAA0AAAARAAQAAAAuAA0AAAANAAIAAAAvAA0AAAAOAAIAAAAwAA0AAAAPAAIAAAAxAA0AAAAQAAIAAAAyAA0AAAARAAIAAAAmAA4AAAANAAUAAAAnAA4AAAAOAAUAAAAoAA4AAAAPAAUAAAApAA4AAAAQAAUAAAAqAA4AAAARAAUAAAA5AA4AAAAZAAUAAAA6AA4AAAAaAAUAAAA7AA4AAAAbAAUAAAA5AA8AAAAZAAYAAAA7AA8AAAAbAAYAAAA5ABAAAAAZAAcAAAA6ABAAAAAaAAcAAAA7ABAAAAAbAAcAAAABABEAAAAAAAAAAAACABEAAAABAAAAAAADABEAAAACAAAAAAAEABEAAAADAAAAAAAFABEAAAAEAAAAAAAHABEAAAAAAAYAAAAIABEAAAABAAYAAAAJABEAAAACAAYAAAAKABEAAAADAAYAAAALABEAAAAEAAYAAAANABEAAAAAAA0AAAAOABEAAAABAA0AAAAPABEAAAACAA0AAAAQABEAAAADAA0AAAARABEAAAAEAA0AAAAlABEAAAATAAsAAAAnABEAAAAUAAsAAAApABEAAAATAAwAAAA0ABEAAAAYAAkAAAABABIAAAAAAAEAAAACABIAAAABAAEAAAADABIAAAACAAEAAAAEABIAAAADAAEAAAAFABIAAAAEAAEAAAAHABIAAAAAAAcAAAAIABIAAAABAAcAAAAJABIAAAACAAcAAAAKABIAAAADAAcAAAALABIAAAAEAAcAAAANABIAAAAAAA4AAAAOABIAAAABAA4AAAAPABIAAAACAA4AAAAQABIAAAADAA4AAAARABIAAAAEAA4AAAABABMAAAAAAAIAAAACABMAAAABAAIAAAADABMAAAACAAIAAAAEABMAAAADAAIAAAAFABMAAAAEAAIAAAAHABMAAAAAAAgAAAAIABMAAAABAAgAAAAJABMAAAACAAgAAAAKABMAAAADAAgAAAALABMAAAAEAAgAAAANABMAAAAAAA8AAAAOABMAAAABAA8AAAAPABMAAAACAA8AAAAQABMAAAADAA8AAAARABMAAAAEAA8AAAA=")
 tile_set = ExtResource("2_mmx4b")
 
 [node name="Sorted" type="Node2D" parent="." unique_id=333464382]
@@ -74,11 +187,21 @@ shape = SubResource("WorldBoundaryShape2D_q2g7m")
 position = Vector2(2304, 1280)
 shape = SubResource("WorldBoundaryShape2D_v3fn7")
 
-[node name="CollisionOutline" type="Node2D" parent="." unique_id=598935903 node_paths=PackedStringArray("layers", "feet")]
+[node name="Piles" type="Node" parent="." node_paths=PackedStringArray("ground", "objects", "sorted")]
+script = ExtResource("p1")
+tuning = ExtResource("p3")
+ground = NodePath("../Ground")
+objects = NodePath("../Sorted/Objects")
+sorted = NodePath("../Sorted")
+start = Array[ExtResource("p2")]([SubResource("pile_1"), SubResource("pile_2"), SubResource("pile_3"), SubResource("pile_4"), SubResource("pile_5"), SubResource("pile_6"), SubResource("pile_7"), SubResource("pile_8"), SubResource("pile_9"), SubResource("pile_10"), SubResource("pile_11"), SubResource("pile_12"), SubResource("pile_13"), SubResource("pile_14"), SubResource("pile_15"), SubResource("pile_16"), SubResource("pile_17")])
+
+[node name="CollisionOutline" type="Node2D" parent="." unique_id=598935903 node_paths=PackedStringArray("layers", "player", "piles")]
 script = ExtResource("4_dnf1e")
 layers = [NodePath("../Ground"), NodePath("../Sorted/Objects")]
-feet = NodePath("../Sorted/Player/CollisionShape2D")
+player = NodePath("../Sorted/Player")
+piles = NodePath("../Piles")
 
-[node name="LevelHud" parent="." unique_id=1701815755 node_paths=PackedStringArray("player", "npcs") instance=ExtResource("5_3e8q6")]
+[node name="LevelHud" parent="." unique_id=1701815755 node_paths=PackedStringArray("player", "npcs", "piles") instance=ExtResource("5_3e8q6")]
 player = NodePath("../Sorted/Player")
 npcs = [NodePath("../Sorted/Kiostz")]
+piles = NodePath("../Piles")

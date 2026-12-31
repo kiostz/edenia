@@ -1,5 +1,5 @@
 extends Node2D
-## Automatic checks of the full test level: its tiles, what stops the real player, the
+## Automatic checks of the full test level: its tiles and piles, what stops the real player, the
 ## drawing order, the camera and the bubble. A wrong result is a push_error(), which
 ## `smoke` catches.
 
@@ -28,6 +28,7 @@ var _circle_query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D
 @onready var _decoration: TileMapLayer = $TestplayFullLevel/Decoration
 @onready var _objects: TileMapLayer = $TestplayFullLevel/Sorted/Objects
 @onready var _player: Player = $TestplayFullLevel/Sorted/Player
+@onready var _piles: Piles = $TestplayFullLevel/Piles
 @onready var _camera: Camera2D = $TestplayFullLevel/Sorted/Player/Camera2D
 @onready var _bubble: SpeechBubble = $TestplayFullLevel/Sorted/Player/SpeechBubble
 @onready var _hud: LevelHud = $TestplayFullLevel/LevelHud
@@ -39,6 +40,8 @@ func _ready() -> void:
 	# Headless frames can run faster than physics ticks; keep them one to one.
 	Engine.max_fps = Engine.physics_ticks_per_second
 	_player.set_physics_process(false)
+	# The checks walk all over the map.
+	_piles.set_physics_process(false)
 	_hud.covered_top_changed.connect(func(_covered: float) -> void: _covered_sent += 1)
 	var circle: CircleShape2D = CircleShape2D.new()
 	circle.radius = RADIUS
@@ -58,6 +61,7 @@ func _run() -> void:
 	for i: int in SETTLE_TICKS:
 		await get_tree().physics_frame
 	_check_whole_sheet()
+	_check_piles()
 	_check_layers()
 	_check_start()
 	_check_low_objects()
@@ -190,6 +194,13 @@ func _check_whole_sheet() -> void:
 			for x: int in size.x:
 				for y: int in size.y:
 					on_map[tile + Vector2i(x, y)] = true
+	for each: PileStart in _piles.start:
+		var icon: Rect2i = Rect2i((each.item.icon as AtlasTexture).region)
+		@warning_ignore("integer_division")
+		for x: int in range(icon.position.x / 16, icon.end.x / 16):
+			@warning_ignore("integer_division")
+			for y: int in range(icon.position.y / 16, icon.end.y / 16):
+				on_map[Vector2i(x, y)] = true
 	var sheet: Image = _source.texture.get_image()
 	@warning_ignore("integer_division")
 	var squares: Vector2i = sheet.get_size() / 16
@@ -202,6 +213,20 @@ func _check_whole_sheet() -> void:
 	_expect(visible_cells > 300, "only %d cells of the sheet are visible" % visible_cells)
 	_expect(_ground.get_used_rect() == Rect2i(0, 0, 72, 20), "the ground is %s" % _ground.get_used_rect())
 	_expect(_ground.get_used_cells().size() == 1440, "the ground has holes")
+
+
+## The piles lie where the player can walk, one kind on a square, and fill more than the bag.
+func _check_piles() -> void:
+	var slots: int = 0
+	for each: PileStart in _piles.start:
+		slots += ceili(float(each.amount) / each.item.stack_limit)
+		_expect(_is_free(_middle(each.square)), "the pile at %s lies in something" % each.square)
+		_expect(_piles.on_square(each.square).size() == 1, "not one pile at %s" % each.square)
+		var pile: Pile = _piles.on_square(each.square)[0]
+		_expect(pile.item == each.item and pile.amount == each.amount, "the pile at %s" % each.square)
+		_expect(pile.height == 0.0 and pile.box.get_center() == _middle(each.square), "%s: its place" % each.square)
+	_expect(_piles.start.size() == 17, "%d piles" % _piles.start.size())
+	_expect(slots > ($TestplayFullLevel/LevelHud/BagPanel as BagPanel).tuning.bag_slots, "all of it fits in the bag")
 
 
 func _check_layers() -> void:

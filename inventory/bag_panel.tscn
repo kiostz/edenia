@@ -1,0 +1,90 @@
+[gd_scene format=3 uid="uid://bo4aoofcpmyt0"]
+
+[ext_resource type="Script" uid="uid://gpngr4lcvsdj" path="res://inventory/bag_panel.gd" id="1"]
+[ext_resource type="Resource" path="res://inventory/inventory_tuning.tres" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bag"]
+bg_color = Color(0.172549, 0.172549, 0.172549, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dock"]
+bg_color = Color(0.172549, 0.172549, 0.172549, 0.8)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mark"]
+bg_color = Color(0.7, 0.7, 0.7, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_drop"]
+bg_color = Color(0.94, 0.94, 0.94, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_message"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+bg_color = Color(0.172549, 0.172549, 0.172549, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="BagPanel" type="CanvasLayer"]
+layer = 2
+script = ExtResource("1")
+tuning = ExtResource("2")
+
+[node name="Bag" type="Panel" parent="."]
+visible = false
+theme_override_styles/panel = SubResource("StyleBoxFlat_bag")
+
+[node name="Drop" type="Panel" parent="Bag"]
+theme_override_styles/panel = SubResource("StyleBoxFlat_drop")
+
+[node name="Text" type="Label" parent="Bag/Drop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.172549, 0.172549, 0.172549, 1)
+theme_override_font_sizes/font_size = 20
+text = "Drop"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Dock" type="Panel" parent="."]
+theme_override_styles/panel = SubResource("StyleBoxFlat_dock")
+
+[node name="Handle" type="Control" parent="Dock"]
+
+[node name="Mark" type="Panel" parent="Dock/Handle"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -48.0
+offset_top = -16.0
+offset_right = 48.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mark")
+
+[node name="Row" type="Control" parent="Dock"]
+mouse_filter = 2
+
+[node name="Message" type="Label" parent="."]
+visible = false
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_message")
+horizontal_alignment = 1

@@ -14,6 +14,7 @@ const NAMES: Dictionary[StringName, String] = {
 	&"jump": "Jump",
 	&"chat": "Chat",
 	&"interact": "Talk",
+	&"bag": "Bag",
 }
 ## Why a key can't be chosen.
 const REASONS: Dictionary[Key, String] = {
@@ -24,6 +25,13 @@ const REASONS: Dictionary[Key, String] = {
 	KEY_KP_ENTER: "Keypad Enter always opens chat.",
 	KEY_META: "That key belongs to the computer.",
 	KEY_QUOTELEFT: "That key is used for testing.",
+	KEY_1: "1 to 7 pick a hotbar slot.",
+	KEY_2: "1 to 7 pick a hotbar slot.",
+	KEY_3: "1 to 7 pick a hotbar slot.",
+	KEY_4: "1 to 7 pick a hotbar slot.",
+	KEY_5: "1 to 7 pick a hotbar slot.",
+	KEY_6: "1 to 7 pick a hotbar slot.",
+	KEY_7: "1 to 7 pick a hotbar slot.",
 }
 const UNKNOWN_KEY: String = "The game doesn't know that key."
 const FIRST_LINE: String = "Choose a key box to change its key."

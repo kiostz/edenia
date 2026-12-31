@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BlockKind" format=3 uid="uid://d0mh66gcsqkw0"]
+
+[ext_resource type="Script" uid="uid://cbxcksbkvgmya" path="res://items/block_kind.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dj4gbdlwl8mwr" path="res://world/sprites/some_tiles.png" id="2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("2")
+region = Rect2(112, 0, 16, 32)
+
+[resource]
+script = ExtResource("1")
+tile = Vector2i(7, 0)
+id = &"lamp_post"
+name = "lamp post"
+icon = SubResource("AtlasTexture_icon")

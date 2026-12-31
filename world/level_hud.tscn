@@ -15,6 +15,8 @@
 [ext_resource type="Resource" uid="uid://q33i0ui8nhyd" path="res://npc/npc_tuning.tres" id="10_tune"]
 [ext_resource type="Resource" path="res://npc/ai_tuning.tres" id="11_tune"]
 [ext_resource type="Resource" uid="uid://ciaan1c4hrjw1" path="res://npc/blocked_words.tres" id="12_words"]
+[ext_resource type="PackedScene" path="res://inventory/bag_panel.tscn" id="13_bag"]
+[ext_resource type="PackedScene" path="res://inventory/drop_dialog.tscn" id="14_drop"]
 
 [node name="LevelHud" type="Node" unique_id=1701815755]
 script = ExtResource("1_4rb02")
@@ -76,10 +78,14 @@ tuning = ExtResource("10_tune")
 ai_tuning = ExtResource("11_tune")
 blocked = ExtResource("12_words")
 
+[node name="BagPanel" parent="." instance=ExtResource("13_bag")]
+
 [node name="ChatField" parent="." unique_id=1829521861 instance=ExtResource("3_iu4na")]
 
 [node name="ChatPanel" parent="." unique_id=1349628844 instance=ExtResource("4_dnr8s")]
 
 [node name="TopBar" parent="." unique_id=1600961753 instance=ExtResource("5_h487c")]
+
+[node name="DropDialog" parent="." instance=ExtResource("14_drop")]
 
 [node name="GameMenu" parent="." unique_id=217317339 instance=ExtResource("6_menu")]

@@ -1,7 +1,7 @@
 class_name LevelHud
 extends Node
-## The on-screen controls of a level: top bar, menu, chat, touch controls and talking with
-## NPCs. Connects them to each other, to the player and to the NPCs. A level gives it the player and stands it below the
+## The on-screen controls of a level: top bar, menu, chat, touch controls, bag and talking
+## with NPCs. Connects them to each other, to the player, the piles and the NPCs. A level gives it the player and stands it below the
 ## player in the scene, so the player is ready first.
 
 ## The closed bar covers another part of the top of the screen, in view pixels: a notch
@@ -11,6 +11,8 @@ signal covered_top_changed(height: float)
 @export var player: Player
 ## Everyone in the level who can be talked to.
 @export var npcs: Array[Npc] = []
+## The items lying in the level. Without it nothing can be picked up or dropped.
+@export var piles: Piles
 
 var _is_typing: bool = false
 ## The menu shows the real touch controls below its touch page.
@@ -19,6 +21,8 @@ var _is_touch_page_open: bool = false
 var _covered: float = 0.0
 ## Who the player talks with, or null.
 var _talking_to: Npc
+var _inventory: Inventory
+var _hotbar: Hotbar
 
 @onready var _settings: GameSettings = get_node(^"/root/Settings")
 @onready var _touch_controls: TouchControls = $TouchControls
@@ -28,6 +32,8 @@ var _talking_to: Npc
 @onready var _menu: GameMenu = $GameMenu
 @onready var _talk_button: TalkButton = $TalkButton
 @onready var _talk: NpcTalk = $NpcTalk
+@onready var _bag: BagPanel = $BagPanel
+@onready var _drop_dialog: DropDialog = $DropDialog
 
 
 func _ready() -> void:
@@ -42,6 +48,7 @@ func _ready() -> void:
 	_menu.quit_chosen.connect(get_tree().quit)
 	_top_bar.moved.connect(_on_top_bar_moved)
 	_connect_talk()
+	_connect_bag()
 	# The bar found its place before anything was connected.
 	_on_top_bar_moved()
 
@@ -55,6 +62,10 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
 		if _is_typing:
 			_chat_field.toggle()
+		elif _drop_dialog.visible:
+			_drop_dialog.close()
+		elif _bag.is_open():
+			_bag.set_open(false)
 		else:
 			_menu.go_back()
 
@@ -88,8 +99,19 @@ func _on_chat_typing_changed(typing: bool) -> void:
 
 
 func _on_menu_opened_changed(open: bool) -> void:
-	_chat_field.set_enabled(not open)
+	if open:
+		_drop_dialog.close()
+	_update_chat_field()
 	_update_controls()
+
+
+func _on_drop_dialog_opened_changed(_open: bool) -> void:
+	_update_chat_field()
+	_update_controls()
+
+
+func _update_chat_field() -> void:
+	_chat_field.set_enabled(not _menu.is_open() and not _drop_dialog.visible)
 
 
 func _on_touch_page_changed(open: bool) -> void:
@@ -97,15 +119,21 @@ func _on_touch_page_changed(open: bool) -> void:
 	_touch_controls.set_editing(open)
 	_top_bar.visible = not open
 	_place_chat_panel()
+	_update_bag()
 	_update_touch_controls.call_deferred()
 
 
-## The one place that switches the controls: typing, which a talk is too, and the menu each
-## keep them off.
+## Typing, which a talk is too, the menu and the drop dialog each keep the controls off.
+func _is_free() -> bool:
+	return not _is_typing and not _menu.is_open() and not _drop_dialog.visible
+
+
+## The one place that switches the controls.
 func _update_controls() -> void:
-	var is_free: bool = not _is_typing and not _menu.is_open()
+	var is_free: bool = _is_free()
 	player.set_controls_enabled(is_free)
 	_talk_button.set_enabled(is_free)
+	_update_bag()
 	_update_touch_controls.call_deferred()
 
 
@@ -114,13 +142,54 @@ func _on_chat_message_posted(_sender_id: int, text: String) -> void:
 	_chat_panel.add_message(ChatPanel.LOCAL_NAME, text)
 
 
-## Shown on the touch page. Otherwise hidden while typing and behind the menu. The bar and
-## the chat panel only cover them. On the touch page a press on the jump button still
-## presses it, but there the player ignores it.
+## Shown on the touch page. Otherwise hidden while typing, behind the menu and the drop
+## dialog. The bar and the chat panel only cover them. On the touch page a press on the jump
+## button still presses it, but there the player ignores it.
 ## Called deferred: hidden in the middle of a touch, the joystick would let go of the
 ## finger holding it.
 func _update_touch_controls() -> void:
-	_touch_controls.visible = _is_touch_page_open or (not _is_typing and not _menu.is_open())
+	_touch_controls.visible = _is_touch_page_open or _is_free()
+
+
+# Bag, hotbar and piles
+
+
+func _connect_bag() -> void:
+	_inventory = Inventory.new(_bag.tuning.bag_slots)
+	_hotbar = Hotbar.new(_inventory)
+	_bag.area_changed.connect(_on_bag_area_changed)
+	_bag.drop_pressed.connect(_on_drop_pressed)
+	_drop_dialog.opened_changed.connect(_on_drop_dialog_opened_changed)
+	_drop_dialog.chosen.connect(_on_drop_chosen)
+	_bag.setup(_inventory, _hotbar)
+	if piles != null:
+		piles.watch(player, _inventory)
+		piles.did_not_fit.connect(_bag.tell.bind("Bag is full"))
+
+
+## The hotbar also shows on the touch page, so the player sees which place is taken.
+func _update_bag() -> void:
+	if _is_free():
+		_bag.set_mode(BagPanel.Mode.PLAY)
+	elif _is_touch_page_open or _drop_dialog.visible:
+		_bag.set_mode(BagPanel.Mode.LOOK)
+	else:
+		_bag.set_mode(BagPanel.Mode.HIDDEN)
+
+
+func _on_bag_area_changed() -> void:
+	_touch_controls.set_taken(_bag.taken())
+	_touch_controls.keep_free(_bag.closed_bar())
+
+
+func _on_drop_pressed(item: ItemKind) -> void:
+	if piles != null:
+		_drop_dialog.open(item, _inventory.total(item), not _menu.is_phone())
+
+
+func _on_drop_chosen(item: ItemKind, amount: int) -> void:
+	if not piles.drop(item, amount):
+		_bag.tell("No room here")
 
 
 # Talking with NPCs

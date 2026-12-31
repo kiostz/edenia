@@ -5,8 +5,8 @@ extends Node
 ## never the player's.
 
 const FILE: String = "user://test_settings.cfg"
-const START: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_ENTER, KEY_E]
-const JUMP_ON_J: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_J, KEY_ENTER, KEY_E]
+const START: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_ENTER, KEY_E, KEY_TAB]
+const JUMP_ON_J: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_J, KEY_ENTER, KEY_E, KEY_TAB]
 const ARROWS: Dictionary[StringName, Key] = {
 	&"move_up": KEY_UP, &"move_left": KEY_LEFT, &"move_down": KEY_DOWN, &"move_right": KEY_RIGHT,
 }
@@ -99,12 +99,14 @@ func _check_can_use() -> void:
 	_expect(GameSettings.ACTIONS.size() == START.size(), "there are %d actions" % GameSettings.ACTIONS.size())
 	var good: Array[int] = [
 		32, 65, 126, 165, 167, KEY_SHIFT, KEY_F5, KEY_TAB, KEY_BACKSPACE, KEY_KP_8, KEY_ENTER,
+		KEY_0, KEY_8, KEY_9, KEY_KP_1,
 	]
 	for key: int in good:
 		_expect(GameSettings.can_use(key as Key), "key %d is refused" % key)
 	var bad: Array[int] = [
 		0, 5, 97, 127, 200, -3, 4194304, 4194500, 8388607, 8388608, 99999999, KEY_MASK_SHIFT | KEY_W,
 		KEY_ESCAPE, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT, KEY_KP_ENTER, KEY_META, KEY_QUOTELEFT,
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7,
 	]
 	for key: int in bad:
 		_expect(not GameSettings.can_use(key as Key), "key %d is accepted" % key)
@@ -124,7 +126,7 @@ func _check_swap() -> void:
 	_changes = 0
 	_expect(_settings.set_key(&"move_up", KEY_SPACE) == &"jump", "the swap names the wrong action")
 	_expect(_changes == 1, "a swap was reported %d times" % _changes)
-	_expect_keys([KEY_SPACE, KEY_A, KEY_S, KEY_D, KEY_W, KEY_ENTER, KEY_E], "walk up on Space")
+	_expect_keys([KEY_SPACE, KEY_A, KEY_S, KEY_D, KEY_W, KEY_ENTER, KEY_E, KEY_TAB], "walk up on Space")
 	_settings.reset()
 
 
@@ -141,7 +143,7 @@ func _check_reset() -> void:
 	_settings.set_key(&"jump", KEY_J)
 	_settings.set_key(&"move_up", KEY_A)
 	_settings.set_key(&"chat", KEY_J)
-	_expect_keys([KEY_A, KEY_W, KEY_S, KEY_D, KEY_ENTER, KEY_J, KEY_E], "three changes")
+	_expect_keys([KEY_A, KEY_W, KEY_S, KEY_D, KEY_ENTER, KEY_J, KEY_E, KEY_TAB], "three changes")
 	_changes = 0
 	_settings.reset()
 	_expect_keys(START, "after Reset")
@@ -212,14 +214,21 @@ func _check_files() -> void:
 	_expect_file(HEADER + "jump=74\n", JUMP_ON_J, "only jump")
 	_expect_file(HEADER + "jump=74\nchat=74\n", JUMP_ON_J, "J twice")
 	_expect_file(HEADER + "jump=74\nfly=70\n", JUMP_ON_J, "an unknown action")
-	_expect_file(HEADER + "jump=87\n", [KEY_SPACE, KEY_A, KEY_S, KEY_D, KEY_W, KEY_ENTER, KEY_E], "jump on W")
+	_expect_file(HEADER + "jump=87\n", [KEY_SPACE, KEY_A, KEY_S, KEY_D, KEY_W, KEY_ENTER, KEY_E, KEY_TAB], "jump on W")
 	_expect_file(
 		HEADER + "jump=87\nmove_up=65\n",
-		[KEY_A, KEY_SPACE, KEY_S, KEY_D, KEY_W, KEY_ENTER, KEY_E],
+		[KEY_A, KEY_SPACE, KEY_S, KEY_D, KEY_W, KEY_ENTER, KEY_E, KEY_TAB],
 		"a chain of taken keys"
 	)
 	# A file from before `interact`, when E was free to choose.
-	_expect_file(HEADER + "jump=69\n", [KEY_W, KEY_A, KEY_S, KEY_D, KEY_E, KEY_ENTER, KEY_SPACE], "jump on E, no interact")
+	_expect_file(HEADER + "jump=69\n", [KEY_W, KEY_A, KEY_S, KEY_D, KEY_E, KEY_ENTER, KEY_SPACE, KEY_TAB], "jump on E, no interact")
+	# Files from before `bag`, when Tab and the numbers were free to choose.
+	_expect_file(
+		HEADER + "jump=4194306\n",
+		[KEY_W, KEY_A, KEY_S, KEY_D, KEY_TAB, KEY_ENTER, KEY_E, KEY_SPACE],
+		"jump on Tab, no bag"
+	)
+	_expect_file(HEADER + "jump=74\ninteract=49\n", JUMP_ON_J, "a number")
 	_settings.set_key(&"jump", KEY_K)
 	_delete_file()
 	_changes = 0
@@ -241,7 +250,7 @@ func _expect_file(text: String, keys: Array[Key], what: String) -> void:
 
 
 func _check_written() -> void:
-	var swapped: Array[Key] = [KEY_SPACE, KEY_A, KEY_S, KEY_D, KEY_W, KEY_ENTER, KEY_E]
+	var swapped: Array[Key] = [KEY_SPACE, KEY_A, KEY_S, KEY_D, KEY_W, KEY_ENTER, KEY_E, KEY_TAB]
 	_settings.set_key(&"move_up", KEY_SPACE)
 	_expect_written(swapped, "a swap")
 	_settings.use_file(FILE)

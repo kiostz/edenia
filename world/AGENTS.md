@@ -97,6 +97,6 @@ Load test on the desktop PC, time per frame, median of two runs each:
 | All changed per frame | 1.05 to 1.09 ms | 2.17 to 2.58 ms |
 | Memory | 88.5 MB | 91.2 MB |
 
-Map size costs nothing measurable here. Many objects changing in one frame break first, as when a map arrives: spread them over frames once a batch takes too much of the frame-time budget (NOT SET). Split the map into pieces before a few hundred thousand squares. Each climbable height uses one of Godot's 32 collision layers, and at most 7 heights fit below 32. Phones: NOT MEASURED.
+Map size costs nothing measurable here. Many objects changing in one frame break first, as when a map arrives: spread them over frames once a batch takes too much of the frame-time budget (`.claude/rules/performance.md`). Split the map into pieces before a few hundred thousand squares. Each climbable height uses one of Godot's 32 collision layers, and at most 7 heights fit below 32. Phones: NOT MEASURED.
 
 Two touch controls, without `_process`. The right thumb's reach runs out first: at 150% a button is 144 pixels wide, so only one fits in the corner. With a third, let the joystick's area give way to each button in turn, and compare a dragged one with all others.

@@ -14,7 +14,7 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 - Budgets (frame time, memory, build size): the table in `.claude/rules/performance.md`.
 - Hard to undo, so decided in an ADR (`docs/adr/`) before building: save format, scene and autoload structure, renderer, physics engine, input map.
 - Gameplay formulas and state machines get boundary tests.
-- Low-end run on a Mac for every slice: `--rendering-method mobile`, `--frame-delay <ms>`, `--single-threaded-scene`, a phone-sized `--resolution`, `--max-fps`. A run on a real phone (heat included) closes each milestone.
+- Low-end run on a Mac for every slice: `--rendering-method gl_compatibility` (what phones run), `--frame-delay <ms>`, `--single-threaded-scene`, a phone-sized `--resolution`, `--max-fps`. A run on a real phone (heat included) closes each milestone.
 
 ## Folder layout
 
@@ -25,7 +25,7 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 - `tools/`: scripts that check the project (`smoke.gd`, `check_rules.gd`); nothing in the game uses them.
 - snake_case for folder and file names; PascalCase for node names and `class_name`.
 - `docs/`: only what every teammate needs to know about the code, such as ADRs (`docs/index.md`). No plans, specs, task files or mockups: each developer keeps their own outside the repo. Godot skips it (`.gdignore`).
-- `<feature>/AGENTS.md`: the feature's page; read it before changing the feature. About one screen, with these headings: Files, How it works, Used by other features, Decisions, Scaling, More (links to its ADRs and related pages; left out when there are none); `player/AGENTS.md` is the example. A change to the feature updates its page in the same commit. `<feature>/CLAUDE.md` holds only `@AGENTS.md`, so Claude Code loads the page when it opens a file there.
+- `<feature>/AGENTS.md`: the feature's page; read it before changing the feature. It has these headings: Files, How it works, Used by other features, Decisions, Scaling, More (links to its ADRs and related pages; left out when there are none); `player/AGENTS.md` is the example. A change to the feature updates its page in the same commit. `<feature>/CLAUDE.md` holds only `@AGENTS.md`, so Claude Code loads the page when it opens a file there.
 - A feature with files in two folders keeps its page in its main one; the other folder's page links to it.
 - Version control: commit `.import` and `.uid` files; never commit `.godot/`.
 

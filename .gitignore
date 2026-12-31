@@ -7,3 +7,10 @@
 /addons/local_ai/android/
 /addons/local_ai/local_ai.gdextension
 /addons/local_ai/local_ai.gdextension.uid
+
+# Planning stays with each developer, outside the repo
+/docs/plan.md
+/docs/backlog.md
+/docs/specs/
+/docs/tasks/
+/docs/mockups/

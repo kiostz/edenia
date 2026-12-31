@@ -33,7 +33,7 @@ What the player can change in the menu, for the whole game, and the file that re
 
 ## Decisions
 
-- Own file and one autoload, apart from any game save ([0005](../docs/adr/0005-settings-file-and-autoload.md)). Cost if wrong: move eleven numbers. (2026-12-29)
+- Own file and one autoload, apart from any game save ([0005](../docs/adr/0005-settings-file-and-autoload.md)). Cost if wrong: move twelve numbers. (2026-12-29)
 - A key that is already used swaps, so no action is ever without a key. Cost if wrong: one rule. (2026-12-29)
 - Refused: Esc, the arrow keys, keypad Enter, the Windows or Command key, and the key that shows collision outlines. Cost if wrong: one list. (2026-12-29)
 - Keys are kept by their place, so WASD stays in one spot on every keyboard. Cost if wrong: a new file version. (2026-12-29)
@@ -45,7 +45,7 @@ What the player can change in the menu, for the whole game, and the file that re
 
 ## Scaling
 
-Eleven numbers in one small file, written only when the player changes something. Nothing runs per frame. The page is what runs out of room first ([ui](../ui/AGENTS.md)).
+Up to twelve numbers in one small file, written only when the player changes something. Nothing runs per frame. The page is what runs out of room first ([ui](../ui/AGENTS.md)).
 
 ## More
 

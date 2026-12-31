@@ -4,13 +4,18 @@ extends Node
 ## to each replier. What it reports is text to show, nothing else.
 
 ## A question can be asked: after getting ready, and after each reply or summary.
+@warning_ignore("unused_signal")
 signal became_ready
 ## More of the reply. Only for showing it early: `replied` brings the final text.
+@warning_ignore("unused_signal")
 signal words_written(words: String)
+@warning_ignore("unused_signal")
 signal replied(text: String, numbers: Dictionary)
 ## The replier can't go on. What was asked gets no reply.
+@warning_ignore("unused_signal")
 signal failed(reason: String)
 ## The summary that `summarize()` asked for. Empty if nothing came of it.
+@warning_ignore("unused_signal")
 signal summarized(text: String)
 
 

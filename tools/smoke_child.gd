@@ -2,7 +2,7 @@ extends SceneTree
 ## Runs one check for smoke.gd, which reads the result from this process's log: `load` loads
 ## every script, scene and resource; a scene's path runs that test.
 
-const Smoke: GDScript = preload("res://tools/smoke.gd")
+const Smoke := preload("res://tools/smoke.gd")
 ## A load test only has to start: its full run needs a window.
 const LOAD_TEST_FRAMES: int = 120
 ## Seconds past the limit after which a check ends itself: smoke.gd was stopped and can't.

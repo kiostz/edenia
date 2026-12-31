@@ -38,22 +38,6 @@ var _own_mode: VirtualJoystick.VisibilityMode
 @onready var _mover: TouchMover = $Mover
 
 
-func _ready() -> void:
-	_jump_button.shape = _jump_shape
-	_jump_button.shape_centered = false
-	_mover.pressed.connect(_on_mover_pressed)
-	_mover.dragged.connect(_on_mover_dragged)
-	_mover.released.connect(_on_mover_released)
-	_settings.changed.connect(place)
-	get_viewport().size_changed.connect(place)
-	place()
-
-
-func _exit_tree() -> void:
-	_settings.changed.disconnect(place)
-	get_viewport().size_changed.disconnect(place)
-
-
 ## Where a thumb starts the joystick. It reaches the screen's edges, also beside a notch.
 static func joystick_area(numbers: TouchTuning, view: Vector2, insets: Vector4) -> Rect2:
 	var top: float = numbers.area_top - insets.w
@@ -89,7 +73,8 @@ static func square(middle: Vector2, side: float) -> Rect2:
 
 ## The point in the view that a place from the settings means.
 static func middle_of(saved: Vector2i, view: Vector2) -> Vector2:
-	return Vector2(saved.x if saved.x > 0 else view.x + saved.x, view.y - saved.y)
+	var from_left: float = float(saved.x) if saved.x > 0 else view.x + saved.x
+	return Vector2(from_left, view.y - saved.y)
 
 
 ## The other way round, in whole pixels, from the nearest side edge and the bottom.
@@ -136,6 +121,22 @@ static func area_beside(area: Rect2, button: Rect2, middle: Vector2) -> Rect2:
 			best = part
 			best_holds = holds
 	return best
+
+
+func _ready() -> void:
+	_jump_button.shape = _jump_shape
+	_jump_button.shape_centered = false
+	_mover.pressed.connect(_on_mover_pressed)
+	_mover.dragged.connect(_on_mover_dragged)
+	_mover.released.connect(_on_mover_released)
+	_settings.changed.connect(place)
+	get_viewport().size_changed.connect(place)
+	place()
+
+
+func _exit_tree() -> void:
+	_settings.changed.disconnect(place)
+	get_viewport().size_changed.disconnect(place)
 
 
 ## Sizes and places both controls again, from the settings, the view and its safe area. A

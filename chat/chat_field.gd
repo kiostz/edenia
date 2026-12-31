@@ -55,6 +55,15 @@ var _space: float = INF
 )
 
 
+## Top of the row in a view of `view_height` pixels. `keyboard` is in window pixels, and
+## `view_scale` is how many of those one game pixel takes.
+static func row_top(view_height: float, keyboard: float, view_scale: float) -> float:
+	var gap: float = EDGE_GAP
+	if keyboard > 0.0:
+		gap = keyboard / view_scale + KEYBOARD_GAP
+	return maxf(0.0, view_height - ROW_HEIGHT - gap)
+
+
 func _ready() -> void:
 	_field.max_length = tuning.max_length
 	_typing.hide()
@@ -65,15 +74,6 @@ func _ready() -> void:
 	_send_button.pressed.connect(_send)
 	_end_button.pressed.connect(_close)
 	_show_talk(false)
-
-
-## Top of the row in a view of `view_height` pixels. `keyboard` is in window pixels, and
-## `view_scale` is how many of those one game pixel takes.
-static func row_top(view_height: float, keyboard: float, view_scale: float) -> float:
-	var gap: float = EDGE_GAP
-	if keyboard > 0.0:
-		gap = keyboard / view_scale + KEYBOARD_GAP
-	return maxf(0.0, view_height - ROW_HEIGHT - gap)
 
 
 func _process(_delta: float) -> void:

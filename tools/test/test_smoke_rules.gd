@@ -2,7 +2,7 @@ extends Node
 ## Automatic checks of how many tests smoke runs at once, for any computer, and of how it
 ## reads macOS's `top`. A wrong result is a push_error(), which `smoke` catches.
 
-const Smoke: GDScript = preload("res://tools/smoke.gd")
+const Smoke := preload("res://tools/smoke.gd")
 const GB: int = 1_000_000_000
 
 var _checks: int = 0

@@ -94,7 +94,8 @@ func start(
 		if not is_installed():
 			failed.emit("The AI add-on is not installed")
 			return
-		use_engine(ClassDB.instantiate(ENGINE_CLASS) as Node)
+		var engine: Node = ClassDB.instantiate(ENGINE_CLASS)
+		use_engine(engine)
 	var path: String = find_model(tuning, model_file)
 	if path.is_empty():
 		failed.emit("The model file is missing: %s" % ProjectSettings.globalize_path(tuning.model_folder.path_join(model_file)))

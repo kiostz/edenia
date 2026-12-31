@@ -47,6 +47,7 @@ func _ready() -> void:
 	_talk.use_replier(_ai)
 	_chat.message_posted.connect(func(_id: int, text: String) -> void: _posted.append(text))
 	_chat.talk_ended.connect(func() -> void: _ended[0] += 1)
+	@warning_ignore("missing_await")
 	_run()
 
 
@@ -67,7 +68,7 @@ func _run() -> void:
 	await _check_chat_beside()
 	await _check_talk()
 	await _check_ends()
-	await _check_label()
+	_check_label()
 	await _check_blocks()
 	await _check_bubble()
 	await _check_close_level()

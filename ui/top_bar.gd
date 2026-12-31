@@ -44,6 +44,19 @@ var _on_button: bool = false
 @onready var _chat_button: Button = $Bar/Buttons/ChatButton
 
 
+## True once a pointer has moved far enough to be dragging instead of tapping.
+static func is_drag(distance: Vector2, limit: float) -> bool:
+	return distance.length() >= limit
+
+
+## The part of the `wanted` panel height that fits between the top inset and `lowest`,
+## with the bar below it.
+static func shown_height(
+	wanted: float, lowest: float, inset_top: float, bar_height: float
+) -> float:
+	return clampf(wanted, 0.0, maxf(0.0, lowest - inset_top - bar_height))
+
+
 func _ready() -> void:
 	_remembered = tuning.first_height
 	_bar.offset_bottom = tuning.bar_height
@@ -61,19 +74,6 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		_cancel()
-
-
-## True once a pointer has moved far enough to be dragging instead of tapping.
-static func is_drag(distance: Vector2, limit: float) -> bool:
-	return distance.length() >= limit
-
-
-## The part of the `wanted` panel height that fits between the top inset and `lowest`,
-## with the bar below it.
-static func shown_height(
-	wanted: float, lowest: float, inset_top: float, bar_height: float
-) -> float:
-	return clampf(wanted, 0.0, maxf(0.0, lowest - inset_top - bar_height))
 
 
 ## Keeps the bar's bottom edge at or above `lowest`. INF means no limit.

@@ -45,6 +45,7 @@ func _ready() -> void:
 	_check_is_drag()
 	_check_shown_height()
 	_check_insets()
+	@warning_ignore("missing_await")
 	_run()
 
 

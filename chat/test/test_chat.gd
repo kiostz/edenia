@@ -54,6 +54,7 @@ func _ready() -> void:
 	_check_strength()
 	_check_kept_inside()
 	_check_row_top()
+	@warning_ignore("missing_await")
 	_run()
 
 
@@ -525,7 +526,8 @@ func _check_stack() -> void:
 		await _say(text)
 	_expect(_texts() == (["one", "two two two", "three"] as Array[String]), "newest at the bottom, got %s" % [_texts()])
 	_expect_whole("three messages")
-	_expect(_tail_rect().get_center().y > _boxes().back().get_global_rect().end.y - 4.0, "the tail hangs from the newest")
+	var newest: PanelContainer = _boxes().back()
+	_expect(_tail_rect().get_center().y > newest.get_global_rect().end.y - 4.0, "the tail hangs from the newest")
 	await _say("four")
 	_expect(_texts() == (["two two two", "three", "four"] as Array[String]), "a fourth pushes out the oldest, got %s" % [_texts()])
 	# Two in the same frame.

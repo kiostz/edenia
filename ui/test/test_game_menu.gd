@@ -50,6 +50,7 @@ func _ready() -> void:
 	_joystick.visibility_mode = VirtualJoystick.VISIBILITY_ALWAYS
 	_menu.opened_changed.connect(func(open: bool) -> void: _opened.append(open))
 	_chat.message_posted.connect(func(_sender_id: int, _text: String) -> void: _posted += 1)
+	@warning_ignore("missing_await")
 	_run()
 
 

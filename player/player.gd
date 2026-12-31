@@ -47,6 +47,11 @@ var _controls_back_at: int = -JUMP_WAIT - 1
 @onready var _bubble_ground_y: float = _bubble.position.y
 
 
+## Index of the direction nearest to `input`: 0 is east, 2 south, 4 west, 6 north.
+static func direction_index(input: Vector2) -> int:
+	return wrapi(roundi(input.angle() / DIRECTION_STEP), 0, 8)
+
+
 func _ready() -> void:
 	motion = JumpMotion.new(tuning.jump_height, tuning.jump_time)
 	# Stretch the animation to the tuned jump time.
@@ -128,11 +133,6 @@ func set_controls_enabled(enabled: bool) -> void:
 	if enabled and not _controls_enabled:
 		_controls_back_at = Engine.get_physics_frames()
 	_controls_enabled = enabled
-
-
-## Index of the direction nearest to `input`: 0 is east, 2 south, 4 west, 6 north.
-static func direction_index(input: Vector2) -> int:
-	return wrapi(roundi(input.angle() / DIRECTION_STEP), 0, 8)
 
 
 ## Height of the highest object under the drawn feet that isn't above them, or 0 for the

@@ -7,9 +7,12 @@ paths:
 
 From Godot 4.8's GDScript style guide, static typing, scene organization, autoloads and resources pages (docs.godotengine.org/en/4.8).
 
+`tools/check_rules.gd` checks what this file marks **(checked)**: Claude Code runs it after each edit of a `.gd` file, and smoke runs it on every file. A hit is fixed, not worked around. `@warning_ignore("<name>")` on the line above is only for a warning that is wrong there.
+
 ## Static types everywhere
 
-- Type every variable, parameter and return: `var speed: float = 4.0`, `func hit(amount: int) -> void:`. Untyped code fails the parse check (`untyped_declaration` is Error in `project.godot`).
+- Type every variable, parameter and return: `var speed: float = 4.0`, `func hit(amount: int) -> void:` **(checked)**.
+- Godot's warnings are errors, set in `project.godot` **(checked)**: unused code, whole-number division, a forgotten `await`, a function or property that the declared type doesn't have. Give a value its real type (`Player`, not `Node2D`) before using it.
 - `:=` only when the right side names the type: `var dir := Vector2.ZERO`, `var timer := Timer.new()`. Otherwise write the type.
 - Typed collections: `Array[Enemy]`, `Dictionary[StringName, int]`.
 - `get_node()` / `$Path` results get an explicit type or a cast: `@onready var sprite: Sprite2D = $Sprite2D`.
@@ -17,10 +20,15 @@ From Godot 4.8's GDScript style guide, static typing, scene organization, autolo
 
 ## Naming and order
 
-- snake_case for files, functions, variables and signals; PascalCase for `class_name`, nodes and enum names; CONSTANT_CASE for constants and enum members; `_` prefix for private members and virtual overrides.
+- snake_case for files, functions, variables and signals; PascalCase for `class_name`, enum names and preloaded scripts; CONSTANT_CASE for constants and enum members **(checked)**. PascalCase for nodes; `_` prefix for private members and virtual overrides.
 - Signals in the past tense: `health_changed`, `door_opened`.
 - Tabs for indentation.
-- Order in a script: `@tool`/`@icon`, `class_name`, `extends`, doc comment, signals, enums, constants, static variables, `@export` variables, other variables, `@onready` variables, `_static_init()`, static methods, virtual overrides (`_init`, `_enter_tree`, `_ready`, `_process`, `_physics_process`, others), overridden custom methods, other methods, inner classes. Public before private within each group.
+- Order in a script **(checked**, from signals to other methods**)**: `@tool`/`@icon`, `class_name`, `extends`, doc comment, signals, enums, constants, static variables, `@export` variables, other variables, `@onready` variables, `_static_init()`, static methods, virtual overrides (`_init`, `_enter_tree`, `_ready`, `_process`, `_physics_process`, others), overridden custom methods, other methods, inner classes. Public before private within each group.
+
+## Comments
+
+- Only a reason the code can't show: a workaround, an engine quirk, a limit. Never what the code does.
+- Never a task, spec or slice number **(checked)**; write the reason itself. A decision record's number is fine.
 
 ## Signals up, calls down
 
@@ -34,7 +42,7 @@ From Godot 4.8's GDScript style guide, static typing, scene organization, autolo
 - An autoload only for a system that owns its own data and doesn't change other systems' data (save, audio bus, scene change).
 - Shared helpers are `static func` on a `class_name` script, not an autoload.
 - A new autoload changes the autoload structure, which is hard to undo: it needs an ADR first.
-- Reach an autoload through a typed reference, `@onready var _settings: GameSettings = get_node(^"/root/Settings")`, never by its bare name: the parse check doesn't know autoloads and fails.
+- Reach an autoload through a typed reference, `@onready var _settings: GameSettings = get_node(^"/root/Settings")`, never by its bare name **(checked)**.
 
 ## Tuning values in `Resource` files
 

@@ -39,12 +39,13 @@ func _ready() -> void:
 	# Headless frames can run faster than physics ticks; keep them one to one.
 	Engine.max_fps = Engine.physics_ticks_per_second
 	_player.set_physics_process(false)
-	_hud.covered_top_changed.connect(func(_height: float) -> void: _covered_sent += 1)
+	_hud.covered_top_changed.connect(func(_covered: float) -> void: _covered_sent += 1)
 	var circle: CircleShape2D = CircleShape2D.new()
 	circle.radius = RADIUS
 	_circle_query.shape = circle
 	_circle_query.collision_mask = 31
 	_circle_query.exclude = [_player.get_rid()]
+	@warning_ignore("missing_await")
 	_run()
 
 
@@ -190,6 +191,7 @@ func _check_whole_sheet() -> void:
 				for y: int in size.y:
 					on_map[tile + Vector2i(x, y)] = true
 	var sheet: Image = _source.texture.get_image()
+	@warning_ignore("integer_division")
 	var squares: Vector2i = sheet.get_size() / 16
 	var visible_cells: int = 0
 	for x: int in squares.x:

@@ -21,7 +21,7 @@ One line per rule, each from an Accepted decision record in `docs/adr/`. The rec
 - Save numbers and words in the settings file, never Godot objects; check every value read from it (0005).
 - Everything a player uses by standing near it shares `interact`; don't add an action per object type (0007).
 - `interact` acts on the nearest thing in range, and the screen shows what that is before it is pressed (0007).
-- Only the AI replier may name `LocalAi`; everything else talks to the replier, and the game must start and play without the add-on or the model (0008, 0009).
+- Only the AI replier may name `LocalAi` (checked by `tools/check_rules.gd`); everything else talks to the replier, and the game must start and play without the add-on or the model (0008, 0009).
 - C++ only in `addons/local_ai/`, and only what GDScript can't do: running the model. Cutting, checking and showing text stays in GDScript (0009).
 - Never read the player's text or the model's reply as the model's own marks (0009).
 - AI text is only ever shown: never run it, never read it as a command or formatting, and never let it change game state (0008).

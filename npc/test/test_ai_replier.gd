@@ -309,8 +309,10 @@ func _check_open_talk() -> void:
 		_expect(first.contains("Likes caves.") and first.contains("question 0"), "question %d: the summary isn't in front" % i)
 		_engine.answer("Reply.")
 	_replier.ask("last")
-	_expect(_engine.messages.size() == 10 and _engine.messages[1]["text"].contains("Likes caves."), "the summary went with the oldest exchanges")
-	_expect(not _replier.messages()[0]["text"].contains("Likes caves."), "the summary is stored in the talk")
+	var front: String = _engine.messages[1]["text"]
+	_expect(_engine.messages.size() == 10 and front.contains("Likes caves."), "the summary went with the oldest exchanges")
+	var oldest: String = _replier.messages()[0]["text"]
+	_expect(not oldest.contains("Likes caves."), "the summary is stored in the talk")
 	_reply = ""
 	_replier.cancel()
 	_engine.answer("late")

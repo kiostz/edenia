@@ -36,6 +36,7 @@ func _ready() -> void:
 	_joystick.visibility_mode = VirtualJoystick.VISIBILITY_ALWAYS
 	_check_known_places()
 	_check_all_places()
+	@warning_ignore("missing_await")
 	_run()
 
 

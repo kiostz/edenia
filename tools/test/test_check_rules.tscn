@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dr657hw3jpmki"]
+
+[ext_resource type="Script" uid="uid://wef3foncuuxh" path="res://tools/test/test_check_rules.gd" id="1_rules"]
+
+[node name="TestCheckRules" type="Node" unique_id=355313279]
+script = ExtResource("1_rules")

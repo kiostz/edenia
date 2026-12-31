@@ -56,6 +56,16 @@ var _to_keep: Npc
 var _summing: Npc
 
 
+## `line` without a last word that may still grow. `raw` tells whether a space follows it.
+static func _whole_words(line: String, raw: String) -> String:
+	if raw.is_empty() or raw[-1] == " " or raw[-1] == "\n":
+		return line
+	var length: int = line.length()
+	while length > 0 and line[length - 1] != " ":
+		length -= 1
+	return line.left(length).strip_edges()
+
+
 func _ready() -> void:
 	set_process(false)
 	add_child(_written)
@@ -294,13 +304,3 @@ func _forget_question() -> void:
 	_raw = ""
 	_shown = ""
 	set_process(false)
-
-
-## `line` without a last word that may still grow. `raw` tells whether a space follows it.
-static func _whole_words(line: String, raw: String) -> String:
-	if raw.is_empty() or raw[-1] == " " or raw[-1] == "\n":
-		return line
-	var end: int = line.length()
-	while end > 0 and line[end - 1] != " ":
-		end -= 1
-	return line.left(end).strip_edges()

@@ -1,11 +1,13 @@
 extends SceneTree
-## smoke: imports the project, loads every file, then runs every test_*.tscn, without a window.
+## smoke: imports the project, loads every file, checks our GDScript rules, then runs every
+## test_*.tscn, without a window.
 ## Each check is a Godot process of its own with a time limit, so a crash or a hang takes down
 ## one check, not the run. The command is in AGENTS.md. Checked on macOS and Windows.
 ##
 ## Name no project class here: on a fresh clone they are unknown until the import has run.
 
 const CHILD: String = "res://tools/smoke_child.gd"
+const RULES: String = "res://tools/check_rules.gd"
 const SKIPPED_FOLDERS: Array[String] = ["res://addons", "res://docs"]
 const IMPORT_LIMIT: float = 120.0
 const CHECK_LIMIT: float = 30.0
@@ -23,7 +25,8 @@ var _waiting: Array[Check] = []
 var _running: Array[Check] = []
 var _failed: Array[String] = []
 var _count: int = 0
-var _error_line: RegEx = RegEx.create_from_string("(?m)^[A-Z ]*ERROR: ")
+## Warnings count too: Godot reports leaked objects and broken animation tracks as warnings.
+var _problem_line: RegEx = RegEx.create_from_string("(?m)^([A-Z ]*ERROR|WARNING): ")
 
 
 ## How many checks to run at once: what the idle processor and the free RAM allow, never below 1.
@@ -64,6 +67,7 @@ func _initialize() -> void:
 			OS.get_processor_count(), _read_idle_share(), OS.get_memory_info()["available"])
 	_add_check("import", "import", ["--import"], IMPORT_LIMIT)
 	_add_check("load", "load", ["--script", CHILD, "--", "load"], CHECK_LIMIT)
+	_add_check("rules", "rules", ["--script", RULES, "--", "all"], CHECK_LIMIT)
 	for path: String in find_files("res://", ["tscn"]):
 		if path.get_file().begins_with("test_"):
 			var folder: String = path.trim_prefix("res://").get_basename().replace("/", "-")
@@ -140,16 +144,20 @@ func _report(check: Check, reason: String) -> void:
 	var text: String = FileAccess.get_file_as_string(check.log_path())
 	if text.is_empty() and reason.is_empty():
 		reason = "no log"
-	var passed: bool = reason.is_empty() and _error_line.search(text) == null
+	# Leaked objects are reported after the log is closed.
+	for line: String in check.error_text.get_string_from_utf8().split("\n"):
+		if line.strip_edges() not in text:
+			text += "\n" + line
+	var passed: bool = reason.is_empty() and _problem_line.search(text) == null
 	var block: Array[String] = [
 			"%s  %s  %.1f s" % ["PASS" if passed else "FAIL", check.name, check.seconds()]]
 	if not reason.is_empty():
 		block[0] += "  " + reason
-	var errors_only: bool = check.name in ["import", "load"]
+	var problems_only: bool = check.name in ["import", "load", "rules"]
 	for line: String in text.split("\n"):
 		if line.strip_edges().is_empty() or line.begins_with("Godot Engine v"):
 			continue
-		if not errors_only or _error_line.search(line) != null:
+		if not problems_only or _problem_line.search(line) != null:
 			block.append("    " + line)
 	print("\n".join(block))
 	if not passed:
@@ -175,6 +183,8 @@ class Check:
 	var started: int = 0
 	var pid: int = -1
 	var pipes: Array[FileAccess] = []
+	## What it wrote to its error output.
+	var error_text: PackedByteArray = PackedByteArray()
 
 	func log_path() -> String:
 		return folder.path_join("log.txt")
@@ -182,8 +192,11 @@ class Check:
 	func seconds() -> float:
 		return (Time.get_ticks_msec() - started) / 1000.0
 
-	## Empties the pipes: a full one would block the process. The text itself is in the log.
+	## Empties the pipes: a full one would block the process. Most of the text is in the log.
 	func drain() -> void:
 		for pipe: FileAccess in pipes:
-			while not pipe.get_buffer(65536).is_empty():
-				pass
+			var part: PackedByteArray = pipe.get_buffer(65536)
+			while not part.is_empty():
+				if pipe == pipes[1]:
+					error_text.append_array(part)
+				part = pipe.get_buffer(65536)

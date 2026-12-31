@@ -59,6 +59,7 @@ func _ready() -> void:
 	_menu.set_phone(true)
 	_menu.opened_changed.connect(func(open: bool) -> void: _reported.append("menu %s" % open))
 	_menu.touch_page_changed.connect(func(open: bool) -> void: _reported.append("page %s" % open))
+	@warning_ignore("missing_await")
 	_run()
 
 

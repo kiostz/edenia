@@ -46,6 +46,7 @@ func _ready() -> void:
 	for row: Node in _page.get_node(^"Scroll/Rows").get_children():
 		_boxes.append(row.get_child(1) as Button)
 	_chat.message_posted.connect(func(_id: int, text: String) -> void: _posted.append(text))
+	@warning_ignore("missing_await")
 	_run()
 
 

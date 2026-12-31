@@ -47,6 +47,7 @@ func _ready() -> void:
 	_check_places()
 	_check_known_places()
 	_check_all_places()
+	@warning_ignore("missing_await")
 	_run()
 
 
@@ -182,6 +183,7 @@ func _first_wrong(view: Vector2, insets: Vector4, factor: float) -> String:
 	)
 	var screen: Rect2 = Rect2(Vector2.ZERO, view).grow(0.01)
 	for a: int in 63:
+		@warning_ignore("integer_division")
 		var middle: Vector2 = view * Vector2(a % 9, a / 9) / Vector2(8.0, 6.0)
 		middle = TouchControls.keep_in(TUNING, middle, ring, view, insets)
 		if not free.encloses(TouchControls.square(middle, ring)):
@@ -190,6 +192,7 @@ func _first_wrong(view: Vector2, insets: Vector4, factor: float) -> String:
 		if again.distance_to(middle) > 0.75:
 			return "the ring at %s comes back at %s" % [middle, again]
 		for b: int in 63:
+			@warning_ignore("integer_division")
 			var at: Vector2 = view * Vector2(b % 9, b / 9) / Vector2(8.0, 6.0) + Vector2(31.0, 17.0)
 			var button: Rect2 = TouchControls.square(TouchControls.keep_in(TUNING, at, side, view, insets), side)
 			var area: Rect2 = _area(view, insets, middle, button)

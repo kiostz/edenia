@@ -20,14 +20,6 @@ var _target: Npc
 @onready var _text: Label = $Box/Text
 
 
-func _ready() -> void:
-	_box.hide()
-	_box.custom_minimum_size = tuning.button_size
-	_text.add_theme_font_size_override(&"font_size", tuning.button_text_size)
-	_box.gui_input.connect(_on_box_gui_input)
-	set_process(false)
-
-
 ## The one nearest to `at`, at most `reach` away, or null.
 static func nearest(at: Vector2, npcs: Array[Npc], reach: float) -> Npc:
 	var found: Npc = null
@@ -38,6 +30,14 @@ static func nearest(at: Vector2, npcs: Array[Npc], reach: float) -> Npc:
 			found = npc
 			least = distance
 	return found
+
+
+func _ready() -> void:
+	_box.hide()
+	_box.custom_minimum_size = tuning.button_size
+	_text.add_theme_font_size_override(&"font_size", tuning.button_text_size)
+	_box.gui_input.connect(_on_box_gui_input)
+	set_process(false)
 
 
 func _process(_delta: float) -> void:

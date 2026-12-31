@@ -47,6 +47,20 @@ var _held: Message
 @onready var _tail_size: Vector2 = _tail.get_rect().size
 
 
+## 1 up to and including `time`, then evenly down to 0 at `time + fade`.
+static func strength(age: float, time: float, fade: float) -> float:
+	if age <= time:
+		return 1.0
+	if age >= time + fade:
+		return 0.0
+	return 1.0 - (age - time) / fade
+
+
+## The position nearest to `wanted` where all of it is on the `screen`.
+static func kept_inside(wanted: Rect2, screen: Rect2) -> Vector2:
+	return wanted.position.min(screen.end - wanted.size).max(screen.position)
+
+
 func _ready() -> void:
 	_box.hide()
 	($Box/Text as Label).add_theme_font_size_override(&"font_size", tuning.bubble_text_size)
@@ -62,20 +76,6 @@ func _ready() -> void:
 	move_child(_tail, -1)
 	hide()
 	set_process(false)
-
-
-## 1 up to and including `time`, then evenly down to 0 at `time + fade`.
-static func strength(age: float, time: float, fade: float) -> float:
-	if age <= time:
-		return 1.0
-	if age >= time + fade:
-		return 0.0
-	return 1.0 - (age - time) / fade
-
-
-## The position nearest to `wanted` where all of it is on the `screen`.
-static func kept_inside(wanted: Rect2, screen: Rect2) -> Vector2:
-	return wanted.position.min(screen.end - wanted.size).max(screen.position)
 
 
 func _process(delta: float) -> void:

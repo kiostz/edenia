@@ -19,10 +19,10 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 ## Folder layout
 
 - Grouped by feature: `<feature>/` holds that feature's scenes, scripts, `Resource` files and tests (for example `player/`, `combat/`, `ui/`). Code moves to a shared folder only once two features need it.
-- `<feature>/test/`: that feature's automatic checks and load tests, named `test_<what>.tscn` (`test_load_<what>.tscn` for load tests). People don't open these. Smoke finds them by name and fails one that prints an error. A check calls `push_error()` for a wrong result and sets `_finished = true` on its root node at the end; smoke stops a load test after 120 frames.
+- `<feature>/test/`: that feature's automatic checks and load tests, named `test_<what>.tscn` (`test_load_<what>.tscn` for load tests). People don't open these. Smoke finds them by name and fails one that prints an error or a warning. A check calls `push_error()` for a wrong result and sets `_finished = true` on its root node at the end; smoke stops a load test after 120 frames.
 - `testplay_<what>.tscn`, in a feature's folder: a map a person opens to try the game by hand.
 - Third-party code and our C++ add-on in `addons/`.
-- `tools/`: scripts that check the project (`smoke.gd`); nothing in the game uses them.
+- `tools/`: scripts that check the project (`smoke.gd`, `check_rules.gd`); nothing in the game uses them.
 - snake_case for folder and file names; PascalCase for node names and `class_name`.
 - `docs/`: game specs, ADRs, the game's plan and backlog (`docs/index.md`). Godot skips it (`.gdignore`).
 - `<feature>/AGENTS.md`: the feature's page; read it before changing the feature. About one screen, with these headings: Files, How it works, Used by other features, Decisions, Scaling, More (links to its spec, ADRs and tasks); `player/AGENTS.md` is the example. A change to the feature updates its page in the same commit. `<feature>/CLAUDE.md` holds only `@AGENTS.md`, so Claude Code loads the page when it opens a file there.
@@ -35,8 +35,10 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 
 - Parse check one script: `"$GODOT" --headless --path edenia --check-only --script res://<path>.gd`. Clean: only the version line. Bad: `SCRIPT ERROR: Parse Error: …`. The exit code is 0 either way, so read the output.
 - Import everything (after any hand edit of `.tscn`, `.tres`, `.uid` or `project.godot`): `"$GODOT" --headless --path edenia --import`, then read the output for `ERROR`.
-- Untyped code is an error: `project.godot` sets `debug/gdscript/warnings/untyped_declaration` to Error, so the parse check fails on it (`addons/` excluded).
-- Smoke (import, load every file, run every `test_*.tscn`, no window): `"$GODOT" --headless --path edenia --script res://tools/smoke.gd`. Clean: the last line starts with `smoke: pass` and the exit code is 0. Bad: `smoke: FAIL`, exit code 1, with everything each test printed above it; no last line is a FAIL too. Checked on macOS and Windows; not on Linux.
+- GDScript warnings are errors (`debug/gdscript/warnings/` in `project.godot`; `addons/` excluded): a script with an unused variable doesn't run, in the editor either. Put `_` before a name that is unused on purpose.
+- Code rules, every file: `"$GODOT" --headless --path edenia --script res://tools/check_rules.gd -- all`. Clean: `check_rules: clean`, exit code 0. Smoke runs it too.
+- Code rules after each edit in Claude Code: the hook in `.claude/settings.json` runs `tools/check_edited.sh`. It uses the `GODOT` environment variable, or the macOS path above when that isn't set; on Windows set it, and have Git Bash. Checked on macOS only so far.
+- Smoke (import, load every file, check the code rules, run every `test_*.tscn`, no window): `"$GODOT" --headless --path edenia --script res://tools/smoke.gd`. Clean: the last line starts with `smoke: pass` and the exit code is 0. Bad: `smoke: FAIL`, exit code 1, with everything each test printed above it; no last line is a FAIL too. Checked on macOS and Windows; not on Linux.
 - Exports: not set up yet.
 
 ## Rule files

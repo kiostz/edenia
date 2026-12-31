@@ -11,7 +11,7 @@ From Godot 4.8's optimization and idle/physics processing pages. Performance is 
 
 Set by [ADR 0010](../../docs/adr/0010-performance-budgets.md), which holds the why; this table is the numbers' only home, changed only by an ADR that supersedes it. Reference device: Google Play's 4 GB RAM tier. No mobile builds yet: mobile is checked by the Mac low-end run (`AGENTS.md`) until phone builds exist.
 
-Every row is NOT MEASURED until `perf-check` exists (and, for build size, a mobile export). A budget nobody measured says NOT MEASURED, never "pass".
+A budget nobody measured says NOT MEASURED, never "pass".
 
 | Budget | Desktop | Mobile | Measured how |
 |---|---|---|---|

@@ -193,7 +193,7 @@ Tuning values (in `npc/ai_tuning.tres`):
 
 ## Phone steps, ready to run
 
-Needs the first Android build (Task 09), a phone with a USB cable and USB debugging on. `PKG` is the build's package name; `adb` is in the Android SDK's `platform-tools`.
+Needs an Android build, a phone with a USB cable and USB debugging on. `PKG` is the build's package name; `adb` is in the Android SDK's `platform-tools`.
 
 1. `addons/local_ai/setup.sh android`, then import the project again.
 2. In the Android export preset: a debug build, architecture `arm64-v8a` only, minimum Android version 9 (API 28), and Compress Native Libraries on. The engine looks for its processor variants as files in a folder; without that setting they stay inside the package.
@@ -247,7 +247,7 @@ Found while measuring: stopping a reply wiped the model's memory, so the next fi
 | Load, expected count | `"$GODOT" --path edenia --position -6000,-6000 --disable-vsync res://npc/test/test_load_ai.tscn -- --count=6`: frame time on the full level at rest, then while the model writes | recorded, budget NOT SET | recorded, budget NOT SET. Small / large: at rest 0.39 / 0.32 ms median, 0.97 / 1.16 longest; writing 0.45 / 0.43, 2.22 / 1.63. First word median 0.12 / 0.19 s, longest 0.43 / 0.92 |
 | Load, 4 times | the same with `--count=24` | recorded | recorded. Writing 0.44 / 0.42 ms median, 1.42 / 1.85 longest. First word median 0.10 / 0.19 s, longest 2.0 / 2.4: the talk is read again after a drop. That breaks first |
 | Android build of the add-on | `setup.sh android` | the library is built; running it is NOT MEASURED | builds, 15 MB; running it NOT MEASURED |
-| Phone half | the steps above | the spec's limits | NOT MEASURED: needs Task 09 |
+| Phone half | the steps above | the spec's limits | NOT MEASURED: needs an Android build |
 | Feature page | read `npc/AGENTS.md` against the diff | every line is true, and its Decisions hold this task's rulings | pass |
 | Mac low-end run | needs the add-on built on the Mac | NOT MEASURED | NOT MEASURED |
 | Feel | the user talks to both on the test screen | the user says yes | |

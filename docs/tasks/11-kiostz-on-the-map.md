@@ -273,7 +273,7 @@ Added to existing checks: the seventh action, an old settings file with and with
 | Setup from the releases page | after the user has uploaded the zip | downloads, or names the page and folder | names the page and folder; the download itself waits for the upload |
 | Load, expected count | `"$GODOT" --path edenia --position -6000,-6000 --disable-vsync --fixed-fps 60 res://npc/test/test_load_npcs.tscn -- --count=1`: at rest, near, during a reply | recorded, budget NOT SET | 0.50, 0.54, 0.57 ms median on the PC; budget NOT SET |
 | Load, 4 times | the same with `--count=4` | recorded | 0.53, 0.56, 0.66 ms median |
-| Phone: field above the keyboard, Android's back, memory, heat | a real phone | NOT MEASURED until the user asks and Task 09 is done | |
+| Phone: field above the keyboard, Android's back, memory, heat | a real phone | NOT MEASURED until the user asks and there is an Android build | |
 | Feature pages | read the six pages against the diff | every line is true, and Decisions hold this task's rulings | done |
 | Mac low-end run | needs the Mac | NOT MEASURED | |
 | Feel | the user plays `world/testplay_full_level.tscn` | the user says yes | "ok for now" (2026-12-30) |

@@ -31,3 +31,20 @@ One line per rule, each from an Accepted decision record in `docs/adr/`. The rec
 - Read `bag` and `hotbar_1` to `hotbar_7` from unhandled key input, so menus and text fields get Tab and the numbers first (0011).
 - Controls that show during play take no focus, or they would use up Tab (0011).
 - The keys 1 to 7 are fixed: never offer them for another action (0011).
+- Save map, piles and all bags in one file at one moment; never write one without the others (0012).
+- Only `GameSave` reads or writes the map's save. It holds plain values, item ids and squares, never Godot objects (0012).
+- Don't call `get_var(true)` or `store_var(value, true)`: a file could then run code ([docs](https://docs.godotengine.org/en/4.8/classes/class_fileaccess.html)) (0012).
+- Check every value read from a save, and drop what is impossible. A bad save never stops the game (0012).
+- A change to the format raises its version and brings a step that reads the older one (0012).
+- Never write over the only good save: temporary file, then rename, and keep the one before (0012).
+- The host decides every change to map, piles and bags. A visitor's device asks, and shows the result when it comes (0013).
+- Playing alone goes the same way, with this device as host. Never write a second set of rules for it (0013).
+- The host checks who asks, reach, amount and free squares. Never trust a value from another device (0013).
+- Send item ids, squares and plain numbers, never nodes, paths or objects. Don't turn on `allow_object_decoding` ([docs](https://docs.godotengine.org/en/4.8/classes/class_scenemultiplayer.html)) (0013).
+- Positions go unreliable and ordered; map and bags reliable; chat reliable on a channel of its own (0013).
+- Host rules hold no input, camera or drawing (0013).
+- Only `online/` may name WebRTC, WebSocket or the Worker, and the game must start and play alone without the add-on (0013).
+- No game data goes through the Worker, and no key or secret is in the game (0013).
+- `Session` holds only the connection and who is here. It never refers to map, bags, player or interface (0014).
+- Enter and leave a map by loading the level anew, never by cleaning the old one (0014).
+- A level opened on its own still works: `Session` then says "alone" (0014).

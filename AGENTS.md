@@ -4,7 +4,7 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 
 ## The game
 
-- Engine: Godot 4.8 stable, GDScript only, except the C++ add-on that runs the AI model ([0009](docs/adr/0009-own-ai-add-on.md)). Check an API against the 4.8 docs (docs.godotengine.org/en/4.8) before using it.
+- Engine: Godot 4.8 stable, GDScript only, except the C++ add-on that runs the AI model ([0009](docs/adr/0009-own-ai-add-on.md)) and, for playing together, Godot's WebRTC add-on and a small JavaScript Worker in `online/worker/` ([0013](docs/adr/0013-player-hosted-multiplayer.md); neither is built yet). Check an API against the 4.8 docs (docs.godotengine.org/en/4.8) before using it.
 - Renderer: GL Compatibility on desktop and mobile (`renderer/rendering_method` and its `.mobile` override). 3D physics: Jolt.
 - Platforms: desktop and mobile. Every feature settles both desktop and touch controls.
 
@@ -12,6 +12,7 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 
 - Costs, in order: 1. performance (frame time on the target devices), 2. size (build size and memory while playing; the project folder doesn't count), 3. maintainability.
 - Budgets (frame time, memory, build size): the table in `.claude/rules/performance.md`.
+- The whole game on one page (layers, who owns which data, missing decisions): `docs/architecture.md`; a new feature or ADR updates it in the same change.
 - Hard to undo, so decided in an ADR (`docs/adr/`) before building: save format, scene and autoload structure, renderer, physics engine, input map.
 - Gameplay formulas and state machines get boundary tests.
 - Low-end run on a Mac for every slice: `--rendering-method gl_compatibility` (what phones run), `--frame-delay <ms>`, `--single-threaded-scene`, a phone-sized `--resolution`, `--max-fps`. A run on a real phone (heat included) closes each milestone.

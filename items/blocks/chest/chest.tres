@@ -10,6 +10,7 @@ region = Rect2(80, 32, 16, 16)
 [resource]
 script = ExtResource("1")
 tile = Vector2i(5, 2)
+also_tiles = Array[Vector2i]([Vector2i(5, 3)])
 id = &"chest"
 name = "chest"
 icon = SubResource("AtlasTexture_icon")

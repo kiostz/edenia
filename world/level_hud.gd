@@ -1,8 +1,9 @@
 class_name LevelHud
 extends Node
 ## The on-screen controls of a level: top bar, menu, chat, touch controls, bag and talking
-## with NPCs. Connects them to each other, to the player, the piles and the NPCs. A level gives it the player and stands it below the
-## player in the scene, so the player is ready first.
+## with NPCs. Connects them to each other, to the player, the piles, the blocks and the NPCs.
+## A level gives it the player and stands it below the player in the scene, so the player is
+## ready first.
 
 ## The closed bar covers another part of the top of the screen, in view pixels: a notch
 ## appeared or went away. Not sent for the first value; ask `covered_top()` at the start.
@@ -13,6 +14,8 @@ signal covered_top_changed(height: float)
 @export var npcs: Array[Npc] = []
 ## The items lying in the level. Without it nothing can be picked up or dropped.
 @export var piles: Piles
+## Breaking and placing on the level's map. Without it a press on the map does nothing.
+@export var block_work: BlockWork
 
 var _is_typing: bool = false
 ## The menu shows the real touch controls below its touch page.
@@ -34,6 +37,7 @@ var _hotbar: Hotbar
 @onready var _talk: NpcTalk = $NpcTalk
 @onready var _bag: BagPanel = $BagPanel
 @onready var _drop_dialog: DropDialog = $DropDialog
+@onready var _map_press: MapPress = $MapPress
 
 
 func _ready() -> void:
@@ -49,6 +53,7 @@ func _ready() -> void:
 	_top_bar.moved.connect(_on_top_bar_moved)
 	_connect_talk()
 	_connect_bag()
+	_connect_map()
 	# The bar found its place before anything was connected.
 	_on_top_bar_moved()
 
@@ -133,6 +138,10 @@ func _update_controls() -> void:
 	var is_free: bool = _is_free()
 	player.set_controls_enabled(is_free)
 	_talk_button.set_enabled(is_free)
+	if block_work != null:
+		block_work.set_enabled(is_free)
+	if not is_free:
+		_map_press.cancel()
 	_update_bag()
 	_update_touch_controls.call_deferred()
 
@@ -190,6 +199,46 @@ func _on_drop_pressed(item: ItemKind) -> void:
 func _on_drop_chosen(item: ItemKind, amount: int) -> void:
 	if not piles.drop(item, amount):
 		_bag.tell("No room here")
+
+
+# Pressing on the map
+
+
+func _connect_map() -> void:
+	_map_press.is_for_map = _is_for_map
+	if block_work == null:
+		return
+	block_work.watch(player, _inventory, _hotbar)
+	block_work.refused.connect(_bag.tell.bind("No room here"))
+	_map_press.pressed.connect(_on_map_pressed)
+	_map_press.held.connect(_on_map_held)
+	_map_press.released.connect(block_work.release)
+	_map_press.mouse_moved.connect(block_work.use_mouse.bind(true))
+
+
+## The joystick and the jump button let presses go on to the map, and an NPC gets them only
+## after it.
+func _is_for_map(at: Vector2, is_finger: bool) -> bool:
+	if block_work == null or not _is_free() or (is_finger and _touch_controls.takes(at)):
+		return false
+	var point: Vector2 = _in_level(at)
+	for npc: Npc in npcs:
+		if npc.is_at(point):
+			return false
+	return true
+
+
+func _on_map_pressed(at: Vector2, is_finger: bool) -> void:
+	block_work.use_mouse(not is_finger)
+	block_work.press(_in_level(at))
+
+
+func _on_map_held(at: Vector2) -> void:
+	block_work.aim(_in_level(at))
+
+
+func _in_level(at: Vector2) -> Vector2:
+	return player.get_canvas_transform().affine_inverse() * at
 
 
 # Talking with NPCs

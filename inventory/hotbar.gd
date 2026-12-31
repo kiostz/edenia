@@ -1,13 +1,16 @@
 class_name Hotbar
 extends RefCounted
-## The quick slots. Each place stands for a kind of item, however many slots of the bag
+## The player's tool and the quick slots beside it. Each place stands for a kind of item, however many slots of the bag
 ## hold it. Also knows which item is selected. Only rules, no nodes.
 
 ## A place, a lock or an amount shown in the bar changed.
 signal changed
+## Another item is selected, or another tool.
 signal selected_changed
 
-const PLACES: int = 7
+enum Tool { PUNCH, WRENCH }
+
+const PLACES: int = 6
 const NOWHERE: int = -1
 
 var _inventory: Inventory
@@ -18,6 +21,7 @@ var _locked: Array[bool] = []
 var _entered: PackedInt64Array = PackedInt64Array()
 var _entries: int = 0
 var _selected: ItemKind
+var _tool: Tool = Tool.PUNCH
 
 
 func _init(inventory: Inventory) -> void:
@@ -36,9 +40,28 @@ func is_locked(place: int) -> bool:
 	return _locked[place]
 
 
-## Null when nothing is selected. It may be an item that isn't in the bar.
+## Null when the tool is selected instead. It may be an item that isn't in the bar.
 func selected() -> ItemKind:
 	return _selected
+
+
+## The one shown, also while an item is selected.
+func tool() -> Tool:
+	return _tool
+
+
+## Whether the player holds `which` now.
+func has_tool(which: Tool) -> bool:
+	return _selected == null and _tool == which
+
+
+## Selects the tool, or changes to the other one if it was selected.
+func toggle_tool() -> void:
+	if _selected != null:
+		_select(null)
+		return
+	_tool = Tool.WRENCH if _tool == Tool.PUNCH else Tool.PUNCH
+	selected_changed.emit()
 
 
 ## Selects `item` and puts it in the bar, unless it is there. When the bar is full, the
@@ -49,7 +72,7 @@ func choose(item: ItemKind) -> bool:
 	return has_room
 
 
-## Selects the item in `place`, or nothing if it was selected.
+## Selects the item in `place`, or the tool if it was selected.
 func toggle(place: int) -> void:
 	if _items[place] != null:
 		_select(null if _selected == _items[place] else _items[place])
@@ -66,7 +89,7 @@ func toggle_lock(place: int) -> bool:
 	return true
 
 
-## Selects nothing if the selected item isn't in the bar.
+## Selects the tool if the selected item isn't in the bar.
 func forget_missing() -> void:
 	if not _selected in _items:
 		_select(null)

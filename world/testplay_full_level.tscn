@@ -9,6 +9,9 @@
 [ext_resource type="Resource" path="res://npc/kiostz.tres" id="7_sheet"]
 [ext_resource type="Resource" uid="uid://cgmejuehymisr" path="res://npc/kiostz_replies.tres" id="8_replies"]
 [ext_resource type="Script" path="res://inventory/piles.gd" id="p1"]
+[ext_resource type="Script" path="res://building/block_work.gd" id="b1"]
+[ext_resource type="Resource" path="res://building/building_tuning.tres" id="b2"]
+[ext_resource type="Resource" path="res://items/item_catalog.tres" id="b3"]
 [ext_resource type="Script" path="res://inventory/pile_start.gd" id="p2"]
 [ext_resource type="Resource" path="res://inventory/inventory_tuning.tres" id="p3"]
 [ext_resource type="Resource" path="res://items/loose/potion/potion.tres" id="i_potion"]
@@ -195,13 +198,23 @@ objects = NodePath("../Sorted/Objects")
 sorted = NodePath("../Sorted")
 start = Array[ExtResource("p2")]([SubResource("pile_1"), SubResource("pile_2"), SubResource("pile_3"), SubResource("pile_4"), SubResource("pile_5"), SubResource("pile_6"), SubResource("pile_7"), SubResource("pile_8"), SubResource("pile_9"), SubResource("pile_10"), SubResource("pile_11"), SubResource("pile_12"), SubResource("pile_13"), SubResource("pile_14"), SubResource("pile_15"), SubResource("pile_16"), SubResource("pile_17")])
 
+[node name="BlockWork" type="Node" parent="." node_paths=PackedStringArray("ground", "objects", "sorted", "piles")]
+script = ExtResource("b1")
+tuning = ExtResource("b2")
+catalog = ExtResource("b3")
+ground = NodePath("../Ground")
+objects = NodePath("../Sorted/Objects")
+sorted = NodePath("../Sorted")
+piles = NodePath("../Piles")
+
 [node name="CollisionOutline" type="Node2D" parent="." unique_id=598935903 node_paths=PackedStringArray("layers", "player", "piles")]
 script = ExtResource("4_dnf1e")
 layers = [NodePath("../Ground"), NodePath("../Sorted/Objects")]
 player = NodePath("../Sorted/Player")
 piles = NodePath("../Piles")
 
-[node name="LevelHud" parent="." unique_id=1701815755 node_paths=PackedStringArray("player", "npcs", "piles") instance=ExtResource("5_3e8q6")]
+[node name="LevelHud" parent="." unique_id=1701815755 node_paths=PackedStringArray("player", "npcs", "piles", "block_work") instance=ExtResource("5_3e8q6")]
 player = NodePath("../Sorted/Player")
 npcs = [NodePath("../Sorted/Kiostz")]
 piles = NodePath("../Piles")
+block_work = NodePath("../BlockWork")

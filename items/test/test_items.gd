@@ -14,6 +14,7 @@ static func faults(list: ItemCatalog, paths: Array[String]) -> Array[String]:
 	var found: Array[String] = []
 	var ids: Array[StringName] = []
 	var listed: Array[String] = []
+	var tiles: Array[Vector2i] = []
 	var source: TileSetAtlasSource = TILES.get_source(0) as TileSetAtlasSource
 	for kind: ItemKind in list.kinds:
 		listed.append(kind.resource_path)
@@ -27,8 +28,16 @@ static func faults(list: ItemCatalog, paths: Array[String]) -> Array[String]:
 		if kind.stack_limit < 1:
 			found.append("no room in a stack: %s" % kind.id)
 		var block: BlockKind = kind as BlockKind
-		if block != null and not source.has_tile(block.tile):
-			found.append("no tile: %s" % kind.id)
+		if block == null:
+			continue
+		if block.hardness < 1:
+			found.append("no hardness: %s" % kind.id)
+		for tile: Vector2i in [block.tile] + block.also_tiles:
+			if not source.has_tile(tile):
+				found.append("no tile: %s" % kind.id)
+			if tile in tiles:
+				found.append("a tile of two blocks: %s" % kind.id)
+			tiles.append(tile)
 	for path: String in paths:
 		if not path in listed:
 			found.append("not in the list: %s" % path)
@@ -48,6 +57,9 @@ func _ready() -> void:
 		_expect(kind != null and kind.resource_path == path, "%s isn't found by its id" % path)
 		_expect((kind is BlockKind) == path.begins_with("res://items/blocks/"), "%s: block or not" % path)
 	_expect(LIST.find(&"nothing") == null, "an unknown id finds something")
+	_expect(LIST.block_of(Vector2i(5, 3)) == LIST.find(&"chest"), "the open chest isn't a chest")
+	_expect(LIST.block_of(Vector2i(6, 2)) == null, "the potion's tile is a block")
+	_expect(LIST.block_of(Vector2i(-1, -1)) == null, "no tile is a block")
 	_check_faults(paths)
 	_finished = true
 	print("items: %d checks done" % _checks)
@@ -89,3 +101,7 @@ func _check_faults(paths: Array[String]) -> void:
 	broken.kinds = LIST.kinds.duplicate()
 	broken.kinds.append(bad)
 	_expect(faults(broken, paths).size() == 2, "a missing icon and tile: %s" % [faults(broken, paths)])
+	bad.icon = LIST.kinds[0].icon
+	bad.tile = Vector2i(5, 3)
+	bad.hardness = 0
+	_expect(faults(broken, paths).size() == 2, "no hardness and the chest's tile: %s" % [faults(broken, paths)])

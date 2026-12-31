@@ -11,10 +11,11 @@ signal area_changed
 
 ## PLAY takes presses and keys. LOOK only shows the bar, or the open bag.
 enum Mode { PLAY, LOOK, HIDDEN }
-enum Target { NOTHING, HANDLE, PLACE, SLOT, DROP }
+enum Target { NOTHING, HANDLE, TOOL, PLACE, SLOT, DROP }
 
 ## `_pointer` for the mouse. Fingers count from 0.
 const MOUSE: int = -1
+## The first is for the tool, the others for the places beside it.
 const HOTBAR_KEYS: Array[StringName] = [
 	&"hotbar_1", &"hotbar_2", &"hotbar_3", &"hotbar_4", &"hotbar_5", &"hotbar_6", &"hotbar_7",
 ]
@@ -30,6 +31,7 @@ var _is_open: bool = false
 ## How far the bag is out, from 0 to `_height`. It follows a drag and slides after it.
 var _shown: float = 0.0
 var _height: float = 0.0
+var _tool: ItemSlot
 var _places: Array[ItemSlot] = []
 var _slots: Array[ItemSlot] = []
 var _columns: int = 1
@@ -67,6 +69,7 @@ static func columns_in(half: float, slot: float, gap: float) -> int:
 
 func _ready() -> void:
 	_press = Press.new(tuning.hold_time, tuning.drag_start)
+	_tool = _new_slot(_row)
 	for place: int in Hotbar.PLACES:
 		_places.append(_new_slot(_row))
 	_dragged.is_bare = true
@@ -115,10 +118,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		set_open(false)
 		return
-	for place: int in HOTBAR_KEYS.size():
-		if event.is_action_pressed(HOTBAR_KEYS[place]):
+	for key: int in HOTBAR_KEYS.size():
+		if event.is_action_pressed(HOTBAR_KEYS[key]):
 			get_viewport().set_input_as_handled()
-			_hotbar.toggle(place)
+			if key == 0:
+				_hotbar.toggle_tool()
+			else:
+				_hotbar.toggle(key - 1)
 			return
 
 
@@ -224,8 +230,8 @@ func _layout() -> void:
 	_drop.position = Vector2(left + _columns * step, gap)
 	_shown = _height if _is_open else 0.0
 	for place: int in _places.size():
-		_places[place].position = Vector2(place * step, 0.0)
-	_dock.size = Vector2(_places.size() * step + gap, tuning.handle_height + step)
+		_places[place].position = Vector2((place + 1) * step, 0.0)
+	_dock.size = Vector2((_places.size() + 1) * step + gap, tuning.handle_height + step)
 	_row.position = Vector2(gap, tuning.handle_height)
 	_handle.size = Vector2(tuning.handle_reach.x, tuning.handle_height + tuning.handle_reach.y)
 	_handle.position = Vector2((_dock.size.x - _handle.size.x) / 2.0, -tuning.handle_reach.y)
@@ -285,6 +291,7 @@ func _show_slot(index: int) -> void:
 
 
 func _show_places() -> void:
+	_tool.show_icon(ToolPicture.icon_of(_hotbar.tool()), _hotbar.selected() == null)
 	for place: int in _places.size():
 		var item: ItemKind = _hotbar.item_at(place)
 		_places[place].show_item(
@@ -377,6 +384,8 @@ func _tap(target: Target, index: int) -> void:
 	match target:
 		Target.HANDLE:
 			set_open(not _is_open)
+		Target.TOOL:
+			_hotbar.toggle_tool()
 		Target.PLACE:
 			_hotbar.toggle(index)
 		Target.SLOT:
@@ -410,6 +419,8 @@ func _find_target(at: Vector2) -> void:
 	_index = _index_at(_places, at)
 	if _index != NOWHERE:
 		_target = Target.PLACE
+	elif _tool.get_global_rect().has_point(at):
+		_target = Target.TOOL
 	elif _handle.get_global_rect().has_point(at):
 		_target = Target.HANDLE
 	elif _is_open and _drop.get_global_rect().has_point(at):

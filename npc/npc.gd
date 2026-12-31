@@ -17,6 +17,7 @@ signal tapped(npc: Npc)
 @onready var _near: Area2D = $Near
 @onready var _near_shape: CollisionShape2D = $Near/CollisionShape2D
 @onready var _tap: Area2D = $Tap
+@onready var _tap_shape: CollisionShape2D = $Tap/CollisionShape2D
 
 
 func _ready() -> void:
@@ -37,6 +38,11 @@ func say(text: String) -> void:
 
 func stop_saying() -> void:
 	_bubble.let_go()
+
+
+## Whether a press at `point` in the level is for this NPC.
+func is_at(point: Vector2) -> bool:
+	return _tap_shape.shape.get_rect().has_point(_tap_shape.to_local(point))
 
 
 ## The label tells players that an AI writes the replies.

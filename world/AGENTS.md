@@ -7,7 +7,7 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - `height_rules.gd`: `HeightRules.blocks()` says whether an object stops the player at a feet height; a mark always does. `CLIMBABLE` lists the heights that can be climbed and their physics layers; `CLIMB_LIMIT` (32) is where objects become tall.
 - `some_tiles.tres`, `sprites/some_tiles.png`: the tile set, with every drawing of the sheet, and the sheet.
 - `map_squares.gd`: `MapSquares`, what is on a square of the map, from the tiles and their bases.
-- `level_hud.tscn`, `level_hud.gd`: `LevelHud`, the on-screen controls every level shares: touch controls, the [top bar and menu](../ui/AGENTS.md), the [bag and hotbar](../inventory/AGENTS.md), [chat](../chat/AGENTS.md) and [talking with NPCs](../npc/AGENTS.md). It connects them to each other and to the `player`, `npcs` and `piles` the level gives it.
+- `level_hud.tscn`, `level_hud.gd`: `LevelHud`, the on-screen controls every level shares: touch controls, the [top bar and menu](../ui/AGENTS.md), the [bag and hotbar](../inventory/AGENTS.md), [chat](../chat/AGENTS.md), [talking with NPCs](../npc/AGENTS.md) and [presses on the map](../building/AGENTS.md). It connects them to each other and to the `player`, `npcs`, `piles` and `block_work` the level gives it.
 - `touch_controls.gd`: `TouchControls`, on that node of `level_hud.tscn`: sizes and places the joystick and jump button, and lets the player drag them.
 - `touch_mover.gd`: `TouchMover`, follows one finger over the whole screen and reports it.
 - `touch_joystick.gd`: `TouchJoystick`, Godot's joystick with its ring kept on the screen.
@@ -53,6 +53,7 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - The joystick's rectangle is where a thumb can start it, up to the screen's edges, and stays the same at every size. It moves along with the ring, stops at the edges, and gives way to the jump button (`area_beside()`), so it is smaller beside it. `limits` is where the ring's middle may be: `TouchJoystick` moves a press to there before Godot's own code sees it. The docs don't promise that order; the checks fail if it changes.
 - On the touch page `Mover` lies over both controls and takes the presses. A dragged control is shown in whole pixels, as it will be kept, and the settings get its place when the finger is let go or the page closes. It can't be dragged onto the other one, nor onto the closed hotbar (`keep_free()`). If a larger size makes them meet, either can be dragged away.
 - `TouchMover` listens to touches made from the mouse too, unlike `TouchSlider`: with the mouse as a finger there are no others.
+- The joystick's area and the jump button let presses go on to the map. `takes()` says whether a finger's press is theirs; a mouse may click there.
 - The joystick grows right and down only (`grow_*` End). With Both, setting its size also moves it.
 - The camera is a child of the player in `testplay_full_level.tscn`, not in the player scene, so with several players only the local one gets one. It runs in the physics step like the player; otherwise bubbles trail by a frame.
 - The camera stops at the map's edges, and at the top higher by what the closed bar covers. `LevelHud` reports a change of that, such as a notch, with `covered_top_changed`.
@@ -61,7 +62,7 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 
 ## Used by other features
 
-- [inventory](../inventory/AGENTS.md) asks `MapSquares` where a pile can lie.
+- [inventory](../inventory/AGENTS.md) asks `MapSquares` where a pile can lie, and [building](../building/AGENTS.md) where a block can stand.
 - `player/` calls `HeightRules` and uses layers 1 to 5 ([its page](../player/AGENTS.md)).
 
 ## Decisions

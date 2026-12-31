@@ -78,6 +78,7 @@ func _run() -> void:
 	await _check_follow()
 	await _check_sliding()
 	await _check_select()
+	await _check_tool()
 	await _check_lock()
 	await _check_drag()
 	await _check_keys_elsewhere()
@@ -239,8 +240,10 @@ func _check_places() -> void:
 	_panel.set_open(true)
 	for place: int in Hotbar.PLACES:
 		@warning_ignore("integer_division")
-		var column: int = (_panel._columns - Hotbar.PLACES) / 2 + place
+		var column: int = (_panel._columns - Hotbar.PLACES - 1) / 2 + 1 + place
 		_expect(_place(place).x == _slot(column).x, "place %d isn't above slot %d" % [place, column])
+	@warning_ignore("integer_division")
+	_expect(_middle(_panel._tool).x == _slot((_panel._columns - Hotbar.PLACES - 1) / 2).x, "the tool isn't above a slot")
 	_expect(is_equal_approx(_middle(_drop).x - _slot(_panel._columns - 1).x, 80.0), "Drop isn't in the next column")
 	_expect(_middle(_drop).y == _slot(0).y, "Drop isn't in the first row")
 	_expect(_drop.get_global_rect().end.x <= view.x, "Drop is cut off")
@@ -353,19 +356,37 @@ func _check_select() -> void:
 		_expect(_hotbar.selected() == _kinds[1], "pointer %d: a tapped slot isn't selected" % pointer)
 		_tap(_slot(2), pointer)
 		_expect(_hotbar.selected() == _kinds[2], "pointer %d: the next isn't selected" % pointer)
-	_expect(_bar() == "potion shield sword - - - -", "the bar is " + _bar())
+	_expect(_bar() == "potion shield sword - - -", "the bar is " + _bar())
 	_tap(_slot(9))
 	_expect(_hotbar.selected() == _kinds[2], "an empty slot changes the selection")
 	_tap(_place(2))
 	_expect(_hotbar.selected() == null, "tapped in the bar, it stays selected")
 	_panel.set_open(false)
 	for place: int in 3:
-		_key(KEY_1 + place as Key)
-		_expect(_hotbar.selected() == _kinds[place], "key %d" % (place + 1))
-	_key(KEY_3)
+		_key(KEY_2 + place as Key)
+		_expect(_hotbar.selected() == _kinds[place], "key %d" % (place + 2))
+	_key(KEY_4)
 	_expect(_hotbar.selected() == null, "the same key again")
 	_key(KEY_7)
 	_expect(_hotbar.selected() == null, "the key of a free place")
+	await _wait(1)
+
+
+func _check_tool() -> void:
+	var tool: Vector2 = _middle(_panel._tool)
+	for pointer: int in [MOUSE, 0, 1]:
+		_tap(tool, pointer)
+		_expect(_hotbar.has_tool(Hotbar.Tool.WRENCH), "pointer %d: a tap doesn't change the tool" % pointer)
+		_expect(_panel._tool._icon == ToolPicture.icon_of(Hotbar.Tool.WRENCH), "the wrench isn't shown")
+		_hotbar.choose(_kinds[0])
+		_expect(not _panel._tool._is_selected, "the tool looks selected beside an item")
+		_tap(tool, pointer)
+		_expect(_hotbar.has_tool(Hotbar.Tool.WRENCH) and _panel._tool._is_selected, "from an item the tool changes")
+		_tap(tool, pointer)
+		_expect(_hotbar.has_tool(Hotbar.Tool.PUNCH), "a second tap doesn't change it back")
+	_key(KEY_1)
+	_expect(_hotbar.has_tool(Hotbar.Tool.WRENCH), "key 1 doesn't change the tool")
+	_key(KEY_1)
 	await _wait(1)
 
 
@@ -396,7 +417,7 @@ func _check_drag() -> void:
 	for out: Vector2 in [Vector2(300.0, 300.0), _place(4), _middle(_drop)]:
 		_drag(_slot(0), out)
 		_expect(_slots() == "potion 60, shield 60, sword 60, -", "let go at %s: %s" % [out, _slots()])
-	_expect(_bar() == "potion shield sword - - - -", "a drag changed the bar: " + _bar())
+	_expect(_bar() == "potion shield sword - - -", "a drag changed the bar: " + _bar())
 	_expect(_hotbar.selected() == null, "a drag selects")
 	_panel.set_open(false)
 	await _wait(1)
@@ -418,7 +439,7 @@ func _check_keys_elsewhere() -> void:
 	_menu.open(true)
 	var first: Control = get_viewport().gui_get_focus_owner()
 	_key(KEY_TAB)
-	_key(KEY_1)
+	_key(KEY_2)
 	_expect(get_viewport().gui_get_focus_owner() != first, "Tab doesn't move the menu's highlight")
 	_expect(not _panel.is_open() and _hotbar.selected() == null, "keys reach the bag through the menu")
 	_menu.close()
@@ -541,7 +562,7 @@ func _check_drop() -> void:
 	await _open_dialog()
 	_tap(_middle(_confirm))
 	_expect(_inventory.total(_kinds[0]) == 0 and _piles_hold(_kinds[0]) == 61, "Drop drops all")
-	_expect(_hotbar.selected() == null and _bar() == "- shield sword - - - -", "all gone: " + _bar())
+	_expect(_hotbar.selected() == null and _bar() == "- shield sword - - -", "all gone: " + _bar())
 	_expect_open(true, "after dropping")
 	_inventory.add(_kinds[0], 60)
 	_panel.set_open(false)

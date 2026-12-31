@@ -195,6 +195,13 @@ func set_taken(parts: Array[Rect2]) -> void:
 	_shape_jump_button()
 
 
+## Whether a finger at `at` in the view is for the joystick or the jump button.
+func takes(at: Vector2) -> bool:
+	return visible and (
+		_joystick.get_global_rect().has_point(at) or square(_middles[JUMP], _sides[JUMP]).has_point(at)
+	)
+
+
 ## Neither control can be dragged onto `part` of the view.
 func keep_free(part: Rect2) -> void:
 	_kept_free = part

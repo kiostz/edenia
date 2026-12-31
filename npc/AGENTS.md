@@ -25,7 +25,7 @@ Characters the computer plays. Kiostz stands on the full test level: the player 
 - When the model fails, written replies take over until the level closes, for the open question too.
 - The model reads only what is new. When the start of a talk changes it reads the talk again from the sheet on, so three exchanges are dropped at once at the 7th.
 - What the model writes is text to show. Nothing in the game acts on it.
-- `Npc.input_event` comes only after controls had their chance, so a button over an NPC wins. Fingers are read as touches; Godot's extra mouse events from them are skipped.
+- `Npc.input_event` comes only after controls had their chance, so a button over an NPC wins. Fingers are read as touches; Godot's extra mouse events from them are skipped. It comes after the map too, so `LevelHud` asks `is_at()` first and leaves such a press alone ([building](../building/AGENTS.md)).
 - The add-on and the model are not in git: run `addons/local_ai/setup.sh`. The game looks for the model in `ai_models` beside the program, then in `user://ai_models`.
 
 ## Used by other features

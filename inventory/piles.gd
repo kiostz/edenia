@@ -90,23 +90,42 @@ func lay(item: ItemKind, amount: int, at: Vector2) -> Pile:
 	if pile != null:
 		pile.set_amount(pile.amount + amount)
 		return pile
-	pile = Pile.new(tuning) if _spare.is_empty() else _spare.pop_back()
-	pile.item = item
-	pile.amount = amount
-	pile.square = _squares.square_at(at)
-	pile.is_waiting = false
-	var under: Vector2i = _squares.object_in(_point_at(at))
-	var line: float = at.y - tuning.pile_size / 2.0 - BEHIND
-	pile.height = 0.0
-	if under != MapSquares.NOWHERE:
-		line = _squares.sort_line_of(under) + IN_FRONT
-		pile.height = _squares.height_of(under)
-	pile.put(_box_at(at), line)
-	var here: Array = _by_square.get_or_add(pile.square, [])
-	here.append(pile)
-	sorted.add_child(pile)
-	_show_top_amount(at)
-	return pile
+	return _lay_new(item, amount, at)
+
+
+## Lays a block that broke as an item on its square, whatever lies there already.
+func put_broken(item: ItemKind, square: Vector2i) -> void:
+	var middle: Vector2 = _squares.middle_of(square)
+	var pile: Pile = _same_kind(item, middle)
+	if pile != null:
+		pile.set_amount(pile.amount + 1)
+		pile.fly_from(pile.resting_middle())
+		return
+	var place: Vector2 = middle
+	for shift: int in SHIFTS + 1:
+		var further: Vector2 = middle + Vector2.DOWN * tuning.drop_shift * shift
+		if not _is_covering(further):
+			place = further
+			break
+	pile = _lay_new(item, 1, place)
+	pile.fly_from(pile.resting_middle())
+
+
+## An object was put on `square` or taken away. The piles there don't move: they are drawn
+## in front of what stands there now, and those that lay on top are on the ground.
+func settle(square: Vector2i) -> void:
+	var object: Vector2i = _squares.object_on(square)
+	for pile: Pile in on_square(square):
+		pile.height_over = 0.0
+		if object == MapSquares.NOWHERE:
+			pile.height = 0.0
+			pile.sort_at(_ground_line(pile.box.get_center()))
+		else:
+			var tall: float = _squares.height_of(object)
+			pile.height_over = tall if tall < HeightRules.CLIMB_LIMIT else 0.0
+			pile.sort_at(_squares.sort_line_of(object) + IN_FRONT)
+	for pile: Pile in on_square(square):
+		_show_top_amount(pile.box.get_center())
 
 
 ## Puts items from the bag right in front of the player's feet. False, with nothing
@@ -158,10 +177,36 @@ func pick_up() -> void:
 			var here: Array = _by_square[square]
 			for index: int in range(here.size() - 1, -1, -1):
 				var pile: Pile = here[index]
-				if not pile.is_waiting and _touches(pile) and is_equal_approx(pile.height, _player.feet_height()):
+				if not pile.is_waiting and _touches(pile) and pile.is_level_with(_player.feet_height()):
 					is_full = not _collect(pile) or is_full
 	if is_full:
 		did_not_fit.emit()
+
+
+func _lay_new(item: ItemKind, amount: int, at: Vector2) -> Pile:
+	var pile: Pile = Pile.new(tuning) if _spare.is_empty() else _spare.pop_back()
+	pile.item = item
+	pile.amount = amount
+	pile.square = _squares.square_at(at)
+	pile.is_waiting = false
+	var under: Vector2i = _squares.object_in(_point_at(at))
+	var line: float = _ground_line(at)
+	pile.height = 0.0
+	pile.height_over = 0.0
+	if under != MapSquares.NOWHERE:
+		line = _squares.sort_line_of(under) + IN_FRONT
+		pile.height = _squares.height_of(under)
+	pile.put(_box_at(at), line)
+	var here: Array = _by_square.get_or_add(pile.square, [])
+	here.append(pile)
+	sorted.add_child(pile)
+	_show_top_amount(at)
+	return pile
+
+
+## Where a pile on the ground with its middle at `at` is sorted.
+func _ground_line(at: Vector2) -> float:
+	return at.y - tuning.pile_size / 2.0 - BEHIND
 
 
 ## True if all of it fitted.

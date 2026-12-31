@@ -21,6 +21,7 @@ func _ready() -> void:
 	_check_oldest()
 	_check_used_up()
 	_check_selection()
+	_check_tool()
 	_check_press()
 	_check_nothing_lost()
 	_finished = true
@@ -169,13 +170,13 @@ func _filled(bag: Inventory) -> Hotbar:
 func _check_hotbar() -> void:
 	var bag: Inventory = _stocked(10)
 	var bar: Hotbar = _filled(bag)
-	_expect_bar(bar, "0 1 2 3 4 5 6", "seven items")
+	_expect_bar(bar, "0 1 2 3 4 5", "six items")
 	bar.choose(_kinds[2])
-	_expect_bar(bar, "0 1 2 3 4 5 6", "an item that is there")
+	_expect_bar(bar, "0 1 2 3 4 5", "an item that is there")
 	_expect(bar.selected() == _kinds[2], "it isn't selected")
-	bar.choose(_kinds[7])
-	_expect_bar(bar, "1 2 3 4 5 6 7", "an eighth item")
-	_expect(bar.selected() == _kinds[7], "the eighth isn't selected")
+	bar.choose(_kinds[6])
+	_expect_bar(bar, "1 2 3 4 5 6", "a seventh item")
+	_expect(bar.selected() == _kinds[6], "the seventh isn't selected")
 
 
 func _check_locks() -> void:
@@ -184,14 +185,14 @@ func _check_locks() -> void:
 	bar.toggle_lock(0)
 	bar.toggle_lock(3)
 	bar.choose(_kinds[7])
-	_expect_bar(bar, "0* 2 4 3* 5 6 7", "two locked")
-	bar.toggle_lock(6)
+	_expect_bar(bar, "0* 2 4 3* 5 7", "two locked")
+	bar.toggle_lock(5)
 	bar.choose(_kinds[8])
-	_expect_bar(bar, "0* 4 5 3* 6 8 7*", "the last one locked too")
-	for place: int in [1, 2, 4, 5]:
+	_expect_bar(bar, "0* 4 5 3* 8 7*", "the last one locked too")
+	for place: int in [1, 2, 4]:
 		bar.toggle_lock(place)
-	_expect(not bar.choose(_kinds[9]), "an item enters seven locks")
-	_expect_bar(bar, "0* 4* 5* 3* 6* 8* 7*", "seven locked")
+	_expect(not bar.choose(_kinds[9]), "an item enters six locks")
+	_expect_bar(bar, "0* 4* 5* 3* 8* 7*", "six locked")
 	_expect(bar.selected() == _kinds[9], "the refused item isn't selected")
 	bar.forget_missing()
 	_expect(bar.selected() == null, "an item outside the bar stays selected")
@@ -206,13 +207,13 @@ func _check_oldest() -> void:
 	var bag: Inventory = _stocked(10)
 	var bar: Hotbar = _filled(bag)
 	bag.take(_kinds[1], 5)
-	_expect_bar(bar, "0 - 2 3 4 5 6", "the second used up")
+	_expect_bar(bar, "0 - 2 3 4 5", "the second used up")
 	bar.choose(_kinds[7])
-	_expect_bar(bar, "0 7 2 3 4 5 6", "a free place refilled")
+	_expect_bar(bar, "0 7 2 3 4 5", "a free place refilled")
 	bar.choose(_kinds[8])
-	_expect_bar(bar, "7 2 3 4 5 6 8", "the first left")
+	_expect_bar(bar, "7 2 3 4 5 8", "the first left")
 	bar.choose(_kinds[9])
-	_expect_bar(bar, "7 3 4 5 6 8 9", "the oldest left, not the first in the row")
+	_expect_bar(bar, "7 3 4 5 8 9", "the oldest left, not the first in the row")
 
 
 func _check_used_up() -> void:
@@ -225,17 +226,17 @@ func _check_used_up() -> void:
 	bar.toggle_lock(1)
 	bar.toggle(1)
 	bag.take(_kinds[1], 5)
-	_expect_bar(bar, "0 1* 2 - - - -", "a locked item used up")
+	_expect_bar(bar, "0 1* 2 - - -", "a locked item used up")
 	_expect(bar.selected() == _kinds[1], "a locked item used up is unselected")
 	bag.add(_kinds[1], 2)
-	_expect_bar(bar, "0 1* 2 - - - -", "it is picked up again")
+	_expect_bar(bar, "0 1* 2 - - -", "it is picked up again")
 	bag.take(_kinds[1], 2)
 	bar.toggle_lock(1)
-	_expect_bar(bar, "0 - 2 - - - -", "unlocked with none left")
+	_expect_bar(bar, "0 - 2 - - -", "unlocked with none left")
 	_expect(bar.selected() == null, "it is still selected")
 	bar.toggle(2)
 	bag.take(_kinds[2], 5)
-	_expect_bar(bar, "0 - - - - - -", "an unlocked item used up")
+	_expect_bar(bar, "0 - - - - -", "an unlocked item used up")
 	_expect(bar.selected() == null, "an item that is gone is selected")
 	_expect(changes.size() == 6, "%d changes reported" % changes.size())
 
@@ -254,6 +255,30 @@ func _check_selection() -> void:
 	bar.toggle(1)
 	bar.toggle(5)
 	_expect(bar.selected() == _kinds[1], "a free place unselects")
+
+
+func _check_tool() -> void:
+	var bag: Inventory = _stocked(2)
+	var bar: Hotbar = Hotbar.new(bag)
+	var changes: Array[int] = []
+	bar.selected_changed.connect(func() -> void: changes.append(1))
+	_expect(bar.has_tool(Hotbar.Tool.PUNCH), "a new bar doesn't punch")
+	bar.toggle_tool()
+	_expect(bar.has_tool(Hotbar.Tool.WRENCH) and not bar.has_tool(Hotbar.Tool.PUNCH), "tapped, it isn't the wrench")
+	bar.toggle_tool()
+	_expect(bar.has_tool(Hotbar.Tool.PUNCH), "tapped twice, it isn't the punch")
+	bar.toggle_tool()
+	bar.choose(_kinds[0])
+	_expect(not bar.has_tool(Hotbar.Tool.WRENCH) and bar.tool() == Hotbar.Tool.WRENCH, "an item doesn't take the place of the tool")
+	bar.toggle_tool()
+	_expect(bar.has_tool(Hotbar.Tool.WRENCH) and bar.selected() == null, "from an item, a tap changes the tool")
+	bar.choose(_kinds[0])
+	bar.toggle(0)
+	_expect(bar.has_tool(Hotbar.Tool.WRENCH), "an item unselected doesn't give the tool")
+	bar.choose(_kinds[1])
+	bag.take(_kinds[1], 5)
+	_expect(bar.has_tool(Hotbar.Tool.WRENCH), "an item used up doesn't give the tool")
+	_expect(changes.size() == 9, "%d changes of the selection" % changes.size())
 
 
 func _check_press() -> void:

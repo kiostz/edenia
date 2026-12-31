@@ -1,6 +1,6 @@
 class_name ItemSlot
 extends Control
-## Draws one slot of the bag or hotbar. It is drawn again only when what it shows changes.
+## Draws one slot of the bag or hotbar, with an item or a tool. It is drawn again only when what it shows changes.
 
 const BACK: Color = Color(0.369, 0.369, 0.369)
 const LOCK: Color = Color(0.98, 0.78, 0.46)
@@ -13,6 +13,8 @@ var tuning: InventoryTuning
 var is_bare: bool = false
 
 var _item: ItemKind
+## Shown instead of an item.
+var _icon: Texture2D
 var _amount: int = 0
 var _is_selected: bool = false
 var _is_locked: bool = false
@@ -34,9 +36,11 @@ func _draw() -> void:
 	if not is_bare:
 		_back.set_border_width_all(3 if _is_selected else 0)
 		draw_style_box(_back, box)
+	var side: Vector2 = Vector2(tuning.icon_size, tuning.icon_size)
+	if _icon != null:
+		draw_texture_rect(_icon, Rect2(box.get_center() - side / 2.0, side), false)
 	if _item == null:
 		return
-	var side: Vector2 = Vector2(tuning.icon_size, tuning.icon_size)
 	ItemPicture.draw_icon(self, _item, Rect2(box.get_center() - side / 2.0, side))
 	if _amount == 0:
 		draw_rect(Rect2(box.get_center() - side / 2.0, side), NONE_LEFT)
@@ -53,4 +57,12 @@ func show_item(item: ItemKind, amount: int, is_selected: bool, is_locked: bool) 
 	_amount = amount
 	_is_selected = is_selected
 	_is_locked = is_locked
+	queue_redraw()
+
+
+func show_icon(icon: Texture2D, is_selected: bool) -> void:
+	if icon == _icon and is_selected == _is_selected:
+		return
+	_icon = icon
+	_is_selected = is_selected
 	queue_redraw()

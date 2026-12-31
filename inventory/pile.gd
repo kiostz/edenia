@@ -12,6 +12,8 @@ var amount: int = 0
 var square: Vector2i = Vector2i.ZERO
 ## Height of what it lies on: 0 on the ground.
 var height: float = 0.0
+## Height of a low block that was put on it: from on top of that it can be touched too.
+var height_over: float = 0.0
 ## The icon's box on the ground, in the level. Touching it picks the pile up.
 var box: Rect2 = Rect2()
 ## Left alone until the player has stopped touching it.
@@ -71,6 +73,12 @@ func put(at: Rect2, sort_line: float) -> void:
 	queue_redraw()
 
 
+## Sorts it at `sort_line` from now on. The drawing stays where it is.
+func sort_at(sort_line: float) -> void:
+	position.y = sort_line
+	queue_redraw()
+
+
 ## Shows it small at `from` in the level, growing on its way to its place. Only the drawing
 ## moves: it can be picked up at once.
 func fly_from(from: Vector2) -> void:
@@ -88,6 +96,13 @@ func drawn_middle() -> Vector2:
 ## The same once it lies still.
 func resting_middle() -> Vector2:
 	return box.get_center() + Vector2.UP * height
+
+
+## Whether feet at that height can touch it.
+func is_level_with(feet_height: float) -> bool:
+	return is_equal_approx(feet_height, height) or (
+		height_over > 0.0 and is_equal_approx(feet_height, height_over)
+	)
 
 
 ## Whether a circle on the ground meets the icon's box.

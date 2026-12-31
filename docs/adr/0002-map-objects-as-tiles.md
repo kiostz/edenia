@@ -18,7 +18,7 @@ Scene structure is on the hard-to-undo list in `AGENTS.md`. Height rules, placin
 
 ## Decision
 
-Ground and objects are separate `TileMapLayer`s. Each object tile carries its drawn height in game pixels and a mark for water or pit. An object is identified by its square and a level number, which is 0 until stacking exists. The user picked this on 2026-12-29, with placing, breaking and multiplayer in mind. After the first play on the same day, the height changed from half squares to drawn pixels: a fixed half square left the player floating above lower props. Accepted with the [spec](../specs/2026-12-29-block-heights-and-jump.md) on the same day.
+Ground and objects are separate `TileMapLayer`s. Each object tile carries its drawn height in game pixels and a mark for water or pit. An object is identified by its square and a level number, which is 0 until stacking exists. The user picked this on 2026-12-29, with placing, breaking and multiplayer in mind. After the first play on the same day, the height changed from half squares to drawn pixels: a fixed half square left the player floating above lower props. Accepted with the spec on the same day.
 
 ## Options considered
 

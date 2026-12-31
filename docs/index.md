@@ -1,8 +1,7 @@
 # docs
 
-How a feature works now is on its own page, `<feature>/AGENTS.md`, not here. Game docs for edenia: one line per file or folder here. Each folder is made with its first file.
+How a feature works now is on its own page, `<feature>/AGENTS.md`, not here. This folder holds only what every teammate needs to know about the code. Plans, specs, task files and mockups stay out of the repo: each developer keeps their own. One line per file or folder here.
 
-- `specs/` — approved game designs, one file each.
 - `adr/` — decision records for hard-to-undo choices (`AGENTS.md` lists them); a feature's ADRs are linked from its page, `<feature>/AGENTS.md`.
 - `adr/0001-jump-input-action.md` — jump gets its own input action.
 - `adr/0002-map-objects-as-tiles.md` — map objects are tiles with a height.
@@ -14,8 +13,4 @@ How a feature works now is on its own page, `<feature>/AGENTS.md`, not here. Gam
 - `adr/0008-npc-ai-on-the-device.md` — the NPC's AI model runs on the player's device.
 - `adr/0009-own-ai-add-on.md` — our own C++ add-on runs that model, instead of a ready-made plugin.
 - `adr/0010-performance-budgets.md` — frame time and memory limits for desktop and mobile.
-- `plan.md` — the game's slices in build order.
-- `tasks/` — one build task per slice.
-- `mockups/` — pictures the user picked from, linked from the ruling they belong to.
-- `backlog.md` — wanted game work not in the plan yet, and performance debt.
 - `.gdignore` — keeps Godot from scanning this folder.

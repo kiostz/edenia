@@ -11,7 +11,7 @@ The player types a message and sees it in a bubble over their head. Earlier mess
 - `chat_tuning.gd` / `chat_tuning.tres`: message length, number of messages over a head and in the panel, bubble times and width, and text sizes. Change numbers here, never in code.
 - `sprites/`: `bubble.png` and `bubble_tail.png` are the drawn bubble, enlarged 4 times without smoothing. Another drawing of the same sizes can replace them; its left and right side must mirror each other, or a check fails. `chat_button.png`, shown in the [top bar](../ui/AGENTS.md), is a placeholder.
 - `test/test_chat.tscn`, `test/test_chat.gd`: automatic checks with simulated keys and the real player. A wrong result prints an error. Touch isn't covered: it needs a real window.
-- `test/test_load_panel.tscn`, `test/test_load_panel.gd`: load test of the panel; `--count` is the number of messages kept. The command is in task 04.
+- `test/test_load_panel.tscn`, `test/test_load_panel.gd`: load test of the panel; `--count` is the number of messages kept. Run from the folder that holds `edenia/`: `"$GODOT" --path edenia --position -6000,-6000 --disable-vsync --fixed-fps 60 res://chat/test/test_load_panel.tscn -- --count=100`.
 
 ## How it works
 
@@ -48,10 +48,10 @@ The player types a message and sees it in a bubble over their head. Earlier mess
 - The player stands still while typing; 80 characters; 5 seconds and a 0.5 second fade; 240 pixels wide. Cost if wrong: a changed number. (2026-12-29)
 - Up to 3 messages stack, newest at the bottom, after the user played it with one. Cost if wrong: one number. (2026-12-29)
 - Near the top of the screen the messages go below the player with the tail on top, so they don't cover the head. Cost if wrong: remove the choice of side. (2026-12-29)
-- Bubble text size 20 ([mockup](../docs/mockups/2026-12-29-bubble-text-size.html)). Readable on a phone and still compact. Cost if wrong: one number. (2026-12-29)
+- Bubble text size 20. Readable on a phone and still compact. Cost if wrong: one number. (2026-12-29)
 - The bubble is a drawing that stretches to fit the text. Cost if wrong: replace two pictures. (2026-12-29)
 - The panel keeps 100 messages, shown as `You: text`, and saves nothing. Kept over 300, which makes each step of a drag about 3 times slower. Cost if wrong: one number. (2026-12-29)
-- The open panel covers messages over the player; they only stay clear of the closed bar ([mockup](../docs/mockups/2026-12-29-bar-messages-and-typing.html), question 1). A player just below an open panel can have a hidden message. Cost if wrong: send the bar's position to the bubble. (2026-12-29)
+- The open panel covers messages over the player; they only stay clear of the closed bar. A player just below an open panel can have a hidden message. Cost if wrong: send the bar's position to the bubble. (2026-12-29)
 - Default: a new message, also the player's own, doesn't interrupt reading further up. Cost if wrong: one condition. (2026-12-29)
 - Default: panel text size 20 on a background of 85% strength. Cost if wrong: one number each. (2026-12-29)
 - Not checked on a phone yet; the user tests that later. Cost if wrong: rework of the field if a phone's keyboard covers it. (2026-12-29)
@@ -71,7 +71,3 @@ The panel grows to its limit of 100 messages. Time for one step on the desktop P
 | Change the height, as in a drag | 0.76 ms | 2.95 ms |
 
 Changing the height breaks first, because Godot lays out all the text again. Before raising the limit past 400, draw only the visible lines or set `threaded`. Phones: NOT MEASURED.
-
-## More
-
-- [Spec](../docs/specs/2026-12-29-chat-and-top-bar.md), [task 03](../docs/tasks/03-type-and-see-a-bubble.md), [task 04](../docs/tasks/04-top-bar-and-chat-panel.md), with the menu: [task 05](../docs/tasks/05-menu-and-wasd.md), a changed chat key: [task 06](../docs/tasks/06-change-keys.md), talks: [task 11](../docs/tasks/11-kiostz-on-the-map.md)

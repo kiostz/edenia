@@ -24,7 +24,7 @@ Measured on 4.8 beta 3 (scratch project, 2026-12-11): headless runs report `TIME
 
 ## Decision
 
-Ruled by the user, 2026-12-11 (`docs/tasks/02-godot-architecture.md` in the workspace, questions 2–4):
+Ruled by the user, 2026-12-11:
 
 - **Frame time:** desktop 16.6 ms (60 fps); mobile 33.3 ms (30 fps). Until phone builds exist, mobile is checked by the Mac low-end run. For the first phone run, target about 22 ms busy at 30 fps (Unity's ~35% idle headroom against heat).
 - **Memory while playing:** ≤ 1.5 GB, desktop and mobile alike.

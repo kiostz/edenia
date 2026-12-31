@@ -17,7 +17,7 @@ The input map is on the hard-to-undo list in `AGENTS.md`. The game uses only God
 
 ## Decision
 
-Add one action, `jump`: Space, the gamepad's bottom face button, and an on-screen button at the bottom right on touch. The user picked a jump button on 2026-12-29. Accepted with the [spec](../specs/2026-12-29-block-heights-and-jump.md) on the same day.
+Add one action, `jump`: Space, the gamepad's bottom face button, and an on-screen button at the bottom right on touch. The user picked a jump button on 2026-12-29. Accepted with the spec on the same day.
 
 ## Options considered
 

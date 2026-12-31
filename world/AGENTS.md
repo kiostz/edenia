@@ -19,7 +19,7 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - `test/test_level_rules.tscn`, `test/test_level_rules.gd`: the same for the full level: every tile is there, what blocks, landing on each low object, drawing order, camera and bubble.
 - `test/test_touch_controls.tscn`, `test/test_touch_controls.gd`: the same for the touch controls: places for each view, notch and size, and walking with simulated fingers.
 - `test/test_touch_dragging.tscn`, `test/test_touch_dragging.gd`: the same for moved controls: limits, overlap, the joystick's area, dragging, and what the chat covers.
-- `test/test_load_level.tscn`, `test/test_load_level.gd`: load test; `--count` is the number of squares, 1440 or 5760. The command is in task 02.
+- `test/test_load_level.tscn`, `test/test_load_level.gd`: load test; `--count` is the number of squares, 1440 or 5760. Run from the folder that holds `edenia/`: `"$GODOT" --path edenia --position -6000,-6000 --disable-vsync --fixed-fps 60 res://world/test/test_load_level.tscn -- --count=1440`.
 
 ## How it works
 
@@ -63,21 +63,21 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 
 ## Decisions
 
-- Trees block only at the trunk ([mockup](../docs/mockups/2026-12-29-tree-trunk-or-leaves.html), A). Leaves are overhead, and trees can stand close together. Cost if wrong: redraw two shapes. (2026-12-29)
-- The test level is one map of 72 by 20 squares; the camera is locked on the player and stops at the map's edges ([mockup](../docs/mockups/2026-12-29-level-size-and-camera.html), A). Simple, with the same view in every direction. Cost if wrong: camera settings. (2026-12-29)
+- Trees block only at the trunk. Leaves are overhead, and trees can stand close together. Cost if wrong: redraw two shapes. (2026-12-29)
+- The test level is one map of 72 by 20 squares; the camera is locked on the player and stops at the map's edges. Simple, with the same view in every direction. Cost if wrong: camera settings. (2026-12-29)
 - At the top edge of the map the closed bar covers the player's head. Kept over stopping the player 42 pixels lower. Cost if wrong: move the top map edge down 42 pixels. (2026-12-29)
 - Water and pits block for now, also in a jump. Cost if wrong: small gaps can't be jumped until falling in has rules. (2026-12-29)
 - Default: chests, mine carts, the spiky ore rock and the rock pile are tall. Cost if wrong: their height and shape. (2026-12-29)
 - Default: a layer of its own for what never blocks, since a rail needs a cart on the same square. Cost if wrong: one layer. (2026-12-29)
 - An object blocks across its whole drawn width, but only as deep as its base, so the player can still walk behind it. A sign on a thin post stops the player like the board looks. Cost if wrong: redraw every shape. (2026-12-29)
-- Objects have their real drawn height, and only those under 32 pixels can be climbed ([mockup](../docs/mockups/2026-12-29-prop-heights.html)). Feet land on the drawn top, and it is easy to see what can be climbed. Cost if wrong: set every height and shape again. (2026-12-29)
+- Objects have their real drawn height, and only those under 32 pixels can be climbed. Feet land on the drawn top, and it is easy to see what can be climbed. Cost if wrong: set every height and shape again. (2026-12-29)
 - Tall objects are never climbable, even from on top of another. Walls always hold. Cost if wrong: standing and drawing rules for roofs. (2026-12-29)
 - Fences are tall. They protect an area. Cost if wrong: one stored number and its shape. (2026-12-29)
-- The chat covers the touch controls and hides nothing, so the player can walk while reading ([mockup](../docs/mockups/2026-12-29-drag-chat-covers-button.html)). Cost if wrong: one condition. (2026-12-29)
-- Close to an edge the joystick's ring moves in, so all of it shows and every direction works ([mockup](../docs/mockups/2026-12-29-joystick-near-the-edge.html), A). A still thumb there doesn't walk; its first small move does. Cost if wrong: one function. (2026-12-29)
-- Players change the size of the touch controls and drag each one to its place, instead of choosing a side ([mockup](../docs/mockups/2026-12-29-touch-bar-and-dragging.html), B). Cost if wrong: saved places, limits and overlap to look after. (2026-12-29)
-- Dragging the joystick moves the whole area where the thumb can land ([mockup](../docs/mockups/2026-12-29-drag-joystick-area.html), A). No press is lost. Cost if wrong: a fixed joystick mode. (2026-12-29)
-- Ring and jump button never lie on each other, and the area ends at the button instead of stopping the drag ([no overlap](../docs/mockups/2026-12-29-drag-no-overlap.html), A; [the area gives way](../docs/mockups/2026-12-29-drag-area-gives-way.html), A). Every layout stays possible; with the button close beside the ring in a corner, little area is left. Cost if wrong: one condition each. (2026-12-29)
+- The chat covers the touch controls and hides nothing, so the player can walk while reading. Cost if wrong: one condition. (2026-12-29)
+- Close to an edge the joystick's ring moves in, so all of it shows and every direction works. A still thumb there doesn't walk; its first small move does. Cost if wrong: one function. (2026-12-29)
+- Players change the size of the touch controls and drag each one to its place, instead of choosing a side. Cost if wrong: saved places, limits and overlap to look after. (2026-12-29)
+- Dragging the joystick moves the whole area where the thumb can land. No press is lost. Cost if wrong: a fixed joystick mode. (2026-12-29)
+- Ring and jump button never lie on each other, and the area ends at the button instead of stopping the drag. Every layout stays possible; with the button close beside the ring in a corner, little area is left. Cost if wrong: one condition each. (2026-12-29)
 - Default: a moved control keeps 16 pixels to the edges and a notch, and 8 to the touch page's bar; a small one is grabbed in a square of 96. Cost if wrong: one number each. (2026-12-29)
 - Default: the joystick stays hidden until touched; only the touch page shows it at rest. Cost if wrong: one setting. (2026-12-29)
 - Default: the jump button keeps 48 pixels to the edges at every size, and 16 to a notch if that is more. The area that starts the joystick shows only on the touch page. Cost if wrong: one number each. (2026-12-29)
@@ -100,8 +100,3 @@ Load test on the desktop PC, time per frame, median of two runs each:
 Map size costs nothing measurable here. Many objects changing in one frame break first, as when a map arrives: spread them over frames once a batch takes too much of the frame-time budget (NOT SET). Split the map into pieces before a few hundred thousand squares. Each climbable height uses one of Godot's 32 collision layers, and at most 7 heights fit below 32. Phones: NOT MEASURED.
 
 Two touch controls, without `_process`. The right thumb's reach runs out first: at 150% a button is 144 pixels wide, so only one fits in the corner. With a third, let the joystick's area give way to each button in turn, and compare a dragged one with all others.
-
-## More
-
-- [Spec](../docs/specs/2026-12-29-block-heights-and-jump.md), [task 01](../docs/tasks/01-jump-and-height-rules.md), [task 02](../docs/tasks/02-full-test-level.md)
-- Top bar and chat: [task 04](../docs/tasks/04-top-bar-and-chat-panel.md); menu: [task 05](../docs/tasks/05-menu-and-wasd.md); touch controls: [task 07](../docs/tasks/07-touch-size.md), [task 08](../docs/tasks/08-drag-touch-controls.md); Kiostz: [task 11](../docs/tasks/11-kiostz-on-the-map.md)

@@ -39,7 +39,7 @@ What the player can change in the menu, for the whole game, and the file that re
 - Keys are kept by their place, so WASD stays in one spot on every keyboard. Cost if wrong: a new file version. (2026-12-29)
 - Default: Reset puts back everything held here, the touch size and places too, from either page. Cost if wrong: a second function. (2026-12-29)
 - Default: the size is kept as a whole percentage, so other steps or limits later don't change what an old file means. Changes are remembered without a Save button. Cost if wrong: a new file version. (2026-12-29)
-- A touch control's place is its distance to the nearest side edge and to the bottom ([mockup](../docs/mockups/2026-12-29-drag-other-screen.html), A). The thumb's reach stays the same on another screen. Cost if wrong: a new meaning for four saved numbers. (2026-12-29)
+- A touch control's place is its distance to the nearest side edge and to the bottom. The thumb's reach stays the same on another screen. Cost if wrong: a new meaning for four saved numbers. (2026-12-29)
 - Default: a value in the file that can't be used gets its start key, or, if that one is taken, the start key of the action that took it. A later action then doesn't wipe the player's keys. Cost if wrong: one function. (2026-12-29)
 - Default: a file with another version, or with a `(`, counts as damaged, and stays as it is until the player changes something. Cost if wrong: players choose their keys again. (2026-12-29)
 
@@ -49,4 +49,5 @@ Eleven numbers in one small file, written only when the player changes something
 
 ## More
 
-- [Spec](../docs/specs/2026-12-29-menu-and-controls.md), [0004](../docs/adr/0004-movement-and-menu-actions.md), [0005](../docs/adr/0005-settings-file-and-autoload.md), [task 06](../docs/tasks/06-change-keys.md), [task 07](../docs/tasks/07-touch-size.md), [task 08](../docs/tasks/08-drag-touch-controls.md)
+- [0004](../docs/adr/0004-movement-and-menu-actions.md)
+- [0005](../docs/adr/0005-settings-file-and-autoload.md)

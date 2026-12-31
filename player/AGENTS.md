@@ -44,8 +44,3 @@ The character the player controls: walks in 8 directions, jumps, stands on low o
 ## Scaling
 
 One player, so nothing grows. The checks run only off the ground, on a jump press or while sliding off, and reuse their nodes. One tick on the desktop PC: about 3 microseconds on the ground, 7 in the air (script and physics, no drawing). Frame time on phones: NOT MEASURED.
-
-## More
-
-- [Spec](../docs/specs/2026-12-29-block-heights-and-jump.md), [task 01](../docs/tasks/01-jump-and-height-rules.md)
-- Bubble and controls switch: [task 03](../docs/tasks/03-type-and-see-a-bubble.md); room for the top bar: [task 04](../docs/tasks/04-top-bar-and-chat-panel.md); WASD and the menu: [task 05](../docs/tasks/05-menu-and-wasd.md); changing keys: [task 06](../docs/tasks/06-change-keys.md)

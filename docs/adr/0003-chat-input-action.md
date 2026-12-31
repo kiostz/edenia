@@ -17,7 +17,7 @@ The input map is on the hard-to-undo list in `AGENTS.md`. Chat needs a key on de
 
 ## Decision
 
-Add one action, `chat`: Enter and keypad Enter. Touch uses a chat button in the top bar. The same key opens the text field and sends the message. No gamepad button for now, because typing needs a keyboard. The user confirmed Enter on 2026-12-29. Accepted with the [spec](../specs/2026-12-29-chat-and-top-bar.md) on the same day.
+Add one action, `chat`: Enter and keypad Enter. Touch uses a chat button in the top bar. The same key opens the text field and sends the message. No gamepad button for now, because typing needs a keyboard. The user confirmed Enter on 2026-12-29. Accepted with the spec on the same day.
 
 ## Options considered
 

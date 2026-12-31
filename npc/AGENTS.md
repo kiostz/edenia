@@ -54,7 +54,7 @@ Characters the computer plays. Kiostz stands on the full test level: the player 
 | In reach | 0.54 (0.65) ms | 0.56 (0.68) ms |
 | Replies growing | 0.57 (0.72) ms | 0.66 (1.04) ms |
 
-- Measured without the model, whose cost is in Task 10. Budget NOT SET; phones NOT MEASURED. Bubbles whose text changes break first, and only one NPC talks at a time.
+- Measured without the model. The small model on the PC (i7-14700F): first word 0.08 s median, whole reply 0.5 s median and 1.1 s at most, the program at most 1,058 MB. Budget NOT SET; phones NOT MEASURED. Bubbles whose text changes break first, and only one NPC talks at a time.
 - Exchanges the model sees: 6. At 24, reading the talk again after a drop takes about 2 seconds on the PC.
 - Knowledge: about 300 words. Past about 1,000, send only what fits the question.
 - Models in memory: one, about 1 GB, however many NPCs.
@@ -62,4 +62,4 @@ Characters the computer plays. Kiostz stands on the full test level: the player 
 
 ## More
 
-[Spec](../docs/specs/2026-12-29-npc-kiostz.md), [Task 10](../docs/tasks/10-ai-trial.md), [Task 11](../docs/tasks/11-kiostz-on-the-map.md), [the add-on](../addons/local_ai/README.md)
+- [the add-on](../addons/local_ai/README.md)

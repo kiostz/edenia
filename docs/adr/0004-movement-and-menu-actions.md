@@ -21,7 +21,7 @@ The input map is on the hard-to-undo list in `AGENTS.md`. Walking uses `ui_left`
 - One new action, `menu`: Esc and the gamepad's Start button, both fixed.
 - The built-in `ui_*` actions are left to menus and never changed.
 
-The user confirmed the keys on 2026-12-29. Accepted with the [spec](../specs/2026-12-29-menu-and-controls.md) on the same day.
+The user confirmed the keys on 2026-12-29. Accepted with the spec on the same day.
 
 ## Options considered
 

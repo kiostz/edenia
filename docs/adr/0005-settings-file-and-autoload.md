@@ -16,7 +16,7 @@ The menu lets players change keys and touch controls, and the choices must still
 
 ## Decision
 
-Settings live in `user://settings.cfg`, separate from any future game save. One autoload, `Settings`, reads the file when the game starts, applies the keys, and writes the file at each change. The user picked this on 2026-12-29. Accepted with the [spec](../specs/2026-12-29-menu-and-controls.md) on the same day.
+Settings live in `user://settings.cfg`, separate from any future game save. One autoload, `Settings`, reads the file when the game starts, applies the keys, and writes the file at each change. The user picked this on 2026-12-29. Accepted with the spec on the same day.
 
 The file holds a version number and plain numbers and words only, never Godot objects. A missing, damaged or impossible value falls back to its default, and the game starts normally.
 

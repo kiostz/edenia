@@ -16,7 +16,7 @@ Not engine APIs, from the plugin's own docs: a model can be [loaded from `res://
 
 ## Context
 
-NPC replies are written by an AI model ([spec](../specs/2026-12-29-npc-kiostz.md)). Where it runs decides cost, privacy, download size and which phones are supported. The game has no server and no networking. An API key can never ship inside the game, because anyone can take it out.
+NPC replies are written by an AI model. Where it runs decides cost, privacy, download size and which phones are supported. The game has no server and no networking. An API key can never ship inside the game, because anyone can take it out.
 
 ## Decision
 

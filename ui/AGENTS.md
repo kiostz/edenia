@@ -52,20 +52,20 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 
 ## Decisions
 
-- The bar moves with the chat, stays where it is let go, and is as wide as the screen ([mockup](../docs/mockups/2026-12-29-top-bar.html)). Cost if wrong: the panel gets its own handle, or snapping. (2026-12-29)
+- The bar moves with the chat, stays where it is let go, and is as wide as the screen. Cost if wrong: the panel gets its own handle, or snapping. (2026-12-29)
 - The menu button is at the left end, the chat button at the right; the space beside the chat button is kept for coins. Cost if wrong: none. (2026-12-29)
-- 40 pixels high, with a chat button of 80 by 30 ([mockup](../docs/mockups/2026-12-29-bar-height.html), B), after the user played it at 64. The button takes a press over the bar's full height. That is about 24 points on a phone, below the 44 to 48 phone makers advise. Cost if wrong, seen as missed presses on a phone: one number and the button's picture. (2026-12-29)
+- 40 pixels high, with a chat button of 80 by 30, after the user played it at 64. The button takes a press over the bar's full height. That is about 24 points on a phone, below the 44 to 48 phone makers advise. Cost if wrong, seen as missed presses on a phone: one number and the button's picture. (2026-12-29)
 - A tap is under 12 pixels of movement. Cost if wrong: one number. (2026-12-29)
-- A tall panel shrinks while typing and then returns to its height ([mockup](../docs/mockups/2026-12-29-bar-messages-and-typing.html), question 2). The player can read while answering. Cost if wrong: remove the limit. (2026-12-29)
+- A tall panel shrinks while typing and then returns to its height. The player can read while answering. Cost if wrong: remove the limit. (2026-12-29)
 - Default: dragging or tapping the bar while typing keeps the text; the chat button cancels. Cost if wrong: one connection. (2026-12-29)
 - Default: heights below 40 are not remembered for the next tap. Cost if wrong: one number. (2026-12-29)
-- The menu is a window in the middle, with Resume, Controls and Quit; Esc, the menu button and Start open it; the game keeps running; Quit doesn't ask ([spec](../docs/specs/2026-12-29-menu-and-controls.md)). Cost if wrong: small changes; a pause only works for a single player. (2026-12-29)
-- Everything behind the menu is dimmed, the top bar included ([mockup](../docs/mockups/2026-12-29-menu-bar-dimmed.html), A). Cost if wrong: one number. (2026-12-29)
+- The menu is a window in the middle, with Resume, Controls and Quit; Esc, the menu button and Start open it; the game keeps running; Quit doesn't ask. Cost if wrong: small changes; a pause only works for a single player. (2026-12-29)
+- Everything behind the menu is dimmed, the top bar included. Cost if wrong: one number. (2026-12-29)
 - Gamepad A confirms and B goes back, in Godot's own menu actions ([0006](../docs/adr/0006-gamepad-buttons-in-menus.md)). Cost if wrong: two lines in the input map. (2026-12-29)
 - Default: a press outside closes the menu when let go; no highlight when opened by mouse or finger; the menu button is 80 wide and as high as the bar; the window is 400 wide. Cost if wrong: one condition or number each. (2026-12-29)
-- The Controls page is in the same window, 560 wide, with Reset and Back side by side under the rows ([mockup](../docs/mockups/2026-12-29-controls-page.html)). Cost if wrong: a new layout with the same buttons. (2026-12-29)
+- The Controls page is in the same window, 560 wide, with Reset and Back side by side under the rows. Cost if wrong: a new layout with the same buttons. (2026-12-29)
 - Computers show the keys, phones the touch settings. Cost if wrong: one condition. (2026-12-29)
-- The touch page is a bar on top with the real controls below, instead of a small picture, so the player sees the true size on the true screen ([mockup](../docs/mockups/2026-12-29-touch-bar-and-dragging.html), B). Cost if wrong: a new layout with the same buttons. (2026-12-29)
+- The touch page is a bar on top with the real controls below, instead of a small picture, so the player sees the true size on the true screen. Cost if wrong: a new layout with the same buttons. (2026-12-29)
 - Default: a refused key keeps the box waiting; a press elsewhere only stops the waiting, and on another key box moves it there. Cost if wrong: one condition each. (2026-12-29)
 - Default: B goes back one page, like Esc. Cost if wrong: one line. (2026-12-29)
 - One slider sets the size of both touch controls, instead of Small, Normal and Large, after the user played those. Any size between is possible, as in Call of Duty: Mobile. Cost if wrong: buttons again, on the same setting. (2026-12-29)
@@ -80,8 +80,3 @@ One menu, without `_process`. Its column holds 6 buttons in the lowest view (648
 The touch page holds one slider and a hint: beside a notch on both sides, 30 of the 1152 pixels are left, and the hint is left out. A second slider needs a second row. It has no `_process`.
 
 The Controls page takes 626 of those 648 pixels. Its 7 rows scroll in 360 of them, so half of the 7th shows that there is more; further actions only make the list longer. It has no `_process`, and listens to input only while a box waits or the chosen key is down.
-
-## More
-
-- [Spec](../docs/specs/2026-12-29-chat-and-top-bar.md), [task 04](../docs/tasks/04-top-bar-and-chat-panel.md)
-- Menu: [spec](../docs/specs/2026-12-29-menu-and-controls.md), [task 05](../docs/tasks/05-menu-and-wasd.md), [task 06](../docs/tasks/06-change-keys.md), [task 07](../docs/tasks/07-touch-size.md)

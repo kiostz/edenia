@@ -33,7 +33,7 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 
 `GODOT` = the Godot 4.8 binary (macOS: `/Applications/Godot.app/Contents/MacOS/Godot`; Windows: wherever you unpacked it). Run from the folder that holds `edenia/`, or use `--path .` inside it.
 
-- Parse check one script: `"$GODOT" --headless --path edenia --check-only --script res://<path>.gd`. Clean: only the version line. Bad: `SCRIPT ERROR: Parse Error: …`. The exit code is 0 either way, so read the output.
+- Check one script (syntax, types, warnings, code rules): `"$GODOT" --headless --path edenia --script res://tools/check_rules.gd -- file res://<path>.gd`. Clean: `check_rules: clean`, exit code 0. Bad: `check_rules: found` and the lines to fix, exit code 1. After making a new `class_name`, import first.
 - Import everything (after any hand edit of `.tscn`, `.tres`, `.uid` or `project.godot`): `"$GODOT" --headless --path edenia --import`, then read the output for `ERROR`.
 - GDScript warnings are errors (`debug/gdscript/warnings/` in `project.godot`; `addons/` excluded): a script with an unused variable doesn't run, in the editor either. Put `_` before a name that is unused on purpose.
 - Code rules, every file: `"$GODOT" --headless --path edenia --script res://tools/check_rules.gd -- all`. Clean: `check_rules: clean`, exit code 0. Smoke runs it too.

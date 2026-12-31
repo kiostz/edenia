@@ -9,7 +9,7 @@ What the player can change in the menu, for the whole game, and the file that re
 
 ## How it works
 
-- Reach it with `@onready var _settings: GameSettings = get_node(^"/root/Settings")`. The bare name `Settings` runs, but fails the parse check, which doesn't know autoloads. Constants and `can_use()` go through the class.
+- Reach it with `@onready var _settings: GameSettings = get_node(^"/root/Settings")`. The bare name `Settings` runs, but the code rules refuse it (`tools/check_rules.gd`). Constants and `can_use()` go through the class.
 - `ACTIONS` is the one list of actions that the page, the file and Reset use. `REFUSED` holds the keys with a fixed job.
 - At the start it remembers each action's first key in `project.godot` as its main key and start key. So the first key of an action there must be the changeable one.
 - `set_key()` changes the input map at once, swaps with an action that had the key, and writes the file. Ask `can_use()` first; any other key changes nothing.

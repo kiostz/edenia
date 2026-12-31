@@ -96,6 +96,14 @@ func _ticks(count: int) -> void:
 		await get_tree().physics_frame
 
 
+## Until the bag stands still: how many frames that takes depends on the computer.
+func _slide_bag(open: bool) -> void:
+	_bag.set_open(open)
+	await _ticks(1)
+	while _bag._is_sliding():
+		await _ticks(1)
+
+
 # The places, without nodes
 
 
@@ -573,11 +581,10 @@ func _check_under_bag() -> void:
 		await _ticks(1)
 		var button: Rect2 = _jump_rect()
 		_expect(_jumps(button.get_center()), "%d: no jump beside the hotbar" % size)
-		_bag.set_open(true)
-		await _ticks(1)
+		await _slide_bag(true)
 		var top: float = _bag.taken()[-1].position.y
 		_expect(not _jumps(Vector2(button.get_center().x, maxf(button.position.y, top) + 2.0)), "%d: jumps under the bag" % size)
-		_bag.set_open(false)
+		await _slide_bag(false)
 		_settings.set_touch_place("jump", TouchControls.place_of(Vector2(view.x / 2.0, view.y - 110.0), view))
 		await _ticks(1)
 		button = _jump_rect()

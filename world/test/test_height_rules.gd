@@ -408,7 +408,7 @@ func _check_drawn_behind() -> void:
 ## is on the object's top exactly when the drawn feet are over its base, and nobody ends
 ## up standing on, or stuck inside, its front.
 func _check_feet_and_shadow_on_top() -> void:
-	var shadow: Node2D = _player.get_node("Shadow")
+	var shadow: Node2D = _player.get_node("Look/Shadow")
 	var rest: float = shadow.position.y
 	# Column, height, and the base's back and front edge in pixels from the map's top.
 	var objects: Array[Array] = [

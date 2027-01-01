@@ -210,6 +210,7 @@ func _open_page(highlight: bool) -> void:
 	_menu.open(highlight)
 	if highlight:
 		_tap_key(KEY_DOWN)
+		_tap_key(KEY_DOWN)
 		_tap_key(KEY_ENTER)
 	else:
 		_tap_at(-1, _middle(_controls))
@@ -226,7 +227,7 @@ func _wait_on(row: int) -> void:
 func _check_layout() -> void:
 	_menu.open(false)
 	await get_tree().process_frame
-	_expect(_window.size == Vector2(400.0, 336.0), "the menu is %s" % _window.size)
+	_expect(_window.size == Vector2(400.0, 432.0), "the menu is %s" % _window.size)
 	_tap_at(-1, _middle(_controls))
 	await get_tree().process_frame
 	_expect(_window.size == Vector2(624.0, 626.0), "the window is %s" % _window.size)
@@ -263,7 +264,8 @@ func _check_open() -> void:
 	for confirm: Callable in [_tap_key.bind(KEY_ENTER), _tap_key.bind(KEY_SPACE), _tap_pad.bind(JOY_BUTTON_A)]:
 		_menu.open(true)
 		_tap_key(KEY_DOWN)
-		_expect_focus(_controls, "Down from Resume")
+		_tap_key(KEY_DOWN)
+		_expect_focus(_controls, "Down twice from Resume")
 		confirm.call()
 		_expect_page(true, "opened by key")
 		_expect_focus(_boxes[0], "opened by key")
@@ -505,6 +507,7 @@ func _check_closed() -> void:
 	_menu.open(true)
 	_expect_page(false, "opened after closing while waiting")
 	_tap_key(KEY_DOWN)
+	_tap_key(KEY_DOWN)
 	_tap_key(KEY_ENTER)
 	_expect_waiting(-1, "the page after closing while waiting")
 	_expect_line("Choose a key box to change its key.", "the page opened again")
@@ -580,6 +583,7 @@ func _check_menu_keys() -> void:
 	_tap_key(KEY_SPACE)
 	_menu.close()
 	_menu.open(true)
+	_tap_key(KEY_DOWN)
 	_tap_key(KEY_DOWN)
 	_tap_key(KEY_SPACE)
 	_expect_page(true, "Space as a walking key")

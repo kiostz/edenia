@@ -1,0 +1,177 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/play_together_page.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="field"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxEmpty" id="none"]
+
+[sub_resource type="StyleBoxFlat" id="main"]
+bg_color = Color(0.03137255, 0.3137255, 0.25490198, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="main_down"]
+bg_color = Color(0.02, 0.22, 0.18, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="off"]
+bg_color = Color(0.235, 0.235, 0.235, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="Theme" id="page"]
+Button/colors/font_disabled_color = Color(0.62, 0.62, 0.62, 1)
+Button/styles/disabled = SubResource("off")
+Label/font_sizes/font_size = 24
+LineEdit/colors/caret_color = Color(0.172549, 0.172549, 0.172549, 1)
+LineEdit/colors/font_color = Color(0.172549, 0.172549, 0.172549, 1)
+LineEdit/colors/font_placeholder_color = Color(0.42, 0.42, 0.42, 1)
+LineEdit/colors/font_selected_color = Color(1, 1, 1, 1)
+LineEdit/colors/selection_color = Color(0.0941176, 0.372549, 0.647059, 1)
+LineEdit/font_sizes/font_size = 24
+LineEdit/styles/normal = SubResource("field")
+MainButton/base_type = &"Button"
+MainButton/styles/disabled = SubResource("off")
+MainButton/styles/hover = SubResource("main")
+MainButton/styles/hover_pressed = SubResource("main_down")
+MainButton/styles/normal = SubResource("main")
+MainButton/styles/pressed = SubResource("main_down")
+SmallLabel/base_type = &"Label"
+SmallLabel/colors/font_color = Color(0.8, 0.8, 0.8, 1)
+SmallLabel/font_sizes/font_size = 18
+
+[node name="PlayTogetherPage" type="VBoxContainer"]
+visible = false
+custom_minimum_size = Vector2(480, 0)
+theme = SubResource("page")
+theme_override_constants/separation = 16
+script = ExtResource("1")
+
+[node name="Form" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="NameRow" type="HBoxContainer" parent="Form"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Form/NameRow"]
+layout_mode = 2
+text = "Name"
+
+[node name="Name" type="LineEdit" parent="Form/NameRow"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+context_menu_enabled = false
+placeholder_text = "Your name"
+
+[node name="Host" type="Button" parent="Form"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_type_variation = &"MainButton"
+text = "Host this map"
+
+[node name="Line" type="HSeparator" parent="Form"]
+layout_mode = 2
+
+[node name="JoinLabel" type="Label" parent="Form"]
+layout_mode = 2
+text = "Join a friend"
+
+[node name="CodeRow" type="HBoxContainer" parent="Form"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Code" type="LineEdit" parent="Form/CodeRow"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+context_menu_enabled = false
+placeholder_text = "Code"
+
+[node name="Join" type="Button" parent="Form/CodeRow"]
+custom_minimum_size = Vector2(140, 64)
+layout_mode = 2
+theme_type_variation = &"MainButton"
+text = "Join"
+
+[node name="Note" type="Label" parent="Form"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+autowrap_mode = 3
+
+[node name="Missing" type="Label" parent="Form"]
+visible = false
+layout_mode = 2
+text = "Playing together isn't in this version."
+autowrap_mode = 3
+
+[node name="Message" type="Label" parent="."]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Cancel" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+text = "Cancel"
+
+[node name="Again" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_type_variation = &"MainButton"
+text = "Try again"
+
+[node name="Together" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CodeRow" type="HBoxContainer" parent="Together"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Together/CodeRow"]
+layout_mode = 2
+text = "Code"
+
+[node name="Code" type="Label" parent="Together/CodeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 32
+
+[node name="Copy" type="Button" parent="Together/CodeRow"]
+custom_minimum_size = Vector2(140, 64)
+layout_mode = 2
+text = "Copy"
+
+[node name="Players" type="Label" parent="Together"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Leave" type="Button" parent="Together"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+text = "Leave"
+
+[node name="Back" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+text = "Back"
+
+[node name="Copied" type="Timer" parent="."]
+one_shot = true

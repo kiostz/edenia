@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://npc/kiostz.tres" id="7_sheet"]
 [ext_resource type="Resource" uid="uid://cgmejuehymisr" path="res://npc/kiostz_replies.tres" id="8_replies"]
 [ext_resource type="Script" path="res://inventory/piles.gd" id="p1"]
+[ext_resource type="Script" path="res://online/other_players.gd" id="o1"]
 [ext_resource type="Script" path="res://building/block_work.gd" id="b1"]
 [ext_resource type="Resource" path="res://building/building_tuning.tres" id="b2"]
 [ext_resource type="Resource" path="res://items/item_catalog.tres" id="b3"]
@@ -206,6 +207,11 @@ ground = NodePath("../Ground")
 objects = NodePath("../Sorted/Objects")
 sorted = NodePath("../Sorted")
 piles = NodePath("../Piles")
+
+[node name="OtherPlayers" type="Node" parent="." node_paths=PackedStringArray("player", "sorted")]
+script = ExtResource("o1")
+player = NodePath("../Sorted/Player")
+sorted = NodePath("../Sorted")
 
 [node name="CollisionOutline" type="Node2D" parent="." unique_id=598935903 node_paths=PackedStringArray("layers", "player", "piles")]
 script = ExtResource("4_dnf1e")

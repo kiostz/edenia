@@ -1,11 +1,11 @@
 # settings
 
-What the player can change in the menu, for the whole game, and the file that remembers it. Today: the main key of eight actions, and the size and places of the touch controls.
+What the player can change in the menu, for the whole game, and the file that remembers it. Today: the main key of eight actions, the size and places of the touch controls, and the player's name.
 
 ## Files
 
 - `settings.gd`: `GameSettings`, the game's only autoload, named `Settings`. The keys, the touch size and places, the file, and the signal `changed`.
-- `test/test_settings.tscn`, `test/test_settings.gd`: automatic checks of changing, swapping, Reset, the input map, the touch size and places, and good and bad files, without a menu. A wrong result prints an error.
+- `test/test_settings.tscn`, `test/test_settings.gd`: automatic checks of changing, swapping, Reset, the input map, the touch size and places, the name, and good and bad files, without a menu. A wrong result prints an error.
 
 ## How it works
 
@@ -18,8 +18,9 @@ What the player can change in the menu, for the whole game, and the file that re
 - Keys are stored by their place on the keyboard (Godot's physical key codes). The name to show belongs to the page.
 - `set_touch_size()` takes whole percent, from `LEAST_TOUCH_SIZE` to `MOST_TOUCH_SIZE`, and ignores any other. It writes the file at once, or, while a slider is being dragged, only when `save()` is called.
 - `touch_place()` is the middle of a control: whole pixels from the left edge, or from the right edge if `x` is below 0, and from the bottom. `Vector2i.ZERO` means not moved. `set_touch_place()` writes at once and ignores an unknown control or an impossible place. What a control is belongs to `TouchControls`.
+- `player_name()` is what others see when playing together, empty until chosen. Whoever uses it cleans it. It is written with `uri_encode()`, because the file can't hold a `(`. Reset keeps it.
 - `changed` comes once for a change, a Reset or a file that was read. `TouchPage` and `TouchControls` listen to it.
-- The file is `user://settings.cfg`: a version, one whole number per action, one for the touch size, and two for each touch control that was moved. It is written whole, never at the start.
+- The file is `user://settings.cfg`: a version, one whole number per action, one for the touch size, two for each touch control that was moved, and the name. It is written whole, never at the start.
 - A file that is missing, damaged, of another version, or holds a `(` gives every start key, the size 100 and no moved control. A size that is missing or out of range is 100 too, and a place with a wrong or missing number counts as not moved; everything beside it still counts. Godot's file format can make objects from text such as `Object(...)`.
 - If it can't be written, the choices work until the game closes, and a warning is printed.
 - A check that presses game keys calls `use_file("user://test_settings.cfg")` first and deletes that file, before and after. Otherwise it depends on the keys of whoever runs it, or overwrites them.
@@ -29,6 +30,7 @@ What the player can change in the menu, for the whole game, and the file that re
 - `ControlsPage` of [ui](../ui/AGENTS.md) shows and changes the keys, and `TouchPage` the size.
 - `TouchControls` of [world](../world/AGENTS.md) sizes and places the joystick and jump button with it, and keeps the places the player drags them to.
 - [npc](../npc/AGENTS.md) puts the player's keys in what NPCs know and on the Talk button.
+- `world/level_hud.gd` puts the name on the menu's Play together page and keeps a new one.
 - [player](../player/AGENTS.md), [chat](../chat/AGENTS.md) and [inventory](../inventory/AGENTS.md) read the same input actions as before and don't know about it.
 
 ## Decisions
@@ -41,11 +43,12 @@ What the player can change in the menu, for the whole game, and the file that re
 - Default: the size is kept as a whole percentage, so other steps or limits later don't change what an old file means. Changes are remembered without a Save button. Cost if wrong: a new file version. (2026-12-29)
 - A touch control's place is its distance to the nearest side edge and to the bottom. The thumb's reach stays the same on another screen. Cost if wrong: a new meaning for four saved numbers. (2026-12-29)
 - Default: a value in the file that can't be used gets its start key, or, if that one is taken, the start key of the action that took it. A later action then doesn't wipe the player's keys. Cost if wrong: one function. (2026-12-29)
+- Default: the name is a new value in the same file version, and Reset keeps it. Cost if wrong: one line. (2027-01-02)
 - Default: a file with another version, or with a `(`, counts as damaged, and stays as it is until the player changes something. Cost if wrong: players choose their keys again. (2026-12-29)
 
 ## Scaling
 
-Up to thirteen numbers in one small file, written only when the player changes something. Nothing runs per frame. The page is what runs out of room first ([ui](../ui/AGENTS.md)).
+Up to thirteen numbers and a name in one small file, written only when the player changes something. Nothing runs per frame. The page is what runs out of room first ([ui](../ui/AGENTS.md)).
 
 ## More
 

@@ -1,0 +1,66 @@
+# online
+
+Playing together: a friend joins with a code, and both walk on one map. A player's PC hosts, over direct links ([0013](../docs/adr/0013-player-hosted-multiplayer.md)). For now only walking, jumping and names are shared.
+
+## Files
+
+- `session.gd`: `GameSession`, the autoload `Session`: alone, opening, hosting, joining or visiting; the code; who is here; lets visitors in; why it ended.
+- `introducer.gd`: `Introducer`, the connection to the Worker. The only script that names WebSocket.
+- `direct_links.gd`: `DirectLinks`, the links between host and visitors. The only script that names WebRTC.
+- `moves.gd`: `Moves`, a child of `Session` with the messages about places.
+- `other_players.gd`: `OtherPlayers`, stands in a level: sends this device's place, draws the others, and on the host checks each step. `other_player.tscn`, `other_player.gd`: `OtherPlayer`, one of them, without a body.
+- `join_code.gd`, `join_check.gd`, `move_pose.gd`, `move_packet.gd`, `step_check.gd`, `late_places.gd`: the rules for codes, names and letting in, places as bytes, the host's check of a step, and drawing others a little late. No nodes, input or drawing.
+- `online_tuning.gd` / `online_tuning.tres`: all numbers, the version, and the introducer's address. Change them here, never in code.
+- `worker/`: the introducer, in JavaScript, with its own [README](worker/README.md). Godot skips it.
+- `test/test_join_rules.tscn`, `test/test_moving.tscn`, `test/test_session.tscn`: automatic checks of the rules, of the host's check with the real `Player` walking at random, and of every way joining can go wrong. `made_up_net.gd` and `made_up_session.gd` stand in for the network. A wrong result prints an error. The real add-on and network aren't covered.
+- `test/test_load_players.tscn`: load test; `--count` is everybody on the map, `--side` is host or visitor. Run from the folder that holds `edenia/`: `"$GODOT" --path edenia --position -6000,-6000 --disable-vsync --fixed-fps 60 res://online/test/test_load_players.tscn -- --count=16 --side=host`.
+
+## How it works
+
+- Try it on one computer: start the Worker (`npm run dev` in `online/worker`), then the game twice with `-- --introducer=ws://127.0.0.1:8787`. `--no-direct-link` shows what happens when a router is in the way. Both work in debug builds only.
+- While `introducer` in `online_tuning.tres` is empty, hosting and joining say that the code service can't be reached.
+- Joining: the Worker finds the host of a code and passes on what both need for a direct link. The visitor then says version and name over that link, and the host answers with "come in" or a reason. Only then does the visitor's level load anew.
+- `Session` reports `entered` and `left`; the level loads itself anew for both ([0014](../docs/adr/0014-session-autoload.md)). `take_notice()` gives the new level the reason it ended.
+- A visitor's place is 10 bytes, all places together 2 and 12 more for each player, 20 times a second, also when standing still. Lost ones aren't sent again.
+- The host checks each step for speed, for what is in the way, and for height. A wrong one is put back at the last good place. The `round` goes up then, so steps already on their way don't count as wrong again.
+- `StepCheck` follows the rules of `Player.tick()`. Change walking, jumping or sliding in one, and the other has to follow; `test_moving` fails otherwise.
+- Others are drawn 0.1 seconds late, between two known places. When news is missing they stand still.
+- Any change to what is sent raises `version` in the tuning: only equal versions play together.
+- Handlers of `SceneMultiplayer` never end the connection themselves: it is in the middle of its own work then. They note the reason, and `step()` ends it.
+- The add-on keeps Godot from closing if a link isn't let go of, so `DirectLinks.close()` does that, and `Session` calls it when the game closes. A host who says goodbye waits up to 0.3 seconds for the visitors to hang up, or the goodbye is lost.
+- When a visitor quits, the host sometimes prints `channel->isClosed()`: the link ended between two steps. Nobody misses anything.
+- The Worker gives the reason for an end twice, because Godot drops a message that arrives together with the close.
+
+## Used by other features
+
+- `world/level_hud.gd` connects `Session` with the menu's `PlayTogetherPage` and the top bar, and switches off what isn't shared yet ([world](../world/AGENTS.md), [ui](../ui/AGENTS.md)). `world/testplay_full_level.tscn` has the `OtherPlayers`.
+- Uses `Player`, `PlayerLook`, `JumpMotion` and the tuning of [player](../player/AGENTS.md), and `HeightRules` of [world](../world/AGENTS.md).
+- The player's name is in [settings](../settings/AGENTS.md).
+
+## Decisions
+
+- The [WebRTC add-on](../addons/webrtc_native/README.md) is version 1.2.2, unchanged, over 1.2.1 and over a build of our own: the makers' newest, with newer connection fixes. Cost if wrong: one address and one fingerprint. (2027-01-02)
+- Default: the map starts over when someone hosts, joins or leaves, because changes to it can't be sent yet. Everything but walking is off while together. Cost if wrong: none, both go once the map is shared. (2027-01-02)
+- Default: the host checks name, version and room over the direct link, so the rules are in one place. The name also passes through the Worker, unread and not kept, or the host couldn't read "Tom couldn't connect". Cost if wrong: one message. (2027-01-02)
+- Default: visitors can't send to each other through the host. Cost if wrong: one setting. (2027-01-02)
+- Default: others are drawn two packets late, so one lost packet isn't seen and two in a row are a short stop. Cost if wrong: one number. (2027-01-02)
+- Default: a wrong step is put back at once, without smoothing. Cost if wrong: one function. (2027-01-02)
+
+## Scaling
+
+Load test on the desktop PC, time per frame, median, without the network itself:
+
+| Everybody on the map | Host | Visitor | Host sends |
+|---|---|---|---|
+| 1 | 0.81 ms | | 0 |
+| 16 | 0.87 to 1.30 ms | 0.98 to 1.24 ms | 58 KB a second |
+| 64 | 1.30 to 1.32 ms | 1.48 ms | 970 KB a second |
+
+With 16 real copies of the game on one computer, the host sent 88 KB a second, about 0.7 Mbit/s, with everything the link adds.
+
+The host's upload breaks first: it grows with the square of the players, to an estimated 12 Mbit/s at 64. Above 32 players, send a visitor only those nearby. Two networks, a phone, and delay and failed links: NOT MEASURED.
+
+## More
+
+- [0013](../docs/adr/0013-player-hosted-multiplayer.md)
+- [0014](../docs/adr/0014-session-autoload.md)

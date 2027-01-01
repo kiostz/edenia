@@ -1,7 +1,7 @@
 class_name GameSettings
 extends Node
 ## What the player can change in the menu, for the whole game: the main key of each action,
-## and the size and places of the touch controls. It puts the keys in the input map and keeps
+## the size and places of the touch controls, and their name. It puts the keys in the input map and keeps
 ## everything in a small file. The autoload is called `Settings`; reach it through a typed
 ## reference to `/root/Settings`.
 
@@ -38,6 +38,7 @@ var _events: Dictionary[StringName, InputEventKey] = {}
 var _touch_size: int = START_TOUCH_SIZE
 ## Only the controls that were moved.
 var _touch_places: Dictionary[String, Vector2i] = {}
+var _player_name: String = ""
 
 
 ## Whether `key` is a real key without a fixed job.
@@ -67,6 +68,7 @@ func use_file(path: String) -> void:
 	_apply(_complete(_keys_in(file)))
 	_touch_size = _touch_size_in(file)
 	_touch_places = _touch_places_in(file)
+	_player_name = _player_name_in(file)
 	changed.emit()
 
 
@@ -128,12 +130,25 @@ func set_touch_place(control: String, place: Vector2i) -> void:
 	_write()
 
 
+## The name others see when playing together. Empty until the player chose one.
+func player_name() -> String:
+	return _player_name
+
+
+func set_player_name(chosen: String) -> void:
+	if chosen == _player_name:
+		return
+	_player_name = chosen
+	changed.emit()
+	_write()
+
+
 ## Writes what was changed without keeping it.
 func save() -> void:
 	_write()
 
 
-## Puts every setting back to its start.
+## Puts the controls back to their start. The name stays.
 func reset() -> void:
 	_apply(_start_keys)
 	_touch_size = START_TOUCH_SIZE
@@ -213,6 +228,12 @@ func _touch_places_in(file: ConfigFile) -> Dictionary[String, Vector2i]:
 	return places
 
 
+## Whoever uses the name cleans it: a file may hold anything.
+func _player_name_in(file: ConfigFile) -> String:
+	var value: Variant = file.get_value("player", "name", "")
+	return str(value).uri_decode() if value is String else ""
+
+
 func _is_touch_place(x: int, y: int) -> bool:
 	return (
 		x != 0 and x >= -FARTHEST_TOUCH_PLACE and x <= FARTHEST_TOUCH_PLACE
@@ -245,6 +266,8 @@ func _write() -> void:
 	for control: String in _touch_places:
 		file.set_value("touch", control + "_x", _touch_places[control].x)
 		file.set_value("touch", control + "_y", _touch_places[control].y)
+	# Without brackets, which the file can't have.
+	file.set_value("player", "name", _player_name.uri_encode())
 	var error: Error = file.save(_path)
 	if error != OK:
 		push_warning("The settings can't be written to %s: %s" % [_path, error_string(error)])

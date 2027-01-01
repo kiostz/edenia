@@ -38,6 +38,7 @@ func _ready() -> void:
 	_check_touch_size_files()
 	_check_touch_places()
 	_check_touch_place_files()
+	_check_player_name()
 	_finished = true
 	print("settings: %d checks done" % _checks)
 
@@ -399,6 +400,28 @@ func _expect_places_written(joystick: Vector2i, jump: Vector2i, what: String) ->
 		var y: Variant = file.get_value("touch", control + "_y", 0)
 		_expect(x is int and x == places[control].x, "%s: %s has x %s" % [what, control, x])
 		_expect(y is int and y == places[control].y, "%s: %s has y %s" % [what, control, y])
+
+
+func _check_player_name() -> void:
+	_delete_file()
+	_settings.use_file(FILE)
+	_expect(_settings.player_name() == "", "there is a name before one was chosen")
+	for chosen: String in ["Tom", "Zo\u00eb (2)", "a\"b=c]%28", "Object(Node)", "\u5c0f\u660e"]:
+		_changes = 0
+		_settings.set_player_name(chosen)
+		_expect(_changes == 1, "the name %s was reported %d times" % [chosen, _changes])
+		_settings.use_file(FILE)
+		_expect(_settings.player_name() == chosen, "the name %s came back as %s" % [chosen, _settings.player_name()])
+	_settings.set_key(&"jump", KEY_J)
+	_settings.use_file(FILE)
+	_expect(_settings.key_of(&"jump") == KEY_J, "a name with brackets spoiled the keys")
+	_settings.reset()
+	_expect(_settings.player_name() == "\u5c0f\u660e", "Reset took the name")
+	_delete_file()
+	_settings.set_player_name("\u5c0f\u660e")
+	_expect(not FileAccess.file_exists(FILE), "the same name was written")
+	_expect_file(HEADER + "jump=74\n[player]\nname=5\n", JUMP_ON_J, "a name that is a number")
+	_expect(_settings.player_name() == "", "a number was taken as a name")
 
 
 func _check_touch_places() -> void:

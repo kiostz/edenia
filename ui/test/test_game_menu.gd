@@ -222,7 +222,7 @@ func _check_window() -> void:
 	_expect_menu(false, "", "at the start")
 	_menu.open(true)
 	await get_tree().process_frame
-	_expect(_window.size == Vector2(400.0, 336.0), "the window is %s" % _window.size)
+	_expect(_window.size == Vector2(400.0, 432.0), "the window is %s" % _window.size)
 	_expect(_middle(_window) == view.get_center(), "the window's middle is %s" % _middle(_window))
 	_expect(_resume.size == Vector2(336.0, 80.0) and _quit.size == Vector2(336.0, 80.0), "the buttons' size")
 	_expect(_controls.size == Vector2(336.0, 80.0), "the Controls button's size")
@@ -230,7 +230,7 @@ func _check_window() -> void:
 	_menu.set_phone(true)
 	await get_tree().process_frame
 	_expect(_controls.visible and not _quit.visible, "a phone shows Controls and no Quit")
-	_expect(_window.size == Vector2(400.0, 240.0), "on a phone the window is %s" % _window.size)
+	_expect(_window.size == Vector2(400.0, 336.0), "on a phone the window is %s" % _window.size)
 	_expect(_middle(_window) == view.get_center(), "on a phone its middle is %s" % _middle(_window))
 	_menu.set_phone(false)
 	_expect(_quit.visible, "Quit didn't come back")
@@ -374,6 +374,7 @@ func _check_quit() -> void:
 		menu.open(true)
 		_tap_key(KEY_DOWN)
 		_tap_key(KEY_DOWN)
+		_tap_key(KEY_DOWN)
 		confirm.call()
 		_expect(quits.size() == 1, "Quit reported %d times" % quits.size())
 		menu.close()
@@ -386,7 +387,7 @@ func _check_highlight() -> void:
 	_menu.open(true)
 	_tap_key(KEY_UP)
 	_expect_menu(true, "Resume", "Up on the first button")
-	for highlighted: String in ["Controls", "Quit", "Quit"]:
+	for highlighted: String in ["PlayTogether", "Controls", "Quit", "Quit"]:
 		_tap_key(KEY_DOWN)
 		_expect_menu(true, highlighted, "Down to " + highlighted)
 	for code: Key in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_LEFT, KEY_RIGHT]:
@@ -395,11 +396,13 @@ func _check_highlight() -> void:
 	_tap_key(KEY_UP)
 	_expect_menu(true, "Controls", "Up from Quit")
 	_tap_key(KEY_UP)
-	_expect_menu(true, "Resume", "Up again")
+	_expect_menu(true, "PlayTogether", "Up again")
+	_tap_key(KEY_UP)
+	_expect_menu(true, "Resume", "Up a third time")
 	_tap_key(KEY_S)
 	_expect_menu(true, "Resume", "S")
 	_tap_key(KEY_TAB)
-	_expect_menu(true, "Controls", "Tab")
+	_expect_menu(true, "PlayTogether", "Tab")
 	_tap_pad(JOY_BUTTON_DPAD_UP)
 	_expect_menu(true, "Resume", "direction pad up")
 	_menu.close()
@@ -438,7 +441,7 @@ func _check_highlight() -> void:
 	_stick(JOY_AXIS_LEFT_Y, 0.0)
 	await get_tree().process_frame
 	_stick(JOY_AXIS_LEFT_Y, 1.0)
-	_expect_menu(true, "Controls", "stick pushed again")
+	_expect_menu(true, "PlayTogether", "stick pushed again")
 	_stick(JOY_AXIS_LEFT_Y, 0.0)
 	_menu.close()
 

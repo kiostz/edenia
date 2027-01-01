@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://e1y1lq6qu3kl" path="res://ui/game_menu.gd" id="1_scrpt"]
 [ext_resource type="PackedScene" uid="uid://bsdhaga58qt62" path="res://ui/controls_page.tscn" id="2_vthkq"]
 [ext_resource type="PackedScene" uid="uid://br1028b8oeiei" path="res://ui/touch_page.tscn" id="3_5b8aq"]
+[ext_resource type="PackedScene" path="res://ui/play_together_page.tscn" id="4_toget"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus"]
 draw_center = false
@@ -98,6 +99,11 @@ custom_minimum_size = Vector2(336, 80)
 layout_mode = 2
 text = "Resume"
 
+[node name="PlayTogether" type="Button" parent="Screen/Window/Rows"]
+custom_minimum_size = Vector2(336, 80)
+layout_mode = 2
+text = "Play together"
+
 [node name="Controls" type="Button" parent="Screen/Window/Rows" unique_id=138015649]
 custom_minimum_size = Vector2(336, 80)
 layout_mode = 2
@@ -109,6 +115,9 @@ layout_mode = 2
 text = "Quit"
 
 [node name="ControlsPage" parent="Screen/Window" unique_id=355868230 instance=ExtResource("2_vthkq")]
+layout_mode = 2
+
+[node name="PlayTogetherPage" parent="Screen/Window" instance=ExtResource("4_toget")]
 layout_mode = 2
 
 [node name="TouchPage" parent="Screen" unique_id=1643923816 instance=ExtResource("3_5b8aq")]

@@ -42,6 +42,7 @@ var _on_button: bool = false
 @onready var _buttons: HBoxContainer = $Bar/Buttons
 @onready var _menu_button: Button = $Bar/Buttons/MenuButton
 @onready var _chat_button: Button = $Bar/Buttons/ChatButton
+@onready var _note: Label = $Bar/Buttons/Space/Note
 
 
 ## True once a pointer has moved far enough to be dragging instead of tapping.
@@ -80,6 +81,15 @@ func _notification(what: int) -> void:
 func set_lowest(lowest: float) -> void:
 	_lowest = lowest
 	_layout()
+
+
+## A line of text beside the menu button.
+func set_note(text: String) -> void:
+	_note.text = text
+
+
+func show_chat_button(is_shown: bool) -> void:
+	_chat_button.visible = is_shown
 
 
 func panel_height() -> float:

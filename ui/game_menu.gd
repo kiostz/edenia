@@ -12,7 +12,7 @@ signal quit_chosen
 ## whole menu closes, this comes before `opened_changed`.
 signal touch_page_changed(open: bool)
 
-enum Page { FIRST, KEYS, TOUCH }
+enum Page { FIRST, KEYS, TOUCH, TOGETHER }
 
 ## `_outside` while nothing is pressed outside the window, and for the mouse. Fingers
 ## count from 0.
@@ -36,10 +36,12 @@ var _outside: int = NOBODY
 @onready var _window: Control = $Screen/Window
 @onready var _rows: Control = $Screen/Window/Rows
 @onready var _resume: Button = $Screen/Window/Rows/Resume
+@onready var _play_together: Button = $Screen/Window/Rows/PlayTogether
 @onready var _controls: Button = $Screen/Window/Rows/Controls
 @onready var _quit: Button = $Screen/Window/Rows/Quit
 @onready var _keys_page: ControlsPage = $Screen/Window/ControlsPage
 @onready var _touch_page: TouchPage = $Screen/TouchPage
+@onready var _together_page: PlayTogetherPage = $Screen/Window/PlayTogetherPage
 
 
 func _ready() -> void:
@@ -47,10 +49,13 @@ func _ready() -> void:
 	set_phone(not OS.has_feature("pc"))
 	_screen.gui_input.connect(_on_screen_gui_input)
 	_resume.pressed.connect(close)
+	_play_together.pressed.connect(open_together)
 	_controls.pressed.connect(_open_page)
 	_quit.pressed.connect(quit_chosen.emit)
 	_keys_page.back_chosen.connect(go_back)
 	_touch_page.back_chosen.connect(go_back)
+	_together_page.back_chosen.connect(go_back)
+	_together_page.lift_changed.connect(_lift_window)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -75,6 +80,7 @@ func is_open() -> bool:
 func set_phone(phone: bool) -> void:
 	_is_phone = phone
 	_quit.visible = not phone
+	_together_page.set_phone(phone)
 
 
 func is_phone() -> bool:
@@ -94,6 +100,24 @@ func open(highlight: bool) -> void:
 	opened_changed.emit(true)
 
 
+## The page for playing together. Whoever holds the menu fills it.
+func together_page() -> PlayTogetherPage:
+	return _together_page
+
+
+## Opens the page for playing together, also from a closed menu.
+func open_together() -> void:
+	# Asked first, because hiding the buttons takes the focus away.
+	var highlight: bool = _shows_focus()
+	open(false)
+	if _page == Page.TOGETHER:
+		return
+	_show_first_page()
+	_page = Page.TOGETHER
+	_rows.hide()
+	_together_page.open_page(highlight)
+
+
 func close() -> void:
 	if not _open:
 		return
@@ -109,11 +133,14 @@ func close() -> void:
 func go_back() -> void:
 	if _keys_page.is_waiting():
 		_keys_page.stop_waiting()
+	elif _page == Page.TOGETHER and _together_page.go_back():
+		pass
 	elif _page != Page.FIRST:
 		var highlight: bool = _shows_focus()
+		var opener: Button = _play_together if _page == Page.TOGETHER else _controls
 		_show_first_page()
 		if highlight:
-			_controls.grab_focus()
+			opener.grab_focus()
 	elif _open:
 		close()
 	else:
@@ -145,12 +172,21 @@ func _show_first_page() -> void:
 	if left == Page.KEYS:
 		_keys_page.close_page()
 		_rows.show()
+	elif left == Page.TOGETHER:
+		_together_page.close_page()
+		_rows.show()
 	elif left == Page.TOUCH:
 		_touch_page.close_page()
 		_screen.mouse_filter = Control.MOUSE_FILTER_STOP
 		_window.show()
 		_dim.show()
 		touch_page_changed.emit(false)
+
+
+## Above a phone's keyboard.
+func _lift_window(pixels: float) -> void:
+	_window.offset_top = -pixels
+	_window.offset_bottom = -pixels
 
 
 ## What the first step with a key or gamepad highlights.
@@ -160,6 +196,8 @@ func _first_button() -> Control:
 			return _keys_page.first()
 		Page.TOUCH:
 			return _touch_page.first()
+		Page.TOGETHER:
+			return _together_page.first()
 	return _resume
 
 

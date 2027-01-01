@@ -1,13 +1,17 @@
 class_name LevelHud
 extends Node
-## The on-screen controls of a level: top bar, menu, chat, touch controls, bag and talking
-## with NPCs. Connects them to each other, to the player, the piles, the blocks and the NPCs.
+## The on-screen controls of a level: top bar, menu, chat, touch controls, bag, talking with
+## NPCs and playing together. Connects them to each other, to the player, the piles, the
+## blocks, the NPCs and the session.
 ## A level gives it the player and stands it below the player in the scene, so the player is
 ## ready first.
 
 ## The closed bar covers another part of the top of the screen, in view pixels: a notch
 ## appeared or went away. Not sent for the first value; ask `covered_top()` at the start.
 signal covered_top_changed(height: float)
+
+## Seconds for which the bar says that a visitor couldn't connect.
+const NEWS_TIME: float = 6.0
 
 @export var player: Player
 ## Everyone in the level who can be talked to.
@@ -26,8 +30,14 @@ var _covered: float = 0.0
 var _talking_to: Npc
 var _inventory: Inventory
 var _hotbar: Hotbar
+## Playing together when this level was loaded; it is loaded anew when that changes. Only
+## walking works then: nothing else is sent to the others yet.
+var _is_together: bool = false
+## The last try was to join, so it can be tried again.
+var _was_joining: bool = false
 
 @onready var _settings: GameSettings = get_node(^"/root/Settings")
+@onready var _session: GameSession = get_node(^"/root/Session")
 @onready var _touch_controls: TouchControls = $TouchControls
 @onready var _chat_field: ChatField = $ChatField
 @onready var _chat_panel: ChatPanel = $ChatPanel
@@ -41,6 +51,7 @@ var _hotbar: Hotbar
 
 
 func _ready() -> void:
+	_is_together = _session.is_together()
 	_covered = covered_top()
 	_chat_field.typing_changed.connect(_on_chat_typing_changed)
 	_chat_field.message_posted.connect(_on_chat_message_posted)
@@ -54,12 +65,19 @@ func _ready() -> void:
 	_connect_talk()
 	_connect_bag()
 	_connect_map()
+	_connect_session()
 	# The bar found its place before anything was connected.
 	_on_top_bar_moved()
 
 
 func _exit_tree() -> void:
 	_settings.changed.disconnect(_show_keys)
+	_session.state_changed.disconnect(_show_session)
+	_session.players_changed.disconnect(_show_session)
+	_session.failed.disconnect(_on_session_failed)
+	_session.someone_failed.disconnect(_on_someone_failed)
+	_session.entered.disconnect(_load_anew)
+	_session.left.disconnect(_load_anew)
 
 
 func _notification(what: int) -> void:
@@ -116,7 +134,7 @@ func _on_drop_dialog_opened_changed(_open: bool) -> void:
 
 
 func _update_chat_field() -> void:
-	_chat_field.set_enabled(not _menu.is_open() and not _drop_dialog.visible)
+	_chat_field.set_enabled(not (_is_together or _menu.is_open() or _drop_dialog.visible))
 
 
 func _on_touch_page_changed(open: bool) -> void:
@@ -137,9 +155,9 @@ func _is_free() -> bool:
 func _update_controls() -> void:
 	var is_free: bool = _is_free()
 	player.set_controls_enabled(is_free)
-	_talk_button.set_enabled(is_free)
+	_talk_button.set_enabled(is_free and not _is_together)
 	if block_work != null:
-		block_work.set_enabled(is_free)
+		block_work.set_enabled(is_free and not _is_together)
 	if not is_free:
 		_map_press.cancel()
 	_update_bag()
@@ -178,7 +196,9 @@ func _connect_bag() -> void:
 
 ## The hotbar also shows on the touch page, so the player sees which place is taken.
 func _update_bag() -> void:
-	if _is_free():
+	if _is_together:
+		_bag.set_mode(BagPanel.Mode.HIDDEN)
+	elif _is_free():
 		_bag.set_mode(BagPanel.Mode.PLAY)
 	elif _is_touch_page_open or _drop_dialog.visible:
 		_bag.set_mode(BagPanel.Mode.LOOK)
@@ -219,7 +239,7 @@ func _connect_map() -> void:
 ## The joystick and the jump button let presses go on to the map, and an NPC gets them only
 ## after it.
 func _is_for_map(at: Vector2, is_finger: bool) -> bool:
-	if block_work == null or not _is_free() or (is_finger and _touch_controls.takes(at)):
+	if block_work == null or _is_together or not _is_free() or (is_finger and _touch_controls.takes(at)):
 		return false
 	var point: Vector2 = _in_level(at)
 	for npc: Npc in npcs:
@@ -320,3 +340,88 @@ func _on_summary_written(npc: Npc, text: String) -> void:
 func _on_ai_changed(on: bool) -> void:
 	for npc: Npc in npcs:
 		npc.show_ai(on)
+
+
+# Playing together
+
+
+func _connect_session() -> void:
+	var page: PlayTogetherPage = _menu.together_page()
+	page.set_can_play(_session.can_play())
+	page.set_player_name(_settings.player_name())
+	page.host_chosen.connect(_on_host_chosen)
+	page.join_chosen.connect(_on_join_chosen)
+	page.cancel_chosen.connect(_session.leave)
+	page.leave_chosen.connect(_session.leave)
+	_session.state_changed.connect(_show_session)
+	_session.players_changed.connect(_show_session)
+	_session.failed.connect(_on_session_failed)
+	_session.someone_failed.connect(_on_someone_failed)
+	_session.entered.connect(_load_anew)
+	_session.left.connect(_load_anew)
+	_show_session()
+	if _is_together:
+		_top_bar.show_chat_button(false)
+		if piles != null:
+			piles.set_enabled(false)
+		_update_chat_field()
+		_update_controls()
+	if _session.is_host():
+		# The next thing a host does is giving the code to a friend.
+		_menu.open_together()
+	var notice: GameSession.Reason = _session.take_notice()
+	if notice != GameSession.Reason.NONE:
+		_show_failure(notice, false)
+
+
+func _on_host_chosen(player_name: String) -> void:
+	_was_joining = false
+	_settings.set_player_name(player_name)
+	_session.host(player_name)
+
+
+func _on_join_chosen(player_name: String, code: String) -> void:
+	_was_joining = true
+	_settings.set_player_name(player_name)
+	_session.join(player_name, code)
+
+
+func _show_session() -> void:
+	var page: PlayTogetherPage = _menu.together_page()
+	_top_bar.set_note("")
+	match _session.state():
+		GameSession.State.ALONE:
+			page.show_form()
+		GameSession.State.OPENING:
+			page.show_waiting("Opening the map…")
+		GameSession.State.JOINING:
+			page.show_waiting("Connecting…")
+		_:
+			var names: Array[String] = []
+			names.assign(_session.players().values())
+			page.show_together(_session.code(), names, _session.is_host())
+			_top_bar.set_note(
+				"%s, %d of %d" % [_session.code(), names.size(), GameSession.TUNING.most_players]
+			)
+
+
+func _on_session_failed(reason: GameSession.Reason) -> void:
+	_show_failure(reason, _was_joining)
+
+
+func _show_failure(reason: GameSession.Reason, can_try_again: bool) -> void:
+	_menu.together_page().show_failure(
+		GameSession.text_of(reason, _session.own_name()), can_try_again
+	)
+	# The player may have closed the menu and walked on meanwhile.
+	_menu.open_together()
+
+
+func _on_someone_failed(player_name: String) -> void:
+	_top_bar.set_note("%s couldn't connect" % player_name)
+	get_tree().create_timer(NEWS_TIME).timeout.connect(_show_session)
+
+
+## Nothing of the map before may be left over.
+func _load_anew() -> void:
+	get_tree().reload_current_scene.call_deferred()

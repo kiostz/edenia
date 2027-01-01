@@ -5,8 +5,9 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 ## Files
 
 - `top_bar.tscn`, `top_bar.gd`: `TopBar`, the bar with its menu and chat buttons, tap and drag, and the height of the panel above it. Place it in a level.
-- `game_menu.tscn`, `game_menu.gd`: `GameMenu`, the window with Resume, Controls and Quit. Place it in a level.
+- `game_menu.tscn`, `game_menu.gd`: `GameMenu`, the window with Resume, Play together, Controls and Quit. Place it in a level.
 - `controls_page.tscn`, `controls_page.gd`: `ControlsPage`, the menu's second page on a computer, where the player changes keys. `GameMenu` holds it.
+- `play_together_page.tscn`, `play_together_page.gd`: `PlayTogetherPage`, the page for the name, hosting, joining, who is here, and what went wrong. `GameMenu` holds it.
 - `touch_page.tscn`, `touch_page.gd`: `TouchPage`, the second page on a phone: a bar across the top with a slider for the size of the touch controls, a hint that they can be dragged, Reset and Back. `GameMenu` holds it.
 - `touch_slider.gd`: `TouchSlider`, a slider that any finger can drag. Use it for every slider on a phone.
 - `top_bar_tuning.gd` / `top_bar_tuning.tres`: bar height, when a press becomes a drag, first height, and the lowest height that is remembered. Change numbers here, never in code.
@@ -15,6 +16,7 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - `test/test_game_menu.tscn`, `test/test_game_menu.gd`: the same for the menu, with simulated keys, gamepad, mouse and fingers, and for walking and jumping around it. A real quit, resizing and the look need a real window.
 - `test/test_controls_page.tscn`, `test/test_controls_page.gd`: the same for the Controls page, and for changed keys in the game.
 - `test/test_touch_page.tscn`, `test/test_touch_page.gd`: the same for the touch page as on a phone, with the bar, the chat panel and the touch controls. The look needs a real window.
+- `test/test_play_together_page.tscn`, `test/test_play_together_page.gd`: the same for the Play together page: what each state shows, and typing name and code. The look and a phone's own keyboard aren't covered.
 
 ## How it works
 
@@ -26,13 +28,16 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - One pointer at a time; others are ignored. Mouse events that Godot makes from the first finger are ignored too, or each move would count twice.
 - A new button goes in `Bar/Buttons`, with mouse filter Pass and no focus. Pass lets a drag start on it; a focused button would react to Enter and Space.
 - The bar and panel are on canvas layer 3, above the game, the touch controls (1), the text field and the bag (2). The menu is on layer 4, as the drop dialog is, so it takes every press while open, except on the touch page.
-- `GameMenu` knows nothing about the game either. It reports `opened_changed`, `touch_page_changed` and `quit_chosen`; the game keeps running behind it.
+- `GameMenu` knows nothing about the game either. It reports `opened_changed`, `touch_page_changed` and `quit_chosen`; the game keeps running behind it. `open_together()` opens it on the Play together page.
+- `PlayTogetherPage` only shows what it is told and reports what was pressed; `world/level_hud.gd` connects it with [online](../online/AGENTS.md). Changed text in a `LineEdit` is reported at the end of the frame.
+- `GameMenu` lifts its window while a phone's keyboard is open, so the field being typed in stays visible.
+- `set_note()` shows a text in the top bar, and `show_chat_button()` hides its chat button: both for playing together.
 - Esc and Start (`menu`) open and close it, from unhandled input: a text field being typed in uses up Esc itself, so the first Esc only closes the field. Esc is also in `ui_cancel`, so `menu` is tested first.
 - A press outside the window closes it when let go, by the same finger. Closed on the way down, the same press reached the menu button and opened it again.
 - Opened by key or gamepad, Resume has the focus. Opened by mouse or finger nothing has, so Enter presses nothing until Up, Down or Tab. Godot moves the highlight and presses the button with the `ui_*` actions.
 - A focused button doesn't use up Enter, so `world/level_hud.gd` also keeps the chat field closed while the menu is open.
-- `set_phone()` decides what differs on a phone: no Quit, and Controls opens `TouchPage` instead of `ControlsPage`. `GameMenu` calls it at the start; `world/testplay_phone.tscn` and the checks call it again. `is_phone()` tells others.
-- `_page` in `GameMenu` is the one thing that says which page is shown: the buttons, `ControlsPage` or `TouchPage`. `go_back()` takes one step: stop waiting, first page, closed. Closing always goes back to the first page.
+- `set_phone()` decides what differs on a phone: no Quit, no "Host this map", and Controls opens `TouchPage` instead of `ControlsPage`. `GameMenu` calls it at the start; `world/testplay_phone.tscn` and the checks call it again. `is_phone()` tells others.
+- `_page` in `GameMenu` is the one thing that says which page is shown: the buttons, `PlayTogetherPage`, `ControlsPage` or `TouchPage`. `go_back()` takes one step: stop waiting, first page, closed. Closing always goes back to the first page.
 - `TouchPage` has no window and no dimming: `world/level_hud.gd` shows the real touch controls below it. `Screen` lets presses beside the bar through meanwhile, so the player can drag them, and a press there closes nothing.
 - `TouchPage` only changes the setting. The slider, the percentage and the controls follow when [settings](../settings/AGENTS.md) reports `changed`. The file is written when a drag ends or the page closes, not at each step.
 - The hint lies in `Space`, which is no container, so it can't make the bar higher. Under 200 pixels of room it is left out.
@@ -60,7 +65,7 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - A tall panel shrinks while typing and then returns to its height. The player can read while answering. Cost if wrong: remove the limit. (2026-12-29)
 - Default: dragging or tapping the bar while typing keeps the text; the chat button cancels. Cost if wrong: one connection. (2026-12-29)
 - Default: heights below 40 are not remembered for the next tap. Cost if wrong: one number. (2026-12-29)
-- The menu is a window in the middle, with Resume, Controls and Quit; Esc, the menu button and Start open it; the game keeps running; Quit doesn't ask. Cost if wrong: small changes; a pause only works for a single player. (2026-12-29)
+- The menu is a window in the middle, with Resume, Play together, Controls and Quit; Esc, the menu button and Start open it; the game keeps running; Quit doesn't ask. Cost if wrong: small changes; a pause only works for a single player. (2026-12-29)
 - Everything behind the menu is dimmed, the top bar included. Cost if wrong: one number. (2026-12-29)
 - Gamepad A confirms and B goes back, in Godot's own menu actions ([0006](../docs/adr/0006-gamepad-buttons-in-menus.md)). Cost if wrong: two lines in the input map. (2026-12-29)
 - Default: a press outside closes the menu when let go; no highlight when opened by mouse or finger; the menu button is 80 wide and as high as the bar; the window is 400 wide. Cost if wrong: one condition or number each. (2026-12-29)

@@ -220,7 +220,7 @@ func _check_menu() -> void:
 	await get_tree().process_frame
 	_expect_page("first", "Resume", "opened")
 	_expect(_controls.is_visible_in_tree() and not _quit.is_visible_in_tree(), "a phone shows Controls and no Quit")
-	_expect(_window.size == Vector2(400.0, 240.0), "the window is %s" % _window.size)
+	_expect(_window.size == Vector2(400.0, 336.0), "the window is %s" % _window.size)
 	_menu.close()
 
 
@@ -232,6 +232,7 @@ func _check_opened_by_key() -> void:
 		_settings.set_touch_size(percent)
 		for way: String in ways:
 			_menu.open(true)
+			_tap_key(KEY_DOWN)
 			_tap_key(KEY_DOWN)
 			_reported.clear()
 			ways[way].call()
@@ -438,6 +439,7 @@ func _check_closed_while_dragging() -> void:
 func _check_choose_by_key() -> void:
 	_menu.open(true)
 	_tap_key(KEY_DOWN)
+	_tap_key(KEY_DOWN)
 	_tap_key(KEY_ENTER)
 	_tap_key(KEY_RIGHT)
 	_expect_page("touch", "Slider", "Right")
@@ -514,6 +516,7 @@ func _check_presses_beside() -> void:
 	# Pressed outside the window, and let go once the page is open or gone again.
 	_menu.open(true)
 	_press(0, BESIDE + Vector2(400.0, 0.0), true)
+	_tap_key(KEY_DOWN)
 	_tap_key(KEY_DOWN)
 	_tap_key(KEY_ENTER)
 	_press(0, BESIDE + Vector2(400.0, 0.0), false)
@@ -601,6 +604,7 @@ func _check_dragged_bar() -> void:
 	_finger_move(spot, spot - Vector2(0.0, 100.0), 1)
 	_expect(is_equal_approx(_top_bar.panel_height(), PANEL_HEIGHT - 100.0), "the bar isn't dragged")
 	_menu.open(true)
+	_tap_key(KEY_DOWN)
 	_tap_key(KEY_DOWN)
 	_tap_key(KEY_ENTER)
 	await get_tree().process_frame

@@ -4,7 +4,7 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 
 ## The game
 
-- Engine: Godot 4.8 stable, GDScript only, except the C++ add-on that runs the AI model ([0009](docs/adr/0009-own-ai-add-on.md)) and, for playing together, Godot's WebRTC add-on and a small JavaScript Worker in `online/worker/` ([0013](docs/adr/0013-player-hosted-multiplayer.md); neither is built yet). Check an API against the 4.8 docs (docs.godotengine.org/en/4.8) before using it.
+- Engine: Godot 4.8 stable, GDScript only, except the C++ add-on that runs the AI model ([0009](docs/adr/0009-own-ai-add-on.md)) and, for playing together, Godot's WebRTC add-on and a small JavaScript Worker in `online/worker/` ([0013](docs/adr/0013-player-hosted-multiplayer.md)). Check an API against the 4.8 docs (docs.godotengine.org/en/4.8) before using it.
 - Renderer: GL Compatibility on desktop and mobile (`renderer/rendering_method` and its `.mobile` override). 3D physics: Jolt.
 - Platforms: desktop and mobile. Every feature settles both desktop and touch controls.
 
@@ -35,11 +35,12 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 `GODOT` = the Godot 4.8 binary (macOS: `/Applications/Godot.app/Contents/MacOS/Godot`; Windows: wherever you unpacked it). Run from the folder that holds `edenia/`, or use `--path .` inside it.
 
 - Check one script (syntax, types, warnings, code rules): `"$GODOT" --headless --path edenia --script res://tools/check_rules.gd -- file res://<path>.gd`. Clean: `check_rules: clean`, exit code 0. Bad: `check_rules: found` and the lines to fix, exit code 1. After making a new `class_name`, import first.
-- Import everything (after any hand edit of `.tscn`, `.tres`, `.uid` or `project.godot`): `"$GODOT" --headless --path edenia --import`, then read the output for `ERROR`.
+- Import everything (after any hand edit of `.tscn`, `.tres`, `.uid` or `project.godot`): `"$GODOT" --headless --path edenia --import`, then read the output for `ERROR`. The very first import of a fresh clone prints errors about `online/session.gd`, because Godot loads the autoload before it has listed our classes; the second is clean.
 - GDScript warnings are errors (`debug/gdscript/warnings/` in `project.godot`; `addons/` excluded): a script with an unused variable doesn't run, in the editor either. Put `_` before a name that is unused on purpose.
 - Code rules, every file: `"$GODOT" --headless --path edenia --script res://tools/check_rules.gd -- all`. Clean: `check_rules: clean`, exit code 0. Smoke runs it too.
 - Code rules after each edit in Claude Code: the hook in `.claude/settings.json` runs `tools/check_edited.sh`. It uses the `GODOT` environment variable, or the macOS path above when that isn't set; on Windows set it, and have Git Bash. Checked on macOS only so far.
 - Smoke (import, load every file, check the code rules, run every `test_*.tscn`, no window): `"$GODOT" --headless --path edenia --script res://tools/smoke.gd`. Clean: the last line starts with `smoke: pass` and the exit code is 0. Bad: `smoke: FAIL`, exit code 1, with everything each test printed above it; no last line is a FAIL too. Checked on macOS and Windows; not on Linux.
+- Playing together: `addons/webrtc_native/setup.sh` once; without it the game plays alone. The Worker's own tests: `npm test` in `online/worker/`.
 - Exports: not set up yet.
 
 ## Rule files

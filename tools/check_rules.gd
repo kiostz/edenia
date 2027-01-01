@@ -1,6 +1,6 @@
 extends SceneTree
 ## Checks our GDScript rules (.claude/rules/gdscript.md), as text: names, code order, comments,
-## autoloads and who may name the AI add-on. The command is in AGENTS.md.
+## autoloads, and who may name the add-ons and the network. The command is in AGENTS.md.
 ##
 ## all: every file, for `smoke`, which finds Godot's own warnings when it loads each script.
 ## edited: the file named in a Claude Code hook's input, with Godot's warnings.
@@ -14,9 +14,13 @@ const FOUND: String = "check_rules: found"
 ## Bytes read at once from a hook's input.
 const READ_SIZE: int = 1_000_000
 
-## The only script that may name the add-on (decision records 0008 and 0009).
-const AI_SCRIPT: String = "res://npc/ai_replier.gd"
-const AI_CLASS: String = "LocalAi"
+## Classes that only one script may name: the class, the script, the rule, and what to use
+## instead (decision records 0008, 0009 and 0013).
+const KEPT_CLASSES: Array[Array] = [
+	["LocalAi", "res://npc/ai_replier.gd", "ai-add-on", "a Replier"],
+	["WebRTC\\w+", "res://online/direct_links.gd", "network", "DirectLinks"],
+	["WebSocket\\w*", "res://online/introducer.gd", "network", "Introducer"],
+]
 
 const SNAKE: String = "^(_*[a-z][a-z0-9_]*|_+)$"
 const PASCAL: String = "^[A-Z][A-Za-z0-9]*$"
@@ -50,24 +54,26 @@ static func find_hits(path: String, text: String, autoloads: Array[String]) -> A
 	var hits: Array[Hit] = []
 	if not _matches(path.trim_prefix("res://"), "^[a-z0-9_./]+$"):
 		hits.append(Hit.new(1, "name", "file and folder names are snake_case"))
-	var may_name_ai: bool = path == AI_SCRIPT or "/test/" in path or path.begins_with("res://tools/")
-	var code: String = _without_text(text, hits, may_name_ai)
+	var kept: Array[Array] = []
+	if "/test/" not in path and not path.begins_with("res://tools/"):
+		kept = KEPT_CLASSES.filter(func(rule: Array) -> bool: return rule[1] != path)
+	var code: String = _without_text(text, hits, kept)
 	_check_names(code, hits)
 	_check_order(code, hits)
 	for autoload: String in autoloads:
 		for found: RegExMatch in _all(code, "(?<![\\w.$%%])%s\\s*\\." % autoload):
 			hits.append(Hit.new(_line_of(code, found.get_start()), "autoload",
 					"reach %s through a typed variable: get_node(^\"/root/%s\")" % [autoload, autoload]))
-	if not may_name_ai:
-		for found: RegExMatch in _all(code, "\\b%s\\b" % AI_CLASS):
-			hits.append(_ai_hit(_line_of(code, found.get_start())))
+	for rule: Array in kept:
+		for found: RegExMatch in _all(code, "\\b%s\\b" % rule[0]):
+			hits.append(_kept_hit(_line_of(code, found.get_start()), rule, found.get_string()))
 	hits.sort_custom(func(a: Hit, b: Hit) -> bool: return a.line < b.line)
 	return hits
 
 
 ## `text` with comments and the insides of strings blanked, so that only code is left, every
 ## character still on its line. Checks the comments and strings on the way.
-static func _without_text(text: String, hits: Array[Hit], may_name_ai: bool) -> String:
+static func _without_text(text: String, hits: Array[Hit], kept: Array[Array]) -> String:
 	var tokens: String = (
 			"\"\"\"[\\s\\S]*?\"\"\"|'''[\\s\\S]*?'''"
 			+ "|\"(?:\\\\[\\s\\S]|[^\"\\\\])*\"|'(?:\\\\[\\s\\S]|[^'\\\\])*'|#[^\\n]*")
@@ -82,8 +88,10 @@ static func _without_text(text: String, hits: Array[Hit], may_name_ai: bool) -> 
 				hits.append(Hit.new(_line_of(text, found.get_start()), "comment",
 						"a comment gives the reason itself, not a task, spec or slice"))
 		else:
-			if token.substr(1, token.length() - 2) == AI_CLASS and not may_name_ai:
-				hits.append(_ai_hit(_line_of(text, found.get_start())))
+			var inside: String = token.substr(1, token.length() - 2)
+			for rule: Array in kept:
+				if _matches(inside, "^%s$" % rule[0]):
+					hits.append(_kept_hit(_line_of(text, found.get_start()), rule, inside))
 			parts.append("\"" + "\n".repeat(token.count("\n")) + "\"")
 	parts.append(text.substr(at))
 	return "".join(parts)
@@ -193,9 +201,9 @@ static func _base_of(type: String) -> String:
 	return "Node"
 
 
-static func _ai_hit(line: int) -> Hit:
-	return Hit.new(line, "ai-add-on",
-			"only %s names %s; talk to a Replier instead" % [AI_SCRIPT.get_file(), AI_CLASS])
+static func _kept_hit(line: int, rule: Array, named: String) -> Hit:
+	return Hit.new(line, str(rule[2]),
+			"only %s names %s; use %s instead" % [str(rule[1]).get_file(), named, rule[3]])
 
 
 static func _all(text: String, pattern: String) -> Array[RegExMatch]:

@@ -114,6 +114,17 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
+[node name="Note" type="Label" parent="Bar/Buttons/Space"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+text_overrun_behavior = 3
+
 [node name="ChatButton" type="Button" parent="Bar/Buttons" unique_id=1352269059]
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2

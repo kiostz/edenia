@@ -14,3 +14,11 @@
 /docs/specs/
 /docs/tasks/
 /docs/mockups/
+
+# Unpacked by addons/webrtc_native/setup.sh
+/addons/webrtc_native/*
+!/addons/webrtc_native/setup.sh
+!/addons/webrtc_native/README.md
+
+# Holds the Apple team number of whoever exports
+/export_presets.cfg

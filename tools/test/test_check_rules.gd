@@ -15,6 +15,7 @@ func _ready() -> void:
 	_check_comments()
 	_check_autoloads()
 	_check_ai_add_on()
+	_check_network()
 	_check_strings()
 	_finished = true
 	print("check rules: %d checks done" % _checks)
@@ -102,6 +103,19 @@ func _check_ai_add_on() -> void:
 	_expect(["# LocalAi writes", "var a: String = \"no LocalAi here\""], [], "only talking about it")
 	_expect(["const ENGINE: StringName = &\"LocalAi\""], [], "the replier", "res://npc/ai_replier.gd")
 	_expect(["const ENGINE: StringName = &\"LocalAi\""], [], "a test", "res://npc/test/test_a.gd")
+
+
+func _check_network() -> void:
+	var link: String = "var a: WebRTCPeerConnection"
+	var socket: String = "var a: WebSocketPeer"
+	_expect([link], ["1 network"], "a direct link's class")
+	_expect(["const A: StringName = &\"WebRTCLibPeerConnection\""], ["1 network"], "the add-on's class as text")
+	_expect([socket], ["1 network"], "a WebSocket")
+	_expect(["# WebRTC and WebSocket", "var a: String = \"no WebRTC here\""], [], "only talking about them")
+	_expect([link], [], "the script for links", "res://online/direct_links.gd")
+	_expect([socket], ["1 network"], "a WebSocket among the links", "res://online/direct_links.gd")
+	_expect([socket], [], "the introducer", "res://online/introducer.gd")
+	_expect([link], [], "a test of the network", "res://online/test/test_a.gd")
 
 
 func _check_strings() -> void:

@@ -28,6 +28,7 @@ const POINT: float = 2.0
 var _player: Player
 var _inventory: Inventory
 var _squares: MapSquares
+var _is_enabled: bool = true
 var _by_square: Dictionary[Vector2i, Array] = {}
 var _waiting: Array[Pile] = []
 ## Piles that were picked up, out of the tree, for the next drop.
@@ -58,7 +59,13 @@ func watch(player: Player, inventory: Inventory) -> void:
 	_player = player
 	_inventory = inventory
 	_ray.exclude = [player.get_rid()]
-	set_physics_process(true)
+	set_physics_process(_is_enabled)
+
+
+## Off, nothing is picked up or dropped. What lies there stays.
+func set_enabled(enabled: bool) -> void:
+	_is_enabled = enabled
+	set_physics_process(enabled and _player != null)
 
 
 ## The piles on `square`. Don't change the list.
@@ -131,6 +138,8 @@ func settle(square: Vector2i) -> void:
 ## Puts items from the bag right in front of the player's feet. False, with nothing
 ## dropped, if something blocks that place or its square is full.
 func drop(item: ItemKind, amount: int) -> bool:
+	if not _is_enabled:
+		return false
 	var place: Vector2 = _landing(item)
 	var wanted: int = mini(amount, _inventory.total(item))
 	if place == Vector2.INF or not _has_room(item, wanted, place):

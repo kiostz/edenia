@@ -35,7 +35,9 @@ const REFUSED_TIME: float = 1.0
 var introducer: Introducer = Introducer.new(TUNING.introducer_limit)
 var links: DirectLinks = DirectLinks.new()
 var moves: Moves
+var changes: Changes
 
+var _line: LateLine
 var _state: State = State.ALONE
 var _code: String = ""
 var _name: String = ""
@@ -87,9 +89,16 @@ func _ready() -> void:
 				_address = argument.trim_prefix("--introducer=")
 			elif argument == "--no-direct-link":
 				links.is_blocked = true
+	_line = LateLine.new()
+	add_child(_line)
 	moves = Moves.new()
+	moves.line = _line
 	moves.name = "Moves"
 	add_child(moves)
+	changes = Changes.new()
+	changes.line = _line
+	changes.name = "Changes"
+	add_child(changes)
 	moves.place_came.connect(func(id: int, _bytes: PackedByteArray) -> void: _hear(id))
 	moves.all_came.connect(func(_bytes: PackedByteArray) -> void: _hear(HOST))
 	introducer.told.connect(_on_told)
@@ -173,6 +182,11 @@ func join(player_name: String, typed_code: String) -> void:
 ## Stops whatever goes on: opening, joining, hosting or visiting.
 func leave() -> void:
 	_end(Reason.NONE)
+
+
+## What the host sent can't be used.
+func give_up() -> void:
+	_end_soon(Reason.LOST)
 
 
 ## Everything that depends on the time. `now` is in seconds.
@@ -262,6 +276,8 @@ func _let_go() -> void:
 		if not _heard.is_empty():
 			_take_goodbye.rpc()
 	_state = State.ALONE
+	_line.clear()
+	changes.forget_all()
 	introducer.close()
 	links.close()
 	_api.multiplayer_peer = OfflineMultiplayerPeer.new()

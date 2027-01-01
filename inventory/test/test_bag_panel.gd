@@ -18,6 +18,7 @@ var _kinds: Array[ItemKind] = LIST.kinds
 @onready var _settings: GameSettings = get_node(^"/root/Settings")
 @onready var _player: Player = $TestplayFullLevel/Sorted/Player
 @onready var _piles: Piles = $TestplayFullLevel/Piles
+@onready var _map: SharedMap = $TestplayFullLevel/SharedMap
 @onready var _hud: LevelHud = $TestplayFullLevel/LevelHud
 @onready var _panel: BagPanel = $TestplayFullLevel/LevelHud/BagPanel
 @onready var _dialog: DropDialog = $TestplayFullLevel/LevelHud/DropDialog
@@ -48,7 +49,7 @@ func _ready() -> void:
 	# At once where it goes; `_check_sliding` turns the sliding on.
 	_panel.tuning.slide_time = 0.0
 	_player.set_physics_process(false)
-	_piles.set_physics_process(false)
+	_map.set_physics_process(false)
 	# Without a touch screen the joystick is hidden otherwise, and takes no finger.
 	_joystick.visibility_mode = VirtualJoystick.VISIBILITY_ALWAYS
 	@warning_ignore("missing_await")
@@ -350,7 +351,7 @@ func _check_sliding() -> void:
 
 func _check_select() -> void:
 	_panel.set_open(true)
-	_hotbar.toggle(0)
+	_hotbar.select(null)
 	for pointer: int in [MOUSE, 0, 1]:
 		_tap(_slot(1), pointer)
 		_expect(_hotbar.selected() == _kinds[1], "pointer %d: a tapped slot isn't selected" % pointer)
@@ -661,7 +662,7 @@ func _check_two_fingers() -> void:
 
 
 func _check_full() -> void:
-	_piles.did_not_fit.emit()
+	_map.told.emit(Carrier.Line.BAG_FULL)
 	_expect(_message.visible and _message.text == "Bag is full", "no message")
 	await _wait(1)
 	_expect(_message.get_rect().end.y <= _dock.position.y, "the message lies on the hotbar")

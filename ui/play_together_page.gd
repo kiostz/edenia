@@ -167,8 +167,8 @@ func _update() -> void:
 	_together.visible = _view == View.TOGETHER
 	_host.visible = not _is_phone
 	_note.text = (
-		"For now you play together on the map as it was at the start."
-		+ " Your own map is saved and comes back afterwards."
+		"Friends play on your map, and can build and take everything."
+		+ " When you join a friend, your own map waits for you."
 	)
 	_note.visible = _can_play
 	_missing.visible = not _can_play

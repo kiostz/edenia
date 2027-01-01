@@ -8,6 +8,7 @@ The character the player controls: walks in 8 directions, jumps, stands on low o
 - `player_look.tscn`, `player_look.gd`: `PlayerLook`, shadow, sprite and name: raises the drawing and picks the animation. Other players use it too.
 - `player.gd`: reads input, moves, switches what blocks, and tells its look. `direction_index()` turns an input vector into one of 8 directions.
 - `jump_motion.gd`: `JumpMotion`, the feet height and the states GROUND, STANDING (on an object) and AIR. No nodes, input or drawing, so a server can run it.
+- `player_stance.gd`: `PlayerStance`, where a player stands, how high and facing where, for the rules: taken from this device's `Player`, or from the last good step of a visitor.
 - `player_tuning.gd` / `player_tuning.tres`: movement and jump values. Change numbers here, never in code.
 - `player_frames.tres`, `sprites/`: walk, idle and jump animations. `shadow.png` and `jump_button.png` are placeholders.
 - `testplay_walk.tscn`: walled ground with an on-screen joystick.

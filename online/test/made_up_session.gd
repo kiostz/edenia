@@ -13,12 +13,14 @@ func _init(as_state: State, count: int) -> void:
 	_code = "K7PM2X"
 	_counted.visitors = count - 1
 	moves = _counted
+	changes = CountedChanges.new()
 	for id: int in range(HOST, count + 1):
 		_players[id] = "Player %d" % id
 
 
 func _ready() -> void:
 	add_child(moves)
+	add_child(changes)
 
 
 func _process(_delta: float) -> void:
@@ -64,3 +66,27 @@ class CountedMoves extends Moves:
 
 	func send_put_back(_id: int, _bytes: PackedByteArray) -> void:
 		put_backs += 1
+
+
+## Nobody answers.
+class CountedChanges extends Changes:
+	var asks: int = 0
+	var bytes_sent: int = 0
+
+	func _ready() -> void:
+		pass
+
+	func send_ready() -> void:
+		pass
+
+	func send_asks(_bytes: PackedByteArray) -> void:
+		asks += 1
+
+	func send_piece(_id: int, bytes: PackedByteArray) -> void:
+		bytes_sent += bytes.size()
+
+	func send_changes(_id: int, bytes: PackedByteArray) -> void:
+		bytes_sent += bytes.size()
+
+	func send_own(_id: int, bytes: PackedByteArray) -> void:
+		bytes_sent += bytes.size()

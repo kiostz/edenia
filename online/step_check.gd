@@ -17,6 +17,8 @@ const FEET_LOOSE: float = 4.0
 const HEIGHT_LOOSE: float = 0.5
 const TALL: int = 1
 const MOST_FOUND: int = 8
+## Physics frames until a tile that was set blocks.
+const PHYSICS_LATE: int = 3
 
 ## The last place that was good.
 var last: MovePose = MovePose.new()
@@ -36,6 +38,13 @@ var _longest_air: float
 var _fastest_fall: float
 ## Height the last jump or fall started from.
 var _stood_at: float = 0.0
+## Seconds left in which they may stand on a block that is gone.
+var _gone_block: float = 0.0
+## The base and the height of a block that the physics may not know yet, and until which physics
+## frame that can be.
+var _new_base: Array[Rect2] = []
+var _new_height: PackedFloat32Array = PackedFloat32Array()
+var _new_until: int = 0
 ## The low objects the visitor is sliding off, by physics layer.
 var _sliding_off: int = 0
 var _low: int = 0
@@ -81,9 +90,26 @@ func start(pose: MovePose) -> void:
 	_sliding_off = _blocking(pose.feet) & _layers_in(_body, pose.place + BODY_AT, _low)
 
 
+## A block was taken off the map. They may have stood on it.
+func block_gone() -> void:
+	if last.state == JumpMotion.State.STANDING:
+		_gone_block = _tuning.gone_block_time
+
+
+## A block was put on the map.
+func block_came(base: Rect2, height: float) -> void:
+	_forget_new()
+	_new_base.append(base)
+	_new_height.append(height)
+	_new_until = Engine.get_physics_frames() + PHYSICS_LATE
+
+
 ## Whether the visitor can be at `pose`, `elapsed` seconds after the last call by the host's
 ## clock and `sent` seconds by the numbers of the packets. If so, it becomes `last`.
 func judge(pose: MovePose, elapsed: float, sent: float) -> bool:
+	_gone_block = maxf(0.0, _gone_block - elapsed)
+	if _is_in_new_block(pose):
+		return false
 	var inside: int = _layers_in(_body, pose.place + BODY_AT, _low)
 	var sliding_off: int = _sliding_off
 	if pose.state == JumpMotion.State.AIR or last.state == JumpMotion.State.AIR:
@@ -122,6 +148,23 @@ func judge(pose: MovePose, elapsed: float, sent: float) -> bool:
 	return true
 
 
+func _is_in_new_block(pose: MovePose) -> bool:
+	_forget_new()
+	var feet: Vector2 = pose.place + BODY_AT
+	for index: int in _new_base.size():
+		var base: Rect2 = _new_base[index]
+		var is_over: bool = _new_height[index] < HeightRules.CLIMB_LIMIT and pose.feet >= _new_height[index]
+		if not is_over and feet.distance_to(feet.clamp(base.position, base.end)) < BODY_RADIUS - LOOSE:
+			return true
+	return false
+
+
+func _forget_new() -> void:
+	if Engine.get_physics_frames() > _new_until:
+		_new_base.clear()
+		_new_height.clear()
+
+
 ## Where the visitor may have landed and jumped again since `last`, or -1. Both can happen
 ## between two packets, and then no packet shows the landing. `climb` is how far the feet can
 ## have gone up and down.
@@ -145,7 +188,7 @@ func _is_height_possible(pose: MovePose, stood_at: float, air_time: float) -> bo
 			for layer: int in HeightRules.CLIMBABLE:
 				if HeightRules.CLIMBABLE[layer] == pose.feet and under & (1 << (layer - 1)):
 					return true
-			return false
+			return _gone_block > 0.0 and pose.feet == last.feet
 	return (
 		pose.feet <= stood_at + _player.jump_height + HEIGHT_LOOSE and air_time <= _longest_air
 	)

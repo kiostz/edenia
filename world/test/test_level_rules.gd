@@ -41,7 +41,7 @@ func _ready() -> void:
 	Engine.max_fps = Engine.physics_ticks_per_second
 	_player.set_physics_process(false)
 	# The checks walk all over the map.
-	_piles.set_physics_process(false)
+	($TestplayFullLevel/SharedMap as SharedMap).set_physics_process(false)
 	_hud.covered_top_changed.connect(func(_covered: float) -> void: _covered_sent += 1)
 	var circle: CircleShape2D = CircleShape2D.new()
 	circle.radius = RADIUS

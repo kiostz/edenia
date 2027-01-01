@@ -23,6 +23,8 @@ func _ready() -> void:
 	_check_selection()
 	_check_tool()
 	_check_press()
+	_check_take_over()
+	_check_asks()
 	_check_nothing_lost()
 	_finished = true
 	print("inventory: %d checks done" % _checks)
@@ -58,6 +60,14 @@ func _bag(slots: int, amounts: Array[int]) -> Inventory:
 	for amount: int in amounts:
 		bag.add(_potion, amount)
 	return bag
+
+
+## As a press on that place does.
+func _toggle(bar: Hotbar, place: int) -> void:
+	if bar.item_at(place) != null and bar.item_at(place) == bar.selected():
+		bar.hold(bar.tool())
+	elif bar.item_at(place) != null:
+		bar.select(bar.item_at(place))
 
 
 func _check_add() -> void:
@@ -224,7 +234,7 @@ func _check_used_up() -> void:
 		bar.choose(_kinds[index])
 	bar.changed.connect(func() -> void: changes.append(1))
 	bar.toggle_lock(1)
-	bar.toggle(1)
+	_toggle(bar, 1)
 	bag.take(_kinds[1], 5)
 	_expect_bar(bar, "0 1* 2 - - -", "a locked item used up")
 	_expect(bar.selected() == _kinds[1], "a locked item used up is unselected")
@@ -234,7 +244,7 @@ func _check_used_up() -> void:
 	bar.toggle_lock(1)
 	_expect_bar(bar, "0 - 2 - - -", "unlocked with none left")
 	_expect(bar.selected() == null, "it is still selected")
-	bar.toggle(2)
+	_toggle(bar, 2)
 	bag.take(_kinds[2], 5)
 	_expect_bar(bar, "0 - - - - -", "an unlocked item used up")
 	_expect(bar.selected() == null, "an item that is gone is selected")
@@ -246,14 +256,14 @@ func _check_selection() -> void:
 	var bar: Hotbar = Hotbar.new(bag)
 	bar.choose(_kinds[0])
 	bar.choose(_kinds[1])
-	bar.toggle(0)
+	_toggle(bar, 0)
 	_expect(bar.selected() == _kinds[0], "the first isn't selected")
-	bar.toggle(0)
+	_toggle(bar, 0)
 	_expect(bar.selected() == null, "selected twice, it stays")
-	bar.toggle(5)
+	_toggle(bar, 5)
 	_expect(bar.selected() == null, "a free place selects something")
-	bar.toggle(1)
-	bar.toggle(5)
+	_toggle(bar, 1)
+	_toggle(bar, 5)
 	_expect(bar.selected() == _kinds[1], "a free place unselects")
 
 
@@ -263,17 +273,17 @@ func _check_tool() -> void:
 	var changes: Array[int] = []
 	bar.selected_changed.connect(func() -> void: changes.append(1))
 	_expect(bar.has_tool(Hotbar.Tool.PUNCH), "a new bar doesn't punch")
-	bar.toggle_tool()
+	bar.hold(bar.next_tool())
 	_expect(bar.has_tool(Hotbar.Tool.WRENCH) and not bar.has_tool(Hotbar.Tool.PUNCH), "tapped, it isn't the wrench")
-	bar.toggle_tool()
+	bar.hold(bar.next_tool())
 	_expect(bar.has_tool(Hotbar.Tool.PUNCH), "tapped twice, it isn't the punch")
-	bar.toggle_tool()
+	bar.hold(bar.next_tool())
 	bar.choose(_kinds[0])
 	_expect(not bar.has_tool(Hotbar.Tool.WRENCH) and bar.tool() == Hotbar.Tool.WRENCH, "an item doesn't take the place of the tool")
-	bar.toggle_tool()
+	bar.hold(bar.next_tool())
 	_expect(bar.has_tool(Hotbar.Tool.WRENCH) and bar.selected() == null, "from an item, a tap changes the tool")
 	bar.choose(_kinds[0])
-	bar.toggle(0)
+	_toggle(bar, 0)
 	_expect(bar.has_tool(Hotbar.Tool.WRENCH), "an item unselected doesn't give the tool")
 	bar.choose(_kinds[1])
 	bag.take(_kinds[1], 5)
@@ -305,6 +315,69 @@ func _check_press() -> void:
 
 
 ## Bag and what lies outside it always hold the same together.
+func _check_take_over() -> void:
+	var crate: ItemKind = LIST.find(&"crate")
+	var one: Carrier = Carrier.new(1, 4)
+	var two: Carrier = Carrier.new(2, 4)
+	one.inventory.add(_potion, 150)
+	one.inventory.add(_sword, 3)
+	two.inventory.add(crate, 7)
+	two.inventory.add(_sword, 2)
+	two.inventory.move(1, 2)
+	for kind: ItemKind in [crate, _sword]:
+		two.hotbar.choose(kind)
+	two.hotbar.toggle_lock(1)
+	two.hotbar.hold(Hotbar.Tool.WRENCH)
+	var told: Array[String] = []
+	one.inventory.slot_changed.connect(func(index: int) -> void: told.append("slot %d" % index))
+	one.inventory.total_changed.connect(func(item: ItemKind) -> void: told.append(String(item.id)))
+	one.take_over(two)
+	_expect(_slots(one.inventory) == _slots(two.inventory), "taken over: %s" % _slots(one.inventory))
+	for kind: ItemKind in _kinds:
+		_expect(one.inventory.total(kind) == two.inventory.total(kind), "total of %s" % kind.id)
+	told.sort()
+	var wanted: Array[String] = ["slot 0", "slot 1", "slot 2", "potion", "sword", String(crate.id)]
+	wanted.sort()
+	_expect(told == wanted, "told %s, not %s" % [told, wanted])
+	_expect(one.hotbar.is_locked(1) and one.hotbar.has_tool(Hotbar.Tool.WRENCH), "the hotbar isn't taken over")
+	for place: int in Hotbar.PLACES:
+		_expect(one.hotbar.item_at(place) == two.hotbar.item_at(place), "place %d" % place)
+	told.clear()
+	one.hotbar.changed.connect(func() -> void: told.append("bar"))
+	one.hotbar.selected_changed.connect(func() -> void: told.append("selected"))
+	one.take_over(two)
+	_expect(told.is_empty(), "the same bag again tells %s" % [told])
+	two.inventory.add(_potion, 1)
+	_expect(one.inventory.total(_potion) == 0, "they share their slots")
+
+
+## What is asked of a bag may come late, or be nonsense.
+func _check_asks() -> void:
+	var who: Carrier = Carrier.new(1, 3)
+	who.inventory.add(_potion, 5)
+	who.do(PlayerAsk.move(_sword, 0, 2))
+	who.do(PlayerAsk.move(null, 1, 2))
+	for slot: int in [-1, 3, 1_000_000]:
+		who.do(PlayerAsk.move(_potion, slot, 1))
+		who.do(PlayerAsk.move(_potion, 0, slot))
+		who.do(PlayerAsk.lock(_potion, slot + 10, true))
+		who.do(PlayerAsk.lock(_potion, -1, true))
+	_expect_slots(who.inventory, "potion 5, -, -", "moved what isn't there")
+	who.do(PlayerAsk.choose(_sword))
+	who.do(PlayerAsk.select(_sword))
+	who.do(PlayerAsk.select(null))
+	_expect(who.hotbar.selected() == null and who.hotbar.item_at(1) == null, "selected without having it")
+	who.do(PlayerAsk.move(_potion, 0, 2))
+	_expect_slots(who.inventory, "-, -, potion 5", "a good move")
+	who.do(PlayerAsk.choose(_potion))
+	for i: int in 2:
+		who.do(PlayerAsk.lock(_potion, 0, true))
+		_expect(who.hotbar.is_locked(0), "locked twice is open")
+	who.do(PlayerAsk.hold(Hotbar.Tool.WRENCH))
+	who.do(PlayerAsk.hold(Hotbar.Tool.WRENCH))
+	_expect(who.hotbar.has_tool(Hotbar.Tool.WRENCH), "the wrench twice is the punch")
+
+
 func _check_nothing_lost() -> void:
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = 12

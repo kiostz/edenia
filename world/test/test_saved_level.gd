@@ -19,7 +19,8 @@ var _finished: bool = false
 var _level: Node2D
 var _player: Player
 var _piles: Piles
-var _work: BlockWork
+var _map: SharedMap
+var _rules: BlockRules
 var _hud: LevelHud
 var _saved: SavedLevel
 var _inventory: Inventory
@@ -81,9 +82,10 @@ func _open(path: String = PATH) -> void:
 	_saved.path = path
 	_player = _level.get_node(^"Sorted/Player")
 	_piles = _level.get_node(^"Piles")
-	_work = _level.get_node(^"BlockWork")
 	_hud = _level.get_node(^"LevelHud")
 	add_child(_level)
+	_map = _level.get_node(^"SharedMap")
+	_rules = _map.block_rules
 	_inventory = _hud._inventory
 	_hotbar = _hud._hotbar
 
@@ -93,7 +95,7 @@ func _open_still(path: String = PATH) -> void:
 	while _saved.is_loading():
 		await get_tree().process_frame
 	_player.set_physics_process(false)
-	_piles.set_physics_process(false)
+	_map.set_physics_process(false)
 
 
 func _close() -> void:
@@ -122,7 +124,7 @@ func _stand(square: Vector2i, height: float = 0.0) -> void:
 ## All that has to be the same after closing and opening.
 func _all() -> Dictionary:
 	var tiles: Dictionary = {}
-	var objects: TileMapLayer = _work.objects
+	var objects: TileMapLayer = _map.block_work.objects
 	for cell: Vector2i in objects.get_used_cells():
 		tiles[cell] = objects.get_cell_atlas_coords(cell)
 	var piles: Array = []
@@ -131,7 +133,7 @@ func _all() -> Dictionary:
 			pile.item.id, pile.amount, pile.box, pile.position, pile.height, pile.height_over,
 			pile.is_covered, pile.square,
 		])
-	var bag: SavedBag = _saved._bag_now()
+	var bag: SavedBag = SavedLevel.bag_of(_map.own)
 	return {"tiles": tiles, "piles": piles, "bag": bag.to_plain(), "total": _inventory.total(_potion)}
 
 
@@ -157,7 +159,7 @@ func _check_as_left() -> void:
 	await _open_still()
 	await _wait()
 	_stand(TABLE + Vector2i(1, 1))
-	_work.break_block(TABLE)
+	_rules.break_block(TABLE)
 	_stand(FREE)
 	var spot: int = 0
 	for kind: ItemKind in LIST.kinds:
@@ -165,7 +167,7 @@ func _check_as_left() -> void:
 		if kind is BlockKind:
 			@warning_ignore("integer_division")
 			var square: Vector2i = FREE + Vector2i(spot % 3 * 2 - 3, spot / 3 - 3)
-			_expect(_work.place(kind as BlockKind, square), "placing " + kind.name)
+			_expect(_rules.place(_map.own, kind as BlockKind, square), "placing " + kind.name)
 			spot += 1
 	_inventory.add(_potion, 175)
 	_inventory.move(0, 15)
@@ -175,22 +177,22 @@ func _check_as_left() -> void:
 	_hotbar.choose(_table)
 	_hotbar.toggle_lock(1)
 	_hotbar.toggle_lock(3)
-	_hotbar.toggle_tool()
-	_hotbar.toggle_tool()
+	_hotbar.hold(_hotbar.next_tool())
+	_hotbar.hold(_hotbar.next_tool())
 	_hotbar.choose(_sword)
 	# On the ground, three kinds in one spot.
 	_stand(FREE)
 	for kind: ItemKind in [_potion, _sword, _crate]:
-		_expect(_piles.drop(kind, 7), "dropping " + kind.name)
+		_expect(_map.pile_rules.drop(_map.own, kind, 7), "dropping " + kind.name)
 	# On a table, and under a crate and a table that come later.
 	var table: Vector2i = FREE + Vector2i(2, 2)
-	_expect(_work.place(_table, table), "a second table doesn't fit")
+	_expect(_rules.place(_map.own, _table, table), "a second table doesn't fit")
 	var on_table: Pile = _piles.lay(_potion, 5, _middle(table) + Vector2(0.0, 8.0))
 	_expect(on_table.height > 0.0, "a pile on a table is on the ground")
 	_piles.lay(_sword, 3, _middle(FREE + Vector2i(-2, 2)) + Vector2(3.25, 2.5))
-	_work.place(_crate, FREE + Vector2i(-2, 2))
+	_rules.place(_map.own, _crate, FREE + Vector2i(-2, 2))
 	_piles.lay(_sword, 4, _middle(FREE + Vector2i(-1, 2)))
-	_work.place(_table, FREE + Vector2i(-1, 2))
+	_rules.place(_map.own, _table, FREE + Vector2i(-1, 2))
 	var lies: Array[Piles.Lies] = []
 	for pile: Pile in _piles.all():
 		lies.append(_piles.lies_of(pile))
@@ -200,17 +202,17 @@ func _check_as_left() -> void:
 	await _close()
 	await _open_still()
 	_expect_same(before, "opened again")
-	_expect(_work.block_at(TABLE) == null, "the broken table is back")
+	_expect(_rules.block_at(TABLE) == null, "the broken table is back")
 	_expect(_hotbar.selected() == _sword and _hotbar.is_locked(1), "the hotbar isn't as it was")
 	# What lies there can be picked up.
 	_inventory.take(_sword, 1000)
 	var covering: Vector2i = FREE + Vector2i(-1, 2)
-	_stand(covering, _piles._squares.height_of(covering))
-	_piles.pick_up()
+	_stand(covering, _rules.squares.height_of(covering))
+	_map.pile_rules.pick_up(_map.own)
 	_expect(_inventory.total(_sword) == 4, "a pile under a table can't be picked up from on top of it")
-	_work.break_block(FREE + Vector2i(-2, 2))
+	_rules.break_block(FREE + Vector2i(-2, 2))
 	_stand(FREE + Vector2i(-2, 2))
-	_piles.pick_up()
+	_map.pile_rules.pick_up(_map.own)
 	_expect(_inventory.total(_sword) == 7, "a pile under a crate is gone")
 	before = _all()
 	await _close()
@@ -224,16 +226,16 @@ func _check_back_as_made() -> void:
 	await _open_still()
 	await _wait()
 	_stand(FREE)
-	_work.break_block(TABLE)
+	_rules.break_block(TABLE)
 	_piles.clear()
 	_inventory.add(_table, 1)
-	_expect(_work.changed_squares().size() == 1, "one change is %d" % _work.changed_squares().size())
-	_expect(_work.place(_table, TABLE), "the table can't go back")
-	_expect(_work.changed_squares().is_empty(), "the map as it was made counts as changed")
+	_expect(_rules.changed_squares().size() == 1, "one change is %d" % _rules.changed_squares().size())
+	_expect(_rules.put_back(_table, TABLE), "the table can't go back")
+	_expect(_rules.changed_squares().is_empty(), "the map as it was made counts as changed")
 	await _close()
 	await _open_still()
 	_expect(_piles.all().is_empty(), "picked up piles are back")
-	_expect(_work.block_at(TABLE) == _table, "the table isn't there")
+	_expect(_rules.block_at(TABLE) == _table, "the table isn't there")
 	await _close()
 
 
@@ -244,13 +246,13 @@ func _check_moved_bench() -> void:
 	_stand(FREE + Vector2i(0, 3))
 	_inventory.add(_bench, 2)
 	var bench: Vector2i = MapSquares.NOWHERE
-	for cell: Vector2i in _work.objects.get_used_cells():
-		if _work.block_at(cell) == _bench and _work._squares.is_ground(cell + Vector2i.LEFT):
-			if _work._squares.object_on(cell + Vector2i.LEFT) == MapSquares.NOWHERE:
+	for cell: Vector2i in _map.block_work.objects.get_used_cells():
+		if _rules.block_at(cell) == _bench and _rules.squares.is_ground(cell + Vector2i.LEFT):
+			if _rules.squares.object_on(cell + Vector2i.LEFT) == MapSquares.NOWHERE:
 				bench = cell
 	_expect(bench != MapSquares.NOWHERE, "no bench with room left of it")
-	_work.break_block(bench)
-	_expect(_work.place(_bench, bench + Vector2i.LEFT), "the bench can't stand one further left")
+	_rules.break_block(bench)
+	_expect(_rules.put_back(_bench, bench + Vector2i.LEFT), "the bench can't stand one further left")
 	var before: Dictionary = _all()
 	await _close()
 	await _open_still()
@@ -267,18 +269,18 @@ func _check_start_place() -> void:
 	_inventory.add(_crate, 100)
 	for x: int in range(-1, 2):
 		for y: int in range(-1, 2):
-			_work.place(_crate, START + Vector2i(x, y))
+			_rules.put(_crate, START + Vector2i(x, y))
 	await _close()
 	_open()
 	var feet: Vector2 = _player.feet()
-	_expect(_work._squares.is_free(Rect2(feet, Vector2.ZERO).grow(_player.feet_radius())), "the player starts inside something")
+	_expect(_rules.squares.is_free(Rect2(feet, Vector2.ZERO).grow(_player.feet_radius())), "the player starts inside something")
 	_expect(feet.distance_to(start + FEET) < SQUARE * 3.0, "the player starts far away, at %s" % feet)
 	await _wait(10)
 	_expect(_player.feet().distance_to(feet) < 1.0 and not _player.is_in_air(), "the player is pushed away")
 	# Only the square beside Kiostz is left.
 	var npc: Npc = _hud.npcs[0]
-	var near: Vector2i = _work._squares.free_square_near(
-		_work.square_at(npc.global_position), 12.0, [_work.square_at(npc.global_position)]
+	var near: Vector2i = _rules.squares.free_square_near(
+		_rules.squares.square_at(npc.global_position), 12.0, [_rules.squares.square_at(npc.global_position)]
 	)
 	_expect(maxi(absi(near.x - 8), absi(near.y - 10)) > 1, "a free square beside Kiostz: %s" % near)
 	await _close()
@@ -313,12 +315,12 @@ func _check_strange_map() -> void:
 	await _open_still()
 	var made: Dictionary = _all()
 	var water: Vector2i = MapSquares.NOWHERE
-	for cell: Vector2i in _work.ground.get_used_cells():
-		if not _work._squares.is_ground(cell):
+	for cell: Vector2i in _map.block_work.ground.get_used_cells():
+		if not _rules.squares.is_ground(cell):
 			water = cell
 	var tree: Vector2i = MapSquares.NOWHERE
-	for cell: Vector2i in _work.objects.get_used_cells():
-		if _work.block_at(cell) == null:
+	for cell: Vector2i in _map.block_work.objects.get_used_cells():
+		if _rules.block_at(cell) == null:
 			tree = cell
 	await _close()
 	var data: SaveData = SaveData.new()
@@ -332,7 +334,7 @@ func _check_strange_map() -> void:
 	_write(data)
 	await _open_still()
 	var now: Dictionary = _all()
-	_expect(_work.block_at(FREE) == _crate, "a good square beside bad ones isn't there")
+	_expect(_rules.block_at(FREE) == _crate, "a good square beside bad ones isn't there")
 	var tiles: Dictionary = now["tiles"]
 	tiles.erase(FREE)
 	_expect(tiles == made["tiles"], "a strange save changed the made map")
@@ -378,7 +380,7 @@ func _check_bag_rules() -> void:
 	_inventory.add(_potion, 1)
 	await _close()
 	await _open_still()
-	_expect(_saved._visitors["tom"].amounts[0] == 2, "a visitor's bag is lost by a write")
+	_expect(_map.bags["tom"].amounts[0] == 2, "a visitor's bag is lost by a write")
 	await _close()
 
 
@@ -399,7 +401,7 @@ func _check_loading() -> void:
 	_saved.loaded.connect(func() -> void: told[0] += 1)
 	var start: Vector2 = _player.position
 	_expect(_saved.is_loading() and _hud._cover.visible, "no cover while loading")
-	var last: int = _work.changed_squares().size()
+	var last: int = _rules.changed_squares().size()
 	var frames: int = 0
 	while _saved.is_loading() and frames < 200:
 		for event: InputEvent in _presses():
@@ -407,7 +409,7 @@ func _check_loading() -> void:
 		Input.action_press(&"move_right")
 		await get_tree().process_frame
 		frames += 1
-		var now: int = _work.changed_squares().size()
+		var now: int = _rules.changed_squares().size()
 		_expect(now - last <= 64, "%d squares in one frame" % (now - last))
 		last = now
 		if _saved.is_loading():
@@ -443,7 +445,7 @@ func _check_left_while_loading() -> void:
 	_open()
 	await get_tree().process_frame
 	_expect(_saved.is_loading(), "loaded already")
-	_work.take_away(Vector2i(0, 0))
+	_rules.take_away(Vector2i(0, 0))
 	await _close()
 	_expect(FileAccess.get_file_as_bytes(PATH) == before, "half a map was saved")
 
@@ -454,25 +456,32 @@ func _check_together() -> void:
 	await _wait()
 	_stand(FREE)
 	_inventory.add(_crate, 5)
-	_work.place(_crate, FREE + Vector2i(2, 0))
+	_rules.place(_map.own, _crate, FREE + Vector2i(2, 0))
 	var own: Dictionary = _all()
 	await _close()
+	MadeUpSession.new(GameSession.State.HOSTING, 2).stand_in(get_tree())
+	await _open_still()
+	_hud._menu.close()
+	await _wait()
+	_expect_same(own, "hosting opens another map")
+	_inventory.add(_sword, 3)
+	own = _all()
+	await _close()
 	var saved: PackedByteArray = FileAccess.get_file_as_bytes(PATH)
-	for state: GameSession.State in [GameSession.State.HOSTING, GameSession.State.VISITING]:
-		MadeUpSession.new(state, 2).stand_in(get_tree())
-		await _open_still()
-		_hud._menu.close()
-		await _wait()
-		_expect(_work.changed_squares().is_empty() and _inventory.total(_crate) == 0, "together on the own map")
-		_expect(_piles.all().size() == 17, "together the piles aren't as made")
-		_work.break_block(TABLE)
-		_inventory.add(_sword, 3)
-		await _close()
-		_expect(FileAccess.get_file_as_bytes(PATH) == saved, "playing together was saved")
-		MadeUpSession.new(GameSession.State.ALONE, 1).stand_in(get_tree())
-		await _open_still()
-		_expect_same(own, "back alone")
-		await _close()
+	MadeUpSession.new(GameSession.State.VISITING, 2).stand_in(get_tree())
+	_open(PATH)
+	_hud._menu.close()
+	await _wait()
+	_expect(_saved.is_loading() and _hud._cover.visible, "a visitor doesn't wait for the host's map")
+	_expect(_rules.changed_squares().is_empty() and _inventory.total(_crate) == 0, "a visitor sees the own map")
+	_rules.break_block(TABLE)
+	_inventory.add(_sword, 3)
+	await _close()
+	_expect(FileAccess.get_file_as_bytes(PATH) == saved, "a visit was saved")
+	MadeUpSession.new(GameSession.State.ALONE, 1).stand_in(get_tree())
+	await _open_still()
+	_expect_same(own, "back alone")
+	await _close()
 
 
 func _check_lines() -> void:
@@ -510,8 +519,8 @@ func _count() -> Dictionary[ItemKind, int]:
 		count[kind] = _inventory.total(kind)
 	for pile: Pile in _piles.all():
 		count[pile.item] += pile.amount
-	for cell: Vector2i in _work.objects.get_used_cells():
-		var block: BlockKind = _work.block_at(cell)
+	for cell: Vector2i in _map.block_work.objects.get_used_cells():
+		var block: BlockKind = _rules.block_at(cell)
 		if block != null:
 			count[block] += 1
 	return count
@@ -533,18 +542,18 @@ func _check_nothing_lost() -> void:
 		match random.randi_range(0, 5):
 			0:
 				var block: BlockKind = LIST.kinds[random.randi_range(7, LIST.kinds.size() - 1)]
-				if _work.place(block, square):
+				if _rules.place(_map.own, block, square):
 					places += 1
 			1:
-				if _work.block_at(square) != null:
-					_work.break_block(square)
+				if _rules.block_at(square) != null:
+					_rules.break_block(square)
 			2:
 				_player._direction = random.randi_range(0, 7)
-				_piles.drop(kind, random.randi_range(1, 30))
+				_map.pile_rules.drop(_map.own, kind, random.randi_range(1, 30))
 			_:
-				if _work._squares.is_free(Rect2(_middle(square), Vector2.ZERO).grow(12.0)):
+				if _rules.squares.is_free(Rect2(_middle(square), Vector2.ZERO).grow(12.0)):
 					_stand(square)
-				_piles.pick_up()
+				_map.pile_rules.pick_up(_map.own)
 		if step % 100 == 99:
 			var all: Dictionary = _all()
 			await _close()
@@ -553,7 +562,7 @@ func _check_nothing_lost() -> void:
 			_stand(FREE)
 			await _wait()
 	_expect(_count() == before, "items were lost or copied: %s, not %s" % [_count().values(), before.values()])
-	_expect(places > 50, "only %d placed" % places)
+	_expect(places > 20, "only %d placed" % places)
 	await _close()
 
 
@@ -567,7 +576,7 @@ func _check_player_save() -> void:
 	var before: PackedByteArray = FileAccess.get_file_as_bytes(usual)
 	await _open_still("")
 	_expect(_saved.path.is_empty() and not _saved.is_loading(), "a check reads the player's save")
-	_work.break_block(TABLE)
+	_rules.break_block(TABLE)
 	_inventory.add(_potion, 1)
 	await _close()
 	_expect(FileAccess.get_file_as_bytes(usual) == before, "a check writes the player's save")

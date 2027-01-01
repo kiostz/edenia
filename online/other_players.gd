@@ -3,6 +3,11 @@ extends Node
 ## The other players in a level: draws them, and sends where this device's player is. On the
 ## host it also checks every step of the visitors. Stand it in the level below its player.
 
+## On a visitor's device: the own place went out.
+signal place_sent(bytes: PackedByteArray)
+## On the host: someone is about to be put back.
+signal putting_back
+
 const OTHER_PLAYER: PackedScene = preload("res://online/other_player.tscn")
 const TUNING: OnlineTuning = preload("res://online/online_tuning.tres")
 const ROUNDS: int = 256
@@ -13,6 +18,9 @@ const MOST_WAITING: int = 40
 ## Sorts the players with the objects.
 @export var sorted: Node2D
 
+## This device's time in seconds. Checks that run faster than it set their own.
+var clock: Callable = func() -> float: return Time.get_ticks_usec() / 1000000.0
+
 var _others: Dictionary[int, Other] = {}
 ## The pose of this device's player, as it is sent.
 var _own: MovePose = MovePose.new()
@@ -20,6 +28,9 @@ var _pose: MovePose = MovePose.new()
 var _number: int = 0
 var _round: int = 0
 var _ticks: int = 0
+## Physics ticks between two places.
+@warning_ignore("integer_division")
+var _ticks_apart: int = Engine.physics_ticks_per_second / TUNING.places_per_second
 var _start: MovePose = MovePose.new()
 
 @onready var _session: GameSession = get_node(^"/root/Session")
@@ -39,7 +50,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var now: float = _clock()
+	var now: float = clock.call()
 	for id: int in _others:
 		var other: Other = _others[id]
 		if other.late.read(now, _pose):
@@ -54,8 +65,7 @@ func _physics_process(_delta: float) -> void:
 		for id: int in _others:
 			_judge_waiting(id, _others[id])
 	_ticks += 1
-	@warning_ignore("integer_division")
-	if _ticks < Engine.physics_ticks_per_second / TUNING.places_per_second:
+	if _ticks < _ticks_apart:
 		return
 	_ticks = 0
 	_number = (_number + 1) % MovePacket.NUMBERS
@@ -63,11 +73,48 @@ func _physics_process(_delta: float) -> void:
 	if _session.is_host():
 		_send_all()
 	else:
-		_session.moves.send_place(MovePacket.visitor(_round, _number, _own))
+		var bytes: PackedByteArray = MovePacket.visitor(_round, _number, _own)
+		_session.moves.send_place(bytes)
+		place_sent.emit(bytes)
 
 
-func _clock() -> float:
-	return Time.get_ticks_usec() / 1000000.0
+## Where everyone starts.
+func start_place() -> Vector2:
+	return _start.place
+
+
+## On the host: the last good place of a visitor. Null if they aren't here.
+func pose_of(id: int) -> MovePose:
+	return _others[id].check.last if _others.has(id) else null
+
+
+## On the host: a place that came with something else. It counts at once.
+func take_place(id: int, bytes: PackedByteArray) -> void:
+	if _others.has(id):
+		_on_place_came(id, bytes)
+		_judge_waiting(id, _others[id])
+
+
+## On the host: puts a visitor somewhere else.
+func put(id: int, place: Vector2) -> void:
+	if not _others.has(id):
+		return
+	_pose.copy(_start)
+	_pose.place = place
+	_others[id].check.start(_pose)
+	_put_back(id, _others[id])
+
+
+## On the host: a block was broken.
+func block_gone() -> void:
+	for id: int in _others:
+		_others[id].check.block_gone()
+
+
+## On the host: a block was placed, standing on `base`.
+func block_came(base: Rect2, height: float) -> void:
+	for id: int in _others:
+		_others[id].check.block_came(base, height)
 
 
 func _read_own() -> void:
@@ -117,7 +164,7 @@ func _on_place_came(id: int, bytes: PackedByteArray) -> void:
 
 
 func _judge_waiting(id: int, other: Other) -> void:
-	var now: float = _clock()
+	var now: float = clock.call()
 	for bytes: PackedByteArray in other.waiting:
 		if MovePacket.round_of(bytes) != other.round_number or not MovePacket.read_visitor(bytes, _pose):
 			continue
@@ -132,10 +179,15 @@ func _judge_waiting(id: int, other: Other) -> void:
 		if other.check.judge(_pose, elapsed, steps / float(TUNING.places_per_second)):
 			other.late.add(number, _pose, now)
 		else:
-			other.round_number = (other.round_number + 1) % ROUNDS
 			other.check.start(other.check.last)
-			_session.moves.send_put_back(id, MovePacket.put_back(other.round_number, other.check.last))
+			_put_back(id, other)
 	other.waiting.clear()
+
+
+func _put_back(id: int, other: Other) -> void:
+	putting_back.emit()
+	other.round_number = (other.round_number + 1) % ROUNDS
+	_session.moves.send_put_back(id, MovePacket.put_back(other.round_number, other.check.last))
 
 
 func _send_all() -> void:
@@ -155,10 +207,11 @@ func _on_all_came(bytes: PackedByteArray) -> void:
 	var count: int = MovePacket.count_in(bytes)
 	if count > TUNING.most_players:
 		return
+	var now: float = clock.call()
 	for index: int in count:
 		var id: int = MovePacket.id_at(bytes, index)
 		if _others.has(id) and MovePacket.read_player(bytes, index, _pose):
-			_others[id].late.add(MovePacket.number_of_all(bytes), _pose, _clock())
+			_others[id].late.add(MovePacket.number_of_all(bytes), _pose, now)
 
 
 func _on_put_back_came(bytes: PackedByteArray) -> void:

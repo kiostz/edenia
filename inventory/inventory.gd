@@ -97,6 +97,17 @@ func put_back(items: Array[ItemKind], amounts: PackedInt32Array) -> void:
 			add(items[index], amounts[index])
 
 
+## Becomes like `other`, which has as many slots. Reports only what differs.
+func take_over(other: Inventory) -> void:
+	for index: int in size():
+		if _items[index] != other._items[index] or _amounts[index] != other._amounts[index]:
+			_set_slot(index, other._items[index], other._amounts[index])
+	for item: ItemKind in _totals.keys():
+		_change_total(item, other.total(item) - total(item))
+	for item: ItemKind in other._totals:
+		_change_total(item, other.total(item) - total(item))
+
+
 func _set_slot(index: int, item: ItemKind, amount: int) -> void:
 	_items[index] = item if amount > 0 else null
 	_amounts[index] = amount

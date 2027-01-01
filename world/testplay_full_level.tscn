@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://cao8a5cskno6x"]
 
+[ext_resource type="Script" path="res://world/shared_map.gd" id="m1"]
 [ext_resource type="Script" uid="uid://cjasktkcyihl" path="res://world/testplay_full_level.gd" id="1_x27he"]
 [ext_resource type="TileSet" uid="uid://dueulau8vf4b" path="res://world/some_tiles.tres" id="2_mmx4b"]
 [ext_resource type="PackedScene" uid="uid://ubkuftqcbn7s" path="res://player/player.tscn" id="3_yi58r"]
@@ -200,20 +201,26 @@ objects = NodePath("../Sorted/Objects")
 sorted = NodePath("../Sorted")
 start = Array[ExtResource("p2")]([SubResource("pile_1"), SubResource("pile_2"), SubResource("pile_3"), SubResource("pile_4"), SubResource("pile_5"), SubResource("pile_6"), SubResource("pile_7"), SubResource("pile_8"), SubResource("pile_9"), SubResource("pile_10"), SubResource("pile_11"), SubResource("pile_12"), SubResource("pile_13"), SubResource("pile_14"), SubResource("pile_15"), SubResource("pile_16"), SubResource("pile_17")])
 
-[node name="BlockWork" type="Node" parent="." node_paths=PackedStringArray("ground", "objects", "sorted", "piles")]
+[node name="BlockWork" type="Node" parent="." node_paths=PackedStringArray("ground", "objects", "sorted")]
 script = ExtResource("b1")
 tuning = ExtResource("b2")
-catalog = ExtResource("b3")
 ground = NodePath("../Ground")
 objects = NodePath("../Sorted/Objects")
 sorted = NodePath("../Sorted")
-piles = NodePath("../Piles")
 
-[node name="SavedLevel" type="Node" parent="." node_paths=PackedStringArray("player", "piles", "block_work")]
-script = ExtResource("s1")
+[node name="SharedMap" type="Node" parent="." node_paths=PackedStringArray("player", "piles", "block_work", "other_players")]
+script = ExtResource("m1")
 player = NodePath("../Sorted/Player")
 piles = NodePath("../Piles")
 block_work = NodePath("../BlockWork")
+other_players = NodePath("../OtherPlayers")
+catalog = ExtResource("b3")
+
+[node name="SavedLevel" type="Node" parent="." node_paths=PackedStringArray("player", "piles", "shared_map")]
+script = ExtResource("s1")
+player = NodePath("../Sorted/Player")
+piles = NodePath("../Piles")
+shared_map = NodePath("../SharedMap")
 catalog = ExtResource("b3")
 
 [node name="OtherPlayers" type="Node" parent="." node_paths=PackedStringArray("player", "sorted")]
@@ -227,9 +234,9 @@ layers = [NodePath("../Ground"), NodePath("../Sorted/Objects")]
 player = NodePath("../Sorted/Player")
 piles = NodePath("../Piles")
 
-[node name="LevelHud" parent="." unique_id=1701815755 node_paths=PackedStringArray("player", "npcs", "piles", "block_work", "saved_level") instance=ExtResource("5_3e8q6")]
+[node name="LevelHud" parent="." unique_id=1701815755 node_paths=PackedStringArray("player", "npcs", "shared_map", "block_work", "saved_level") instance=ExtResource("5_3e8q6")]
 player = NodePath("../Sorted/Player")
 npcs = [NodePath("../Sorted/Kiostz")]
-piles = NodePath("../Piles")
+shared_map = NodePath("../SharedMap")
 block_work = NodePath("../BlockWork")
 saved_level = NodePath("../SavedLevel")

@@ -3,7 +3,7 @@ extends Resource
 ## Numbers of playing together.
 
 ## Raise it with every change to what is sent: only equal versions can play together.
-@export var version: int = 1
+@export var version: int = 2
 ## Address of the introducer. Empty until it is online.
 @export var introducer: String = ""
 ## The host included.
@@ -22,6 +22,12 @@ extends Resource
 ## Seconds a newcomer has to say who they are.
 @export var hello_limit: float = 5.0
 
+@export_group("The shared map")
+## The most bytes of one piece of the map for a newcomer.
+@export var map_piece: int = 16384
+## The most asks in one message.
+@export var most_asks: int = 32
+
 @export_group("The host's check of a step")
 ## How much faster than the rules of walking a visitor may be, as a part: places are rounded.
 @export var speed_slack: float = 0.05
@@ -29,3 +35,6 @@ extends Resource
 @export var longest_step: float = 72.0
 ## Seconds in the air beyond the longest jump.
 @export var air_slack: float = 0.3
+## Seconds that someone may go on standing where a block was broken under them: they hear of it
+## later.
+@export var gone_block_time: float = 1.0

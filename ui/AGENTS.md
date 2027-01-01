@@ -31,6 +31,7 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - `GameMenu` knows nothing about the game either. It reports `opened_changed`, `touch_page_changed` and `quit_chosen`; the game keeps running behind it. `open_together()` opens it on the Play together page.
 - `PlayTogetherPage` only shows what it is told and reports what was pressed; `world/level_hud.gd` connects it with [online](../online/AGENTS.md). Changed text in a `LineEdit` is reported at the end of the frame.
 - `GameMenu` lifts its window while a phone's keyboard is open, so the field being typed in stays visible.
+- While playing together the top bar's text is the code and the number of players; trouble with the save replaces it until it is solved, and the code is still on the Play together page.
 - `set_note()` shows a text in the top bar, and hides the grip when the text reaches it, and `show_chat_button()` hides its chat button: both for playing together.
 - Esc and Start (`menu`) open and close it, from unhandled input: a text field being typed in uses up Esc itself, so the first Esc only closes the field. Esc is also in `ui_cancel`, so `menu` is tested first.
 - A press outside the window closes it when let go, by the same finger. Closed on the way down, the same press reached the menu button and opened it again.

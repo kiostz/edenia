@@ -20,15 +20,17 @@ var _sword: ItemKind = LIST.find(&"sword")
 
 @onready var _player: Player = $TestplayFullLevel/Sorted/Player
 @onready var _piles: Piles = $TestplayFullLevel/Piles
-@onready var _inventory: Inventory = ($TestplayFullLevel/LevelHud as LevelHud)._inventory
+@onready var _map: SharedMap = $TestplayFullLevel/SharedMap
+@onready var _rules: PileRules = _map.pile_rules
+@onready var _inventory: Inventory = _map.own.inventory
 
 
 func _ready() -> void:
 	# Headless frames can run faster than physics ticks; keep them one to one.
 	Engine.max_fps = Engine.physics_ticks_per_second
 	_player.set_physics_process(false)
-	_piles.set_physics_process(false)
-	_piles.did_not_fit.connect(func() -> void: _full[0] += 1)
+	_map.set_physics_process(false)
+	_map.told.connect(func(_line: Carrier.Line) -> void: _full[0] += 1)
 	@warning_ignore("missing_await")
 	_run()
 
@@ -92,7 +94,7 @@ func _clear(square: Vector2i) -> void:
 ## Where a dropped potion lies, from the middle of the feet, or INF. It is taken away again.
 func _lands() -> Vector2:
 	_inventory.add(_potion, 1)
-	var dropped: bool = _piles.drop(_potion, 1)
+	var dropped: bool = _rules.drop(_map.own, _potion, 1)
 	_expect(_inventory.total(_potion) == (0 if dropped else 1), "dropped %s, but %d in the bag" % [dropped, _inventory.total(_potion)])
 	for square: Vector2i in _piles.squares():
 		for pile: Pile in _piles.on_square(square):
@@ -135,7 +137,7 @@ func _picks_up(at: Vector2) -> bool:
 	_clear(FREE)
 	_piles.add(_potion, 3, FREE)
 	_stand(at)
-	_piles.pick_up()
+	_rules.pick_up(_map.own)
 	var picked: bool = _inventory.total(_potion) == 3
 	_expect(picked == _piles.on_square(FREE).is_empty(), "%s: picked up and left" % at)
 	return picked
@@ -158,10 +160,10 @@ func _check_in_air() -> void:
 	_stand(_middle(FREE))
 	_player.motion.state = JumpMotion.State.AIR
 	_player.motion.feet = 5.0
-	_piles.pick_up()
+	_rules.pick_up(_map.own)
 	_expect(_inventory.total(_potion) == 0, "picked up while jumping over it")
 	_stand(_middle(FREE))
-	_piles.pick_up()
+	_rules.pick_up(_map.own)
 	_expect(_inventory.total(_potion) == 3, "not picked up after landing on it")
 	_clear(FREE)
 
@@ -172,10 +174,10 @@ func _check_directions() -> void:
 		_stand(_middle(FREE) + Vector2(7.0, 3.0))
 		_expect_lands(step, "open ground")
 		_inventory.add(_potion, 1)
-		_piles.drop(_potion, 1)
-		var pile: Pile = _piles._same_kind(_potion, _player.feet() + _piles._beside(step))
+		_rules.drop(_map.own, _potion, 1)
+		var pile: Pile = _piles.same_kind(_potion, _player.feet() + _rules._beside(step))
 		_expect(absf(_gap(pile) - 4.0) < 0.01, "%s: %s pixels beside the feet" % [step, _gap(pile)])
-		_piles.pick_up()
+		_rules.pick_up(_map.own)
 		_expect(_inventory.total(_potion) == 0, "%s: picked up without a step" % step)
 		_piles._remove(pile)
 	for direction: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2(1.0, 1.0)]:
@@ -217,8 +219,8 @@ func _check_other_kinds() -> void:
 	var laid: Array[Pile] = []
 	for index: int in range(1, 7):
 		_inventory.add(LIST.kinds[index], 1)
-		_expect(_piles.drop(LIST.kinds[index], 1), "kind %d isn't dropped" % index)
-		var pile: Pile = _piles._same_kind(LIST.kinds[index], _middle(FREE) + Vector2(32.0, 0.0))
+		_expect(_rules.drop(_map.own, LIST.kinds[index], 1), "kind %d isn't dropped" % index)
+		var pile: Pile = _piles.same_kind(LIST.kinds[index], _middle(FREE) + Vector2(32.0, 0.0))
 		var at: Vector2 = pile.box.get_center() - _player.feet()
 		var right: float = 32.0 + (6.0 * (index - 1) if index <= 4 else 0.0)
 		_expect(at.is_equal_approx(Vector2(right, 0.0)), "kind %d lies at %s" % [index, at])
@@ -230,13 +232,13 @@ func _check_other_kinds() -> void:
 	# The same kind again joins its pile, from a little further too.
 	_stand(_middle(FREE) + Vector2(3.0, 2.0))
 	_inventory.add(LIST.kinds[1], 4)
-	_piles.drop(LIST.kinds[1], 4)
+	_rules.drop(_map.own, LIST.kinds[1], 4)
 	_expect(laid[0].amount == 5, "the same kind makes a second pile")
 	_stand(_middle(FREE))
 	_inventory.add(LIST.kinds[1], 1)
 	_face(Vector2i.LEFT)
-	_piles.drop(LIST.kinds[1], 1)
-	var behind: Pile = _piles._same_kind(LIST.kinds[1], _middle(FREE) + Vector2(-32.0, 0.0))
+	_rules.drop(_map.own, LIST.kinds[1], 1)
+	var behind: Pile = _piles.same_kind(LIST.kinds[1], _middle(FREE) + Vector2(-32.0, 0.0))
 	_expect(behind != null and behind != laid[0] and laid[0].amount == 5, "it joins a pile behind the player")
 	laid.append(behind)
 	for pile: Pile in laid:
@@ -257,17 +259,17 @@ func _check_full_square() -> void:
 	_stand(_middle(FREE) + Vector2(-32.0, 0.0))
 	_face(Vector2i.RIGHT)
 	_inventory.add(_potion, 1000)
-	_expect(_piles.drop(_potion, 850), "850 don't fit")
+	_expect(_rules.drop(_map.own, _potion, 850), "850 don't fit")
 	_expect(_piles.stacks_on(FREE) == 9, "850 are %d stacks" % _piles.stacks_on(FREE))
 	_inventory.add(_sword, 101)
-	_expect(not _piles.drop(_sword, 101) and _inventory.total(_sword) == 101, "11 stacks fit")
-	_expect(_piles.drop(_sword, 1), "a 10th stack doesn't fit")
-	_expect(not _piles.drop(_potion, 51) and _inventory.total(_potion) == 150, "an 11th stack fits")
-	_expect(_piles.drop(_potion, 50), "a stack that has begun can't be filled")
-	_expect(not _piles.drop(_potion, 1), "one too many fits")
-	_expect(_piles.drop(_sword, 99) and _piles.stacks_on(FREE) == 10, "the other stack can't be filled")
+	_expect(not _rules.drop(_map.own, _sword, 101) and _inventory.total(_sword) == 101, "11 stacks fit")
+	_expect(_rules.drop(_map.own, _sword, 1), "a 10th stack doesn't fit")
+	_expect(not _rules.drop(_map.own, _potion, 51) and _inventory.total(_potion) == 150, "an 11th stack fits")
+	_expect(_rules.drop(_map.own, _potion, 50), "a stack that has begun can't be filled")
+	_expect(not _rules.drop(_map.own, _potion, 1), "one too many fits")
+	_expect(_rules.drop(_map.own, _sword, 99) and _piles.stacks_on(FREE) == 10, "the other stack can't be filled")
 	_face(Vector2i.LEFT)
-	_expect(_piles.drop(_potion, 1), "a full square blocks the next one")
+	_expect(_rules.drop(_map.own, _potion, 1), "a full square blocks the next one")
 	_clear(FREE)
 	_clear(FREE + Vector2i.LEFT)
 
@@ -277,14 +279,14 @@ func _check_flying() -> void:
 	_stand(_middle(FREE))
 	_face(Vector2i.RIGHT)
 	_inventory.add(_potion, 2)
-	_piles.drop(_potion, 1)
-	var pile: Pile = _piles._same_kind(_potion, _middle(FREE) + Vector2(32.0, 0.0))
+	_rules.drop(_map.own, _potion, 1)
+	var pile: Pile = _piles.same_kind(_potion, _middle(FREE) + Vector2(32.0, 0.0))
 	_expect(pile.drawn_middle() == _player.feet() and pile._way() == 0.0, "it starts at %s" % pile.drawn_middle())
 	pile._process(0.1)
 	_expect(pile.drawn_middle().x > _player.feet().x and pile.drawn_middle().x < pile.box.get_center().x, "after 0.1 s it is at %s" % pile.drawn_middle())
 	pile._process(0.2)
 	_expect(pile.drawn_middle() == pile.box.get_center() and not pile.is_processing(), "it doesn't come to rest")
-	_piles.drop(_potion, 1)
+	_rules.drop(_map.own, _potion, 1)
 	_expect(pile.amount == 2 and pile.drawn_middle() == pile.box.get_center() and pile._way() == 0.0, "a second one doesn't pop up in place")
 	_piles._remove(pile)
 	_expect(_piles.add(_potion, 1, FREE)._way() == 1.0, "a pile used again still flies")
@@ -300,11 +302,11 @@ func _check_on_table() -> void:
 	var pile: Pile = _piles.on_square(TABLE)[0]
 	_expect(pile.height == 24.0, "a pile on the table is %s high" % pile.height)
 	_stand(_middle(TABLE))
-	_piles.pick_up()
+	_rules.pick_up(_map.own)
 	_expect(_inventory.total(_potion) == 0, "picked up from below the table")
 	_expect_no_room(Vector2i.RIGHT, "from below into the table")
 	_stand(_middle(TABLE), 24.0)
-	_piles.pick_up()
+	_rules.pick_up(_map.own)
 	_expect(_inventory.total(_potion) == 3, "not picked up on the table")
 	_clear(TABLE)
 
@@ -315,14 +317,14 @@ func _check_waiting() -> void:
 	_face(Vector2i.RIGHT)
 	_piles.lay(_potion, 2, _middle(FREE) + Vector2(20.0, 0.0))
 	_inventory.add(_potion, 3)
-	_piles.drop(_potion, 3)
+	_rules.drop(_map.own, _potion, 3)
 	for i: int in 3:
-		_piles.pick_up()
+		_rules.pick_up(_map.own)
 	_expect(_inventory.total(_potion) == 0 and _potions(FREE) == 5, "picked up again right after dropping")
 	_stand(_middle(FREE + Vector2i.LEFT))
-	_piles.pick_up()
+	_rules.pick_up(_map.own)
 	_stand(_middle(FREE))
-	_piles.pick_up()
+	_rules.pick_up(_map.own)
 	_expect(_inventory.total(_potion) == 5, "not picked up after stepping off and back")
 	_clear(FREE)
 
@@ -332,16 +334,16 @@ func _check_waiting() -> void:
 	_full[0] = 0
 	_stand(_middle(FREE))
 	for i: int in 3:
-		_piles.pick_up()
+		_rules.pick_up(_map.own)
 	_expect(_inventory.total(_potion) == 100 and _potions(FREE) == 3, "%d picked up in part, %d left" % [_inventory.total(_potion), _potions(FREE)])
 	_expect(_full[0] == 1, "a full bag was reported %d times" % _full[0])
 	_inventory.take(_potion, 50)
-	_piles.pick_up()
+	_rules.pick_up(_map.own)
 	_expect(_potions(FREE) == 3, "the rest was picked up without stepping off")
 	_stand(_middle(FREE + Vector2i.LEFT))
-	_piles.pick_up()
+	_rules.pick_up(_map.own)
 	_stand(_middle(FREE))
-	_piles.pick_up()
+	_rules.pick_up(_map.own)
 	_expect(_inventory.total(_potion) == 53 and _potions(FREE) == 0, "the rest isn't picked up")
 	_clear(FREE)
 
@@ -413,14 +415,14 @@ func _check_nothing_lost() -> void:
 		var kind: ItemKind = LIST.kinds[random.randi() % LIST.kinds.size()]
 		match random.randi() % 4:
 			0:
-				if _inventory.total(kind) > 0 and _piles.drop(kind, random.randi_range(1, _inventory.total(kind))):
+				if _inventory.total(kind) > 0 and _rules.drop(_map.own, kind, random.randi_range(1, _inventory.total(kind))):
 					dropped += 1
 			1:
 				_inventory.move(random.randi() % 16, random.randi() % 16)
 			_:
 				_stand(Vector2(random.randf_range(960.0, 1270.0), random.randf_range(650.0, 750.0)))
 				_face(Player.FRONTS[random.randi() % 8])
-				_piles.pick_up()
+				_rules.pick_up(_map.own)
 		if _all() != before:
 			wrong += 1
 	_expect(wrong == 0, "%d wrong counts in 3000 steps" % wrong)
@@ -443,7 +445,7 @@ func _check_real_walk() -> void:
 	_piles.add(_potion, 3, FREE)
 	var before: int = _inventory.total(_potion)
 	_stand(_middle(FREE + Vector2i.LEFT))
-	_piles.set_physics_process(true)
+	_map.set_physics_process(true)
 	_player.set_physics_process(true)
 	Input.action_press(&"move_right")
 	for i: int in 30:

@@ -84,12 +84,9 @@ func _start() -> void:
 	var level: Node2D = LEVEL.instantiate()
 	_player = level.get_node(^"Sorted/Player")
 	_player.position = WALK_START
-	var old: OtherPlayers = level.get_node(^"OtherPlayers")
-	var others: TimedOtherPlayers = TimedOtherPlayers.new()
-	others.player = _player
-	others.sorted = old.sorted
-	old.replace_by(others)
-	old.free()
+	# The game's time: with `--fixed-fps` it runs faster than the clock.
+	(level.get_node(^"OtherPlayers") as OtherPlayers).clock = func() -> float:
+		return Engine.get_physics_frames() / float(Engine.physics_ticks_per_second)
 	add_child(level)
 	(level.get_node(^"LevelHud/GameMenu") as GameMenu).close()
 	for id: int in _session.players():
@@ -142,9 +139,3 @@ class Walker extends RefCounted:
 		_motion.step(delta, (ticks - _wait) % TICKS_BETWEEN_JUMPS == 0, 0.0)
 		pose.feet = _motion.feet
 		pose.state = _motion.state
-
-
-## Goes by the game's time: with `--fixed-fps` that runs faster than the clock.
-class TimedOtherPlayers extends OtherPlayers:
-	func _clock() -> float:
-		return Engine.get_physics_frames() / float(Engine.physics_ticks_per_second)

@@ -1,7 +1,7 @@
 extends Node2D
-## Automatic checks of what is off in the full test level while playing together: breaking,
-## picking up, the bag, chat and talking. Each is tried alone first, where it has to work. A
-## wrong result prints an error.
+## Automatic checks of what works in the full test level while playing together: breaking,
+## picking up and the bag, but not chat and talking. Each is tried alone first, where it has to
+## work. A wrong result prints an error.
 
 const LEVEL: PackedScene = preload("res://world/testplay_full_level.tscn")
 const SQUARE: float = 64.0
@@ -32,6 +32,9 @@ func _run() -> void:
 		GameSession.State.ALONE, GameSession.State.HOSTING, GameSession.State.VISITING,
 	]:
 		await _check(state)
+	# A sound that still plays when the game quits is reported as left over.
+	for frame: int in 30:
+		await get_tree().process_frame
 	_finished = true
 	print("level together: %d checks done" % _checks)
 
@@ -45,20 +48,29 @@ func _check(state: GameSession.State) -> void:
 	_hud = _level.get_node(^"LevelHud")
 	_hud._menu.close()
 	await _wait()
+	var map: SharedMap = _level.get_node(^"SharedMap")
+	if state == GameSession.State.VISITING:
+		_expect(_hud._cover.visible, "no cover before the map is here")
+		_send_map(session, map)
+		for count: int in 5:
+			await _wait()
+		_expect(not _hud._cover.visible, "the map never arrives")
+	var decides: bool = state != GameSession.State.VISITING
 	var works: bool = state == GameSession.State.ALONE
 	var who: String = str(GameSession.State.keys()[state])
 
 	await _stand(TABLE + Vector2i(0, 1))
-	var work: BlockWork = _level.get_node(^"BlockWork")
 	await _hold_mouse(_middle(TABLE))
-	_expect((work._hits.damage(TABLE) > 0) == works, "%s: hitting a table" % who)
+	# A visitor only asks.
+	_expect((map.block_rules.damage(TABLE) > 0) == decides, "%s: hitting a table" % who)
+	_expect(((session.changes as MadeUpSession.CountedChanges).asks > 0) != decides, "%s: asking" % who)
 
 	await _stand(PILE)
-	_expect((_hud._inventory.item_at(0) != null) == works, "%s: picking up" % who)
+	_expect((_hud._inventory.item_at(0) != null) == decides, "%s: picking up" % who)
 
 	_press(&"bag")
 	await _wait()
-	_expect(_hud._bag.is_open() == works, "%s: the bag" % who)
+	_expect(_hud._bag.is_open(), "%s: the bag" % who)
 	_hud._bag.set_open(false)
 
 	var npc: Npc = _level.get_node(^"Sorted/Kiostz")
@@ -85,6 +97,21 @@ func _check(state: GameSession.State) -> void:
 	Input.action_release(&"move_down")
 	_expect(_player.position != start, "%s: walking" % who)
 	_level.free()
+
+
+## The level's own map, as if a host had sent it.
+func _send_map(session: MadeUpSession, map: SharedMap) -> void:
+	var numbers: PackedInt32Array = PackedInt32Array()
+	for pile: Pile in map.piles.all():
+		numbers.append(pile.number)
+	var ids: PackedStringArray = PackedStringArray()
+	for kind: ItemKind in map.catalog.kinds:
+		ids.append(String(kind.id))
+	var whole: Dictionary = {
+		"items": ids, "piles": numbers, "map": SavedLevel.map_now(map).to_plain(),
+	}
+	for piece: PackedByteArray in MapParcel.cut(whole, GameSession.TUNING.map_piece):
+		session.changes.piece_came.emit(piece)
 
 
 func _expect(passed: bool, what: String) -> void:

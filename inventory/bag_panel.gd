@@ -1,9 +1,11 @@
 class_name BagPanel
 extends CanvasLayer
 ## The hotbar at the bottom of the screen and the bag below it. Shows an `Inventory` and a
-## `Hotbar` and asks them for changes; it holds no items itself. It follows one pointer at a
+## `Hotbar`, and reports what the player wants changed; it holds and changes no items itself. It follows one pointer at a
 ## time, any finger or the mouse, because Godot's own buttons follow only the first finger.
 
+## The player wants something changed in the bag or the hotbar.
+signal asked(ask: PlayerAsk)
 ## The player pressed Drop with `item` selected.
 signal drop_pressed(item: ItemKind)
 ## The bar, the bag or the screen changed: ask for the new `taken()`.
@@ -95,7 +97,8 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	_slide(delta)
 	if _press.advance(delta) and _target == Target.PLACE:
-		_hotbar.toggle_lock(_index)
+		if _hotbar.item_at(_index) != null:
+			asked.emit(PlayerAsk.lock(_hotbar.item_at(_index), _index, not _hotbar.is_locked(_index)))
 	if _message_left > 0.0:
 		_message_left -= delta
 		_message.visible = _message_left > 0.0
@@ -122,9 +125,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.is_action_pressed(HOTBAR_KEYS[key]):
 			get_viewport().set_input_as_handled()
 			if key == 0:
-				_hotbar.toggle_tool()
+				_tap(Target.TOOL, NOWHERE)
 			else:
-				_hotbar.toggle(key - 1)
+				_tap(Target.PLACE, key - 1)
 			return
 
 
@@ -150,8 +153,8 @@ func set_open(open: bool) -> void:
 		return
 	_let_go()
 	_is_open = open
-	if not open:
-		_hotbar.forget_missing()
+	if not open and _hotbar.selected() != null and not _hotbar.has(_hotbar.selected()):
+		asked.emit(PlayerAsk.tidy())
 	set_process(true)
 	_slide(0.0)
 
@@ -352,7 +355,7 @@ func _pointer_changed(pointer: int, at: Vector2, pressed: bool, canceled: bool) 
 		elif item != null and _inventory.item_at(index) == item:
 			var to: int = _index_at(_slots, at)
 			if to != NOWHERE:
-				_inventory.move(index, to)
+				asked.emit(PlayerAsk.move(item, index, to))
 
 
 func _pointer_moved(pointer: int, at: Vector2) -> void:
@@ -385,14 +388,20 @@ func _tap(target: Target, index: int) -> void:
 		Target.HANDLE:
 			set_open(not _is_open)
 		Target.TOOL:
-			_hotbar.toggle_tool()
+			asked.emit(PlayerAsk.hold(_hotbar.next_tool()))
 		Target.PLACE:
-			_hotbar.toggle(index)
+			var held: ItemKind = _hotbar.item_at(index)
+			if held != null and held == _hotbar.selected():
+				asked.emit(PlayerAsk.hold(_hotbar.tool()))
+			elif held != null:
+				asked.emit(PlayerAsk.select(held))
 		Target.SLOT:
 			var item: ItemKind = _inventory.item_at(index)
-			if item != null and not _hotbar.choose(item):
-				_shake_left = tuning.shake_time
-				set_process(true)
+			if item != null:
+				if not _hotbar.can_enter(item):
+					_shake_left = tuning.shake_time
+					set_process(true)
+				asked.emit(PlayerAsk.choose(item))
 		Target.DROP:
 			if _can_drop():
 				drop_pressed.emit(_hotbar.selected())

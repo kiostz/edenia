@@ -5,11 +5,12 @@ What the player carries: the bag, the hotbar, and the piles of items lying on th
 ## Files
 
 - `inventory.gd`: `Inventory`, the slots of the bag and what fits in them. `hotbar.gd`: `Hotbar`, the tool, the 6 places, their locks, and which item is selected. `press.gd`: `Press`, tells a tap, a hold and a drag apart. No nodes, input or drawing in these three, so a server can run them.
+- `carrier.gd`: `Carrier`, one player for the rules: number, where they stand, bag, hotbar, and the piles they have to step off first. `player_ask.gd`: `PlayerAsk`, one thing a player wants, the same alone, on the host and in a message. `pile_rules.gd`: `PileRules`, picking up and dropping for any carrier.
 - `tool_picture.gd`: `ToolPicture`, the icons of the tools.
 - `bag_panel.tscn`, `bag_panel.gd`: `BagPanel`, the hotbar, the bag with its Drop button, and the short message.
 - `drop_dialog.tscn`, `drop_dialog.gd`: `DropDialog`, asks how many to drop.
 - `item_slot.gd`: `ItemSlot`, draws one slot. `item_picture.gd`: `ItemPicture`, draws an icon and an amount, for slots and piles.
-- `piles.gd`: `Piles`, the items lying in a level: picking up, dropping, and where a pile lands. `pile.gd`: `Pile`, draws one. `pile_start.gd`: `PileStart`, a pile a level begins with.
+- `piles.gd`: `Piles`, the items lying in a level: each pile has a number, lies somewhere and is drawn. It decides nothing. `pile.gd`: `Pile`, draws one. `pile_start.gd`: `PileStart`, a pile a level begins with.
 - `inventory_tuning.gd` / `inventory_tuning.tres`: number of slots, sizes and times. Change numbers here, never in code.
 - `test/test_inventory.tscn`: checks of the rules without nodes. `test/test_bag_panel.tscn`: bag, hotbar and dialog on the full level, with simulated keys, mouse and fingers. `test/test_piles.tscn`: touching, landing, flying, and that nothing is lost. A wrong result prints an error. A phone's own keyboard and the look aren't covered.
 - `test/test_load_bag.tscn`, `test/test_load_piles.tscn`: load tests; `--count` is the number of slots or piles. Run from the folder that holds `edenia/`: `"$GODOT" --path edenia --position -6000,-6000 --disable-vsync --fixed-fps 60 res://inventory/test/test_load_bag.tscn -- --count=16`.
@@ -27,10 +28,10 @@ What the player carries: the bag, the hotbar, and the piles of items lying on th
 - The bag's slots stand in the same columns as the hotbar's, so their number in a row is odd: 11 at 1152 wide, 15 at 1404. The column right of them holds the buttons, for now Drop.
 - Dragged by its handle, the bag stays under the pointer. Let go, it slides on to open or closed; `slide_part` says from where it goes on. Tab and a tap slide it all the way. It counts as open or closed from the start of the slide.
 - Its `Mode`: PLAY takes presses; LOOK only shows, on the touch page and behind the dialog; HIDDEN also closes the bag.
-- `BagPanel` and `DropDialog` only report. `world/level_hud.gd` makes the `Inventory` and the `Hotbar` and connects everything ([world](../world/AGENTS.md)).
+- `BagPanel` and `DropDialog` only report. `SharedMap` makes the `Carrier` with bag and hotbar and takes what they report to the rules; `world/level_hud.gd` connects them ([world](../world/AGENTS.md)).
 - `DropDialog` does take focus, as a menu does. It takes Esc in `_input()`, or its text field would use it up. A press outside closes it when let go, so the same press doesn't reach the bag behind it.
 - The text field reports a change only at the end of the frame, so Drop and Enter read the number from the field itself.
-- A pile is picked up when the player's feet circle meets the box of 32 pixels its icon lies in, at the same height, and not in the air. `Piles` looks only at the squares under the feet, so the number of piles doesn't matter.
+- A pile is picked up when the player's feet circle meets the box of 32 pixels its icon lies in, at the same height, and not in the air. The first one to touch it gets it. `PileRules` looks only at the squares under the feet, so the number of piles doesn't matter.
 - A pile that was dropped onto one under the feet, or fitted only in part, waits until the player has stopped touching it.
 - A dropped pile lands in front of the player's feet circle, `drop_gap` away from it, and nowhere else. If that place isn't free, or its square is full, nothing leaves the bag and `No room here` shows. On a table that means on the table: at its edge there is no room.
 - A square is full at `square_stacks` stacks, all kinds together. Only dropping looks at this; `add()`, `lay()` and `put_broken()` don't, so a block that breaks there adds one more.
@@ -41,7 +42,8 @@ What the player carries: the bag, the hotbar, and the piles of items lying on th
 - A block may be placed on piles, or broken under them: `settle()` keeps them in their place, in front of the block, or puts those that lay on top on the ground. Items under a low block can be picked up from on top of it too.
 - A `Pile` is sorted at its upper edge, so a player who touches it is drawn in front of it. On an object it is sorted just in front of that object, and drawn higher.
 - For a saved map, `Inventory`, `Hotbar` and `Piles` each have `put_back()`. The bag comes before the hotbar, which leaves out an unlocked item the bag doesn't hold. A pile is put back as it lay (`Lies`): on the ground, on a block, or under one; otherwise one under a table would end up on it.
-- A level gets a `Piles` node with its `ground`, `objects`, `sorted` node and first piles, and gives it to its `LevelHud`. Without one, nothing can be dropped. `set_enabled(false)` leaves the piles lying and picks nothing up, as while playing together.
+- `take_over()` of `Inventory` and `Hotbar` becomes like another one and reports only what differs, so the screen redraws little when a bag comes from the host.
+- A level gets a `Piles` node with its `ground`, `objects`, `sorted` node and first piles, and gives it to its `SharedMap`. Without that, nothing can be dropped or picked up.
 
 ## Used by other features
 

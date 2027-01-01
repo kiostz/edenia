@@ -7,7 +7,8 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - `height_rules.gd`: `HeightRules.blocks()` says whether an object stops the player at a feet height; a mark always does. `CLIMBABLE` lists the heights that can be climbed and their physics layers; `CLIMB_LIMIT` (32) is where objects become tall.
 - `some_tiles.tres`, `sprites/some_tiles.png`: the tile set, with every drawing of the sheet, and the sheet.
 - `map_squares.gd`: `MapSquares`, what is on a square of the map, from the tiles and their bases.
-- `level_hud.tscn`, `level_hud.gd`: `LevelHud`, the on-screen controls every level shares: touch controls, the [top bar and menu](../ui/AGENTS.md), the [bag and hotbar](../inventory/AGENTS.md), [chat](../chat/AGENTS.md), [talking with NPCs](../npc/AGENTS.md) and [presses on the map](../building/AGENTS.md). It also connects [playing together](../online/AGENTS.md) with the menu and the bar. It connects them to each other and to the `player`, `npcs`, `piles` and `block_work` the level gives it.
+- `level_hud.tscn`, `level_hud.gd`: `LevelHud`, the on-screen controls every level shares: touch controls, the [top bar and menu](../ui/AGENTS.md), the [bag and hotbar](../inventory/AGENTS.md), [chat](../chat/AGENTS.md), [talking with NPCs](../npc/AGENTS.md) and [presses on the map](../building/AGENTS.md). It also connects [playing together](../online/AGENTS.md) with the menu and the bar. It connects them to each other and to the `player`, `npcs`, `shared_map` and `block_work` the level gives it.
+- `shared_map.gd`: `SharedMap`, a node in the level, below its `BlockWork` and above its `SavedLevel`: the one way to change the map and the bags. `host_share.gd`: `HostShare`, its part while hosting. `visitor_share.gd`: `VisitorShare`, its part while visiting.
 - `saved_level.gd`: `SavedLevel`, a node in the level: hands its map, piles and bag to the [save](../save/AGENTS.md) and puts them back. `loading_cover.gd`: `LoadingCover`, hides the level meanwhile.
 - `touch_controls.gd`: `TouchControls`, on that node of `level_hud.tscn`: sizes and places the joystick and jump button, and lets the player drag them.
 - `touch_mover.gd`: `TouchMover`, follows one finger over the whole screen and reports it.
@@ -20,7 +21,9 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - `test/test_height_rules.tscn`, `test/test_height_rules.gd`: automatic checks of the rules, the jump maths, the tile data and the real player on `testplay_small_map.tscn`. A wrong result prints an error.
 - `test/test_collision_outline.tscn`: the ` key goes through its views on both maps without an error; not the look.
 - `test/test_level_rules.tscn`, `test/test_level_rules.gd`: the same for the full level: every drawing is on the map or in a pile, the piles lie on free squares, what blocks, landing on each low object, drawing order, camera and bubble.
-- `test/test_level_together.tscn`, `test/test_level_together.gd`: the same for what is off while playing together: breaking, picking up, the bag, chat and talking. Each has to work alone first.
+- `test/test_level_together.tscn`, `test/test_level_together.gd`: the same for what works while playing together: breaking, picking up and the bag, but not chat and talking. Each has to work alone first.
+- `test/test_shared_map.tscn`: a host and up to 2 visitors, each a whole level in the same game, with messages that take their time: joining, placing, hitting, picking up, leaving at any moment, and a change while someone is still receiving the map. `test/test_random_play.tscn`: 1,000 random actions by 4 players, and nothing is lost or copied; `-- --seed=<n>` makes another run. `test/made_up_group.gd` holds the levels and the links between them; the real link isn't covered.
+- `test/test_load_together.tscn`: load test of building together; `--count` is everybody on the map, `--squares` 1440 or 5760, `--side` host or visitor: `"$GODOT" --path edenia --position -6000,-6000 --disable-vsync --fixed-fps 60 res://world/test/test_load_together.tscn -- --count=16 --squares=1440 --side=host`.
 - `test/test_saved_level.tscn`, `test/test_saved_level.gd`: the same for saving: all is there again after closing and opening, and nothing is lost or copied. They use files of their own.
 - `test/test_touch_controls.tscn`, `test/test_touch_controls.gd`: the same for the touch controls: places for each view, notch and size, and walking with simulated fingers.
 - `test/test_touch_dragging.tscn`, `test/test_touch_dragging.gd`: the same for moved controls: limits, overlap, the joystick's area, dragging, and what the chat, the hotbar and the bag cover.
@@ -49,10 +52,16 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - A tile larger than one square is placed on the square that touches the ground (the long table: its left one). `texture_origin` moves the drawing there; positive moves it up and left.
 - `LevelHud` is the only one that switches the player's controls: on when neither the cover, the chat field, the menu nor the drop dialog is there; a talk with an NPC counts as typing. The Talk button and the hotbar go with them. It also turns the chat field off behind the menu and the dialog, quits the game, and makes Android's back button work like Esc, one step back at a time: the dialog, the bag, the menu's pages (Quit On Go Back is off in `project.godot`).
 - For a talk, `LevelHud` carries messages from the chat field to `NpcTalk` and its replies to the NPC's bubble and the chat panel. It shows the player's keys anew when the player comes near an NPC, because `testplay_phone.gd` says "phone" only after it is ready.
-- `LevelHud` looks once, when the level loads, whether the player is together with others, and loads the level anew when that changes (`entered`, `left`). Together, the bag, the chat and Talk buttons, building and picking up are off, because nothing but places is sent yet.
+- `LevelHud` looks once, when the level loads, whether the player is together with others, and loads the level anew when that changes (`entered`, `left`). Together, chat and the Talk button are off, because they aren't sent yet.
+- Everything a player wants is a `PlayerAsk` given to `SharedMap.ask()`. Alone and on the host the rules (`BlockRules`, `PileRules`, `Carrier`) decide at once; on a visitor's device the ask goes to the host. There is no second set of rules.
+- `HostShare` has a `Carrier` for each visitor, standing where the last good step brought them. Each tick it does what they asked for, lets them pick up, and sends what changed. Picking up is never asked for.
+- `VisitorShare` shows at once what can be shown: a see-through block, and changes of the own bag. Each answer brings the bag as the host has it, and what isn't answered yet is done again on top, so a wrong one corrects itself.
+- The bags of visitors are in `SharedMap.bags` by name in small letters, and go into the host's save.
+- One newcomer is let in at a time, because each needs the whole map written out.
 - `SavedLevel` puts back 64 squares or piles in a frame. Up to 64 are done before the first picture; with more, the cover is there, takes every press, and the player stands still, or a block put back would push them away. Blocks that are gone are taken away first, because one that was moved by a square needs the room.
 - The player always starts at the level's start place, or at the nearest free square if that is built over. A pile there is left alone until they step off it.
-- Together nothing is read or written, and the level is as it was made. The own map was written when its level closed, and comes back after leaving.
+- A host reads and writes the own map as alone. On a visitor's device `SavedLevel` puts back the host's map under the cover in the same way, and writes nothing; the own map was written when its level closed, and comes back after leaving.
+- The host picks where a newcomer starts, and sends it before the map.
 - A level below a scene in a `test/` folder has no save unless the check sets `path`, so no check touches the player's.
 - While the menu's touch page is open, `LevelHud` shows the joystick, the jump button and the hotbar, which takes no presses there, and hides the top bar and the chat panel. The bar keeps the panel's height meanwhile. The player ignores the jump button there, because the menu keeps the controls off.
 - Otherwise the joystick and jump button hide while typing, and behind the menu and the drop dialog. They hide at the end of the frame, because a joystick hidden in the middle of a touch lets go of the finger holding it.
@@ -95,6 +104,7 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - Default: the jump button keeps 48 pixels to the edges at every size, and 16 to a notch if that is more. The area that starts the joystick shows only on the touch page. Cost if wrong: one number each. (2026-12-29)
 - Objects are tiles with a height ([0002](../docs/adr/0002-map-objects-as-tiles.md)). Cost if wrong: rebuild the map data. (2026-12-29)
 - Default: the hotbar shows on the touch page, so the player sees which place is taken. Cost if wrong: one condition. (2026-12-31)
+- Default: trouble with the save replaces the code in the top bar; the code is still in the menu. Cost if wrong: one condition. (2027-01-02)
 - Android's back button closes the text field, else closes the drop dialog, the bag or the menu, else opens the menu, and never quits. Cost if wrong: one setting. (2026-12-29)
 
 ## Scaling
@@ -111,6 +121,22 @@ Load test on the desktop PC, time per frame, median of two runs each:
 | Memory | 88.5 MB | 91.2 MB |
 
 Map size costs nothing measurable here. Many objects changing in one frame break first, as when a map arrives: spread them over frames once a batch takes too much of the frame-time budget (`.claude/rules/performance.md`). Split the map into pieces before a few hundred thousand squares. Each climbable height uses one of Godot's 32 collision layers, and at most 7 heights fit below 32. Phones: NOT MEASURED.
+
+Building together, load test on a Mac with Apple M5, without the network. Everybody but the own player walks, hits twice a second on average, places and drops. Low-end run: the Mac flags in `AGENTS.md`, with the added delay of 20 ms taken off.
+
+| | 16 players, 1,440 squares | 64 players, 5,760 squares |
+|---|---|---|
+| Host, median and 95% of frames | 1.1 to 1.7 ms, 3.5 ms | 2.2 to 4.0 ms, 5.9 ms |
+| Visitor, the same | 1.1 to 1.7 ms, 3.5 ms | 1.9 to 4.0 ms, 6.7 ms |
+| Host, slowest frame while all join | 17.5 to 18.6 ms | 17.8 to 23.1 ms |
+| Visitor, receiving the map | 0.5 s, slowest frame 17.2 ms | 1.8 s, slowest frame 21.3 ms |
+| Map for one newcomer | 24 KB | 93 KB |
+| Host sends for map and bags | 16 KB a second | 190 KB a second |
+| Low-end, host | 6.1 ms, 9.8 ms | 6.6 ms, 14.1 ms |
+| Low-end, visitor | 5.5 ms, 8.9 ms | 7.4 ms, 14.7 ms |
+| Low-end, slowest frame while joining, host and visitor | 11.7 and 27.3 ms | 17.1 and 56.8 ms |
+
+Memory: 101 to 108 MB. The host's slowest frame isn't the joining, which stays under 5 ms at 16 players: it came at another moment in each run. A visitor's slowest frame is under the cover. The host's upload breaks first: each change goes to every visitor. Above 32 players, send only what is near. Phones, two networks, and the time the graphics card takes: NOT MEASURED.
 
 Dropping an item asks `MapSquares` only about the squares around the player, whatever the size of the map.
 

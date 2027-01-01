@@ -25,6 +25,9 @@ The save of a map: what is in it, its file, and when it is written. The level ha
 - An unknown item leaves its slot, place or pile out. A square with an unknown block is empty.
 - A new version of the format raises `SaveFile.VERSION` and needs a step that reads the older one.
 
+- A host's save goes on as alone, with the bags of visitors: of those who are here as they are now, and of the others as they left. When one leaves it is written at once. A visitor's device writes nothing.
+- A newcomer gets the same squares and piles as the file holds (`SaveData.to_plain()`), without the bags ([online](../online/AGENTS.md)).
+
 ## Used by other features
 
 - `SavedLevel` of [world](../world/AGENTS.md) collects everything and puts it back.

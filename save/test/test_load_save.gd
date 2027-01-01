@@ -177,7 +177,7 @@ func _report() -> void:
 		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
 	])
 	if PHASES[_phase] == "loading":
-		print("load: squares=%d piles=%d" % [_saved.block_work.changed_squares().size(), _saved.piles.all().size()])
+		print("load: squares=%d piles=%d" % [_saved.shared_map.block_rules.changed_squares().size(), _saved.piles.all().size()])
 	if not _begins.is_empty():
 		_begins.sort()
 		_writes.sort()

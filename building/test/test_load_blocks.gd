@@ -33,6 +33,7 @@ var _blocks: Array[BlockKind] = []
 @onready var _objects: TileMapLayer = $TestplayFullLevel/Sorted/Objects
 @onready var _player: Player = $TestplayFullLevel/Sorted/Player
 @onready var _work: BlockWork = $TestplayFullLevel/BlockWork
+@onready var _rules: BlockRules = ($TestplayFullLevel/SharedMap as SharedMap).block_rules
 @onready var _hud: LevelHud = $TestplayFullLevel/LevelHud
 
 
@@ -106,11 +107,10 @@ func _change_things() -> void:
 			for index: int in 32:
 				@warning_ignore("integer_division")
 				var cell: Vector2i = START + Vector2i(index % 8 - 4, 2 + index / 8)
-				_work._hits.forget(cell)
-				_work._hits.hit(cell, 4)
+				_rules._hits.forget(cell)
+				_rules._hits.hit(cell, 4)
 				if posmod(_frame + index, 20) == 0 or not _work._cracks.has(cell):
-					_work._show_cracks(cell, _work.block_at(cell))
-			_work.set_physics_process(true)
+					_rules.damage_changed.emit(cell)
 		"1 changing":
 			_change_next(1)
 		"64 changing":
@@ -136,9 +136,9 @@ func _change_next(count: int) -> void:
 
 ## Puts the next kind of block there, as placing does.
 func _change(cell: Vector2i) -> void:
-	var now: BlockKind = _work.block_at(cell)
+	var now: BlockKind = _rules.block_at(cell)
 	var next: int = (_blocks.find(now) + 1) % _blocks.size() if now != null else cell.x % _blocks.size()
-	_work._put(_blocks[next].tile, cell)
+	_rules.put(_blocks[next], cell)
 
 
 func _report() -> void:

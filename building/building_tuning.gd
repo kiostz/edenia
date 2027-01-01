@@ -20,3 +20,11 @@ extends Resource
 @export var punch_pitch: float = 0.06
 ## How solid the picture under the mouse is, from 0 to 1.
 @export var preview_alpha: float = 0.5
+
+@export_group("Other players")
+## Early hits of one player that the host keeps until they are due.
+@export var kept_hits: int = 2
+## In game pixels: from there on their punches are silent.
+@export var far_punch_reach: float = 1500.0
+## How many of their punches can be heard at once.
+@export var far_punches: int = 8

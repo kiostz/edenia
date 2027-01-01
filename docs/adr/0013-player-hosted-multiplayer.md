@@ -59,6 +59,7 @@ The user ruled all of this on 2026-12-31, for the best speed and without rent.
 | Frame time | desktop 1.3 ms with 16 players and 1.5 ms with 64, against 0.8 ms alone (budget 16.6 ms); phone NOT MEASURED (budget 33.3 ms) | measured 2027-01-02, without the network | `online/test/test_load_players.tscn` |
 | Memory | 99 MB with 16 players, 102 MB with 64 (budget 1.5 GB); phone NOT MEASURED | measured 2027-01-02, desktop | same load test |
 | Host's upload | 0.7 Mbit/s with 16 players | measured 2027-01-02, 16 copies on one Mac | the system's counter, `nettop` |
+| Building together | 1.1 to 1.7 ms for the host with 16 players and 2.2 to 4.0 ms with 64; 16 and 190 KB a second more to send | measured 2027-01-02, without the network | `world/test/test_load_together.tscn` |
 | Build size | NOT MEASURED (budget: none). The add-on's download is 37 MB for all platforms together | measured, download only | release page |
 
 ## Rules it adds

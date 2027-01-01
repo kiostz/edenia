@@ -4,8 +4,9 @@ Breaking and placing the 8 blocks on the map, by pressing a square with the mous
 
 ## Files
 
-- `block_hits.gd`: `BlockHits`, how damaged each block is, when it heals, and when the next hit may come. No nodes, input or drawing, so a server can run it.
-- `block_work.gd`: `BlockWork`, a node in the level: reach, what a press does, what can be placed, and changing the map.
+- `block_rules.gd`: `BlockRules`, the one who changes the map: reach, what can be placed, hits, breaking. The same alone, on the host and for every visitor. `block_hits.gd`: `BlockHits`, how damaged each block is and when it heals. `hit_clock.gd`: `HitClock`, when one player's next hit may come. No input or drawing in these three.
+- `block_work.gd`: `BlockWork`, a node in the level: what a press asks for, and what is seen and heard of blocks. It decides nothing.
+- `far_punches.gd`: `FarPunches`, the punches of other players, quieter with distance.
 - `map_press.gd`: `MapPress`, on `level_hud.tscn`: follows one pointer on the map.
 - `block_cracks.gd`: `BlockCracks`, draws the cracks of one block. `block_preview.gd`: `BlockPreview`, the see-through block under the mouse. `block_smoke.gd`: `BlockSmoke`, the puffs of one hit.
 - `punch_sound.gd`: `PunchSound`, with `punch_hit.wav` and `punch_nothing.wav`, recorded by the team.
@@ -22,22 +23,26 @@ Breaking and placing the 8 blocks on the map, by pressing a square with the mous
 - With the wrench selected, a press on the map does nothing.
 - A punch may meet nothing: it then takes its time and makes its sound all the same. Anything in reach sounds like a hit, also what can't be broken; only a block gets damage and smoke.
 - Hits come 4 times a second, however fast the player taps. A tap that comes too early is remembered once.
-- Damage is kept per square and is gone 8 seconds after the last hit.
+- Damage is kept per square and is gone 8 seconds after the last hit, whoever hit.
+- `BlockWork` reports `asked`, and [`SharedMap`](../world/AGENTS.md) takes it to the rules, here or on the host. Punch, sound and smoke come at once; cracks and the broken block come from the signals of `BlockRules`.
+- A hit that reaches the host too early waits, at most `kept_hits`, so uneven delay swallows none and nobody hits faster.
+- On a visitor's device a placed block shows see-through until `end_promise()`, and counts as used meanwhile. It can be walked through.
+- The smoke of others shows on every screen; their sound is silent from `far_punch_reach` pixels from the middle of the screen.
 - `place()` takes the block from the bag before it changes the map, and `break_block()` clears the square before it lays the item. So nothing is lost or copied.
-- A block stands only on ground without an object, the player's feet circle or an NPC. Flat drawings count as ground. Items may lie there: `Piles.settle()` keeps them in front of the block.
+- A block stands only on ground without an object, anyone's feet circle or an NPC. Flat drawings count as ground. Items may lie there: `Piles.settle()` keeps them in front of the block.
 - An open chest is another tile of the same block (`BlockKind.also_tiles`). It is placed closed.
 - `LevelHud` connects `MapPress` to `BlockWork` and says which presses are for the map. Controls come first by themselves. The joystick and the jump button let a finger's press through, so `TouchControls.takes()` is asked; an NPC would get its press only after the map, so `Npc.is_at()` is asked.
 - The joystick's `mouse_filter` is Pass: with Stop its invisible area also takes the clicks of a mouse.
 - The preview shows only once a real mouse moved, never for a finger. What it finds is kept until the square, the block or the map changes.
 - The cracks are pixels of the block's own picture, made once per tile and amount of damage.
 - Smoke comes with every hit, more when the block breaks. Used `BlockSmoke` nodes wait out of the tree for the next hit.
-- `BlockWork` remembers the tile each square had before its first change, so `changed_squares()` gives only what differs from the map as it was made. `take_away()` and `put_back()` are for a saved map: they ask no reach, bag or NPC, and make no item.
+- `BlockRules` remembers the tile each square had before its first change, so `changed_squares()` gives only what differs from the map as it was made. `take_away()` and `put_back()` are for a saved map: they ask no reach, bag or NPC, and make no item.
 - A changed tile is in the map data at once; what blocks the player follows at the end of the frame.
-- A level gets a `BlockWork` node with its layers, its `sorted` node and its `Piles`, and gives it to its `LevelHud`. Without one, a press on the map does nothing.
+- A level gets a `BlockWork` node with its layers, its `sorted` node and its `Piles`, and gives it to its `SharedMap` and its `LevelHud`. Without one, a press on the map does nothing.
 
 ## Used by other features
 
-- `world/level_hud.tscn` holds the `MapPress`; `world/testplay_full_level.tscn` has the `BlockWork`. `SavedLevel` there saves what it changed.
+- `world/level_hud.tscn` holds the `MapPress`; `world/testplay_full_level.tscn` has the `BlockWork`. `SharedMap` there makes the `BlockRules`, and `SavedLevel` saves what they changed.
 - Uses the blocks of [items](../items/AGENTS.md), the bag, hotbar and piles of [inventory](../inventory/AGENTS.md), `MapSquares` of [world](../world/AGENTS.md), and the feet of [player](../player/AGENTS.md).
 
 ## Decisions
@@ -55,6 +60,8 @@ Breaking and placing the 8 blocks on the map, by pressing a square with the mous
 - Default: flat drawings count as ground, or paths and flower fields could never be built on. Cost if wrong: one condition. (2026-12-31)
 - Default: a see-through block shows under the mouse, not under a finger, which covers its square. Cost if wrong: one class. (2026-12-31)
 - Default: cracks and preview are drawn in code until there is art. Cost if wrong: two classes. (2026-12-31)
+- Others' punches get quieter with distance until they are silent, as in Terraria, so you hear that someone builds nearby, and not the whole map. Cost if wrong: one number. (2027-01-02)
+- Default: silent at 1,500 pixels, 1.3 screen widths, the same on every screen size; at most 8 at once. Cost if wrong: one number each. (2027-01-02)
 
 ## Scaling
 

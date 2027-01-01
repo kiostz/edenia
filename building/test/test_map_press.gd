@@ -19,6 +19,7 @@ var _crate: BlockKind = LIST.find(&"crate") as BlockKind
 @onready var _npc: Npc = $TestplayFullLevel/Sorted/Kiostz
 @onready var _objects: TileMapLayer = $TestplayFullLevel/Sorted/Objects
 @onready var _work: BlockWork = $TestplayFullLevel/BlockWork
+@onready var _rules: BlockRules = ($TestplayFullLevel/SharedMap as SharedMap).block_rules
 @onready var _hud: LevelHud = $TestplayFullLevel/LevelHud
 @onready var _map_press: MapPress = $TestplayFullLevel/LevelHud/MapPress
 @onready var _bag: BagPanel = $TestplayFullLevel/LevelHud/BagPanel
@@ -88,14 +89,13 @@ func _has(square: Vector2i) -> bool:
 
 
 func _put(square: Vector2i) -> void:
-	_work._put(_crate.tile, square)
+	_rules.put(_crate, square)
 
 
 func _erase(square: Vector2i) -> void:
 	_objects.erase_cell(square)
-	_work._hits.forget(square)
-	_work._remove_cracks(square)
-	_work._hits._wait = 0.0
+	_rules.take_over_damage(square, 0)
+	_work._clock._wait = 0.0
 	await _ticks(2)
 
 
@@ -183,7 +183,7 @@ func _check_controls() -> void:
 			await _ticks(2)
 	_hud._chat_field.set_enabled(true)
 	var square: Vector2i = FREE + Vector2i(2, -1)
-	_hud._hotbar._select(_crate)
+	_hud._hotbar.select(_crate)
 	await _tap(0, _seen(square))
 	_expect(_has(square), "above the open bag nothing is placed")
 	_bag.set_open(false)
@@ -215,7 +215,7 @@ func _check_two_fingers() -> void:
 	_point(1, _seen(square), false)
 	_point(1, _seen(square), true)
 	await _ticks(2)
-	_expect(_work._hits.damage(square) == 1, "the second finger doesn't hit")
+	_expect(_rules.damage(square) == 1, "the second finger doesn't hit")
 	_point(1, _seen(square), false)
 	_expect(_player.velocity.x > 0.0, "the player stopped walking")
 	_point(0, start, false)
@@ -245,7 +245,7 @@ func _check_dragging() -> void:
 		await _ticks(3)
 		_drag(pointer, _seen(next))
 		await _ticks(80)
-		_expect(_work._hits.damage(first) == 1 and not _has(next), "pointer %d: moved, it doesn't break the next block" % pointer)
+		_expect(_rules.damage(first) == 1 and not _has(next), "pointer %d: moved, it doesn't break the next block" % pointer)
 		_point(pointer, _seen(next), false)
 		await _erase(first)
 	_put(first)
@@ -255,7 +255,7 @@ func _check_dragging() -> void:
 	await _ticks(3)
 	await _stand(FREE + Vector2i.RIGHT)
 	await _ticks(25)
-	_expect(_work._hits.damage(next) >= 1, "the block that came under a still finger isn't hit")
+	_expect(_rules.damage(next) >= 1, "the block that came under a still finger isn't hit")
 	_point(0, still, false)
 	await _stand(FREE)
 	await _erase(first)
@@ -274,10 +274,10 @@ func _check_interrupted() -> void:
 		_put(square)
 		_point(0, _seen(square), true)
 		await _ticks(2)
-		_expect(_work._hits.damage(square) == 1, "%s: no hit before" % way)
+		_expect(_rules.damage(square) == 1, "%s: no hit before" % way)
 		ways[way].call()
 		await _ticks(25)
-		_expect(_work._hits.damage(square) == 1, "%s: %d hits" % [way, _work._hits.damage(square)])
+		_expect(_rules.damage(square) == 1, "%s: %d hits" % [way, _rules.damage(square)])
 		_point(0, _seen(square), false)
 		if way in ["menu", "typing"]:
 			var other: Vector2i = FREE + Vector2i(2, 1)
@@ -314,16 +314,16 @@ func _move_mouse(at: Vector2) -> void:
 
 
 func _check_preview() -> void:
-	_hud._hotbar._select(_crate)
+	_hud._hotbar.select(_crate)
 	_move_mouse(_seen(FREE + Vector2i(2, -1)))
 	_expect(_work._has_mouse and _work.is_processing(), "the mouse shows no preview")
 	_hud._chat_field.toggle()
 	_expect(not _work.is_processing() and not _work._preview.visible, "a preview while typing")
 	_hud._chat_field.toggle()
 	_expect(_work.is_processing(), "no preview after typing")
-	_hud._hotbar._select(LIST.find(&"potion"))
+	_hud._hotbar.select(LIST.find(&"potion"))
 	_expect(not _work.is_processing(), "a preview of a potion")
-	_hud._hotbar._select(_crate)
+	_hud._hotbar.select(_crate)
 	await _tap(0, _seen(FREE + Vector2i(2, -1)))
 	_expect(not _work.is_processing() and not _work._preview.visible, "a preview after a finger")
 	await _erase(FREE + Vector2i(2, -1))

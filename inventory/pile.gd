@@ -6,6 +6,8 @@ extends Node2D
 ## How far the amount sticks out of the icon.
 const AMOUNT_OUT: float = 8.0
 
+## Its name among the piles of a level, the same on every device.
+var number: int = 0
 var item: ItemKind
 var amount: int = 0
 ## The square that the middle of `box` is on.
@@ -16,8 +18,6 @@ var height: float = 0.0
 var height_over: float = 0.0
 ## The icon's box on the ground, in the level. Touching it picks the pile up.
 var box: Rect2 = Rect2()
-## Left alone until the player has stopped touching it.
-var is_waiting: bool = false
 ## Another pile lies on it: two numbers in one spot can't be read.
 var is_covered: bool = false
 

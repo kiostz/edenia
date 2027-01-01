@@ -15,20 +15,20 @@ How the whole game fits together. How one feature works is on its own page, `<fe
 | Shared | `save/` | the map's save file; the level hands it what it needs | `items/`, engine |
 | Features | `player/`, `inventory/`, `building/`, `npc/`, `chat/`, `ui/` | one feature's scenes, scripts, `Resource` files and tests | shared, engine, and the features its page names |
 | Level | `world/` | the map and its rules (`HeightRules`, `MapSquares`), the test levels, and `LevelHud`, which connects the features on screen | all above |
-| Features | `online/` | the connection, the messages, other players, and the Worker | shared, engine, `player/` and `HeightRules` |
+| Features | `online/` | the connection, the messages, other players, and the Worker | shared, engine, `player/`, `inventory/` and `HeightRules` |
 
 `MapSquares` and `HeightRules` are in `world/` and used by `building/`, `inventory/` and `player/`. They hold rules without nodes of their own, so this makes no circle between scenes.
 
 ## Data ownership
 
-Each piece of game state has one owner; others read it through the owner's signals or methods. While playing together, every owner marked "host" is the one on the host's PC; for the map, piles and bags that is *planned*, and changing them is off until then. The other devices hold a copy to show ([0013](adr/0013-player-hosted-multiplayer.md)).
+Each piece of game state has one owner; others read it through the owner's signals or methods. While playing together, every owner marked "host" is the one on the host's PC; that includes the map, the piles and every bag. The other devices hold a copy to show ([0013](adr/0013-player-hosted-multiplayer.md)).
 
 | Data | Owner (feature / node) | Decided by | Saved? | Read by |
 |---|---|---|---|---|
-| Ground and objects | `world/`, the level's `Ground` and `Objects` layers, changed by `BlockWork` | host | differences only | player, building, inventory |
+| Ground and objects | `world/`, the level's `Ground` and `Objects` layers, changed by `BlockRules` | host | differences only | player, building, inventory |
 | Damage to blocks | `building/`, `BlockHits` | host | no | building |
 | Items on the ground | `inventory/`, `Piles` | host | yes | building, level |
-| Bag, hotbar and locks | `inventory/`, `Inventory` and `Hotbar`, one pair per player | host | yes | bag panel, building |
+| Bag, hotbar and locks | `inventory/`, `Inventory` and `Hotbar` in a `Carrier`, one per player | host | yes | bag panel, building |
 | Place and height of a player | `player/`, `Player` with `JumpMotion` | that player's device, checked by the host | no | camera, piles, building, NPCs |
 | Which items exist | `items/`, `ItemCatalog` | the game's files | no | inventory, building, save |
 | Chat messages | `chat/`, `ChatPanel` | *planned:* host passes them on | no | none |
@@ -51,21 +51,24 @@ Cross-feature signals:
 - `NpcTalk.reply_changed`, `reply_finished`: npc → `LevelHud`, then bubble and panel
 - `Npc.player_came`, `player_left`, `tapped`: npc → `LevelHud`, `TalkButton`
 - `Inventory.slot_changed`, `total_changed`: inventory → `BagPanel`, `Hotbar`
-- `BagPanel.drop_pressed`, `DropDialog.chosen`: inventory → `LevelHud`, `Piles`
+- `BagPanel.drop_pressed`, `DropDialog.chosen`: inventory → `LevelHud`, then `SharedMap`
 - `MapPress.pressed`, `held`, `released`: building → `LevelHud`, `BlockWork`
-- `BlockWork.map_changed`, `Piles.changed`, `Hotbar.changed`: building and inventory → `SavedLevel`
+- `BlockWork.asked`, `BagPanel.asked`: building and inventory → `SharedMap`
+- `BlockRules.square_changed`, `block_hit`, `damage_changed`: building → `BlockWork`, `SharedMap`
+- `Piles.changed`, `Inventory.slot_changed`, `Hotbar.changed`: inventory → `SharedMap`
+- `SharedMap.changed`, `guest_left`, `map_came`: world → `SavedLevel`; `told` → `LevelHud`
 - `SavedLevel.loaded`, `trouble_changed`: world → `LevelHud`
 - `TopBar.menu_pressed`, `chat_pressed`, `moved`: ui → `LevelHud`
 - `PlayTogetherPage.host_chosen`, `join_chosen`, `leave_chosen`: ui → `LevelHud`, then `Session`
 - `Session.entered`, `left`, `failed`, `players_changed`: online → `LevelHud`, `OtherPlayers`
 
-*Planned*, for a change to the map or a bag, alone or together:
+A change to the map or a bag, alone or together:
 
 ```
-press -> request -> host's rules -> result -> owner changes -> screen, save
+press -> PlayerAsk -> SharedMap -> host's rules -> owner changes -> screen, save, visitors
 ```
 
-Alone, this device is the host, and the request is a plain call.
+Alone, this device is the host, and the ask is a plain call. From a visitor it goes through `Changes` of `online/`, and the answer comes back the same way.
 
 ## Required ADRs
 
@@ -89,7 +92,7 @@ Linked, not copied: the table in `.claude/rules/performance.md`. Systems expecte
 
 - The AI model: about 1 GB, the largest part of the memory budget. Measured on the PC only.
 - Many map squares changed in one frame. Measured in `building/test/test_load_blocks.tscn`; a loaded or received map is spread over frames.
-- 16 players on one map: little frame time; the host's upload grows with the square of the players. Measured in `online/test/test_load_players.tscn` at 16 and 64.
+- 16 players on one map: little frame time; the host's upload grows with the square of the players. Measured in `online/test/test_load_players.tscn` and, with building, `world/test/test_load_together.tscn` at 16 and 64.
 
 ## Open questions
 

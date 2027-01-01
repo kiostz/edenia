@@ -16,8 +16,9 @@ const NEWS_TIME: float = 6.0
 @export var player: Player
 ## Everyone in the level who can be talked to.
 @export var npcs: Array[Npc] = []
-## The items lying in the level. Without it nothing can be picked up or dropped.
-@export var piles: Piles
+## The level's map and bags. Without it nothing can be picked up, dropped or built, and the
+## bag is empty.
+@export var shared_map: SharedMap
 ## Breaking and placing on the level's map. Without it a press on the map does nothing.
 @export var block_work: BlockWork
 ## Keeps the map and the bag. Without it every start is a new one.
@@ -30,10 +31,12 @@ var _is_touch_page_open: bool = false
 var _covered: float = 0.0
 ## Who the player talks with, or null.
 var _talking_to: Npc
+## Who this device's player is for the rules, with the bag and the hotbar.
+var _own: Carrier
 var _inventory: Inventory
 var _hotbar: Hotbar
-## Playing together when this level was loaded; it is loaded anew when that changes. Only
-## walking works then: nothing else is sent to the others yet.
+## Playing together when this level was loaded; it is loaded anew when that changes. Chat and
+## talking are off then: they aren't sent to the others yet.
 var _is_together: bool = false
 ## The last try was to join, so it can be tried again.
 var _was_joining: bool = false
@@ -164,7 +167,7 @@ func _update_controls() -> void:
 	player.set_controls_enabled(is_free)
 	_talk_button.set_enabled(is_free and not _is_together)
 	if block_work != null:
-		block_work.set_enabled(is_free and not _is_together)
+		block_work.set_enabled(is_free)
 	if not is_free:
 		_map_press.cancel()
 	_update_bag()
@@ -189,23 +192,24 @@ func _update_touch_controls() -> void:
 
 
 func _connect_bag() -> void:
-	_inventory = Inventory.new(_bag.tuning.bag_slots)
-	_hotbar = Hotbar.new(_inventory)
+	_own = Carrier.new(_session.own_id(), _bag.tuning.bag_slots) if shared_map == null else shared_map.own
+	_inventory = _own.inventory
+	_hotbar = _own.hotbar
 	_bag.area_changed.connect(_on_bag_area_changed)
 	_bag.drop_pressed.connect(_on_drop_pressed)
 	_drop_dialog.opened_changed.connect(_on_drop_dialog_opened_changed)
 	_drop_dialog.chosen.connect(_on_drop_chosen)
 	_bag.setup(_inventory, _hotbar)
-	if piles != null:
-		piles.watch(player, _inventory)
-		piles.did_not_fit.connect(_bag.tell.bind("Bag is full"))
+	if shared_map == null:
+		_bag.asked.connect(_own.do)
+	else:
+		_bag.asked.connect(shared_map.ask)
+		shared_map.told.connect(_on_told)
 
 
 ## The hotbar also shows on the touch page, so the player sees which place is taken.
 func _update_bag() -> void:
-	if _is_together:
-		_bag.set_mode(BagPanel.Mode.HIDDEN)
-	elif _is_free():
+	if _is_free():
 		_bag.set_mode(BagPanel.Mode.PLAY)
 	elif _is_touch_page_open or _drop_dialog.visible:
 		_bag.set_mode(BagPanel.Mode.LOOK)
@@ -218,14 +222,17 @@ func _on_bag_area_changed() -> void:
 	_touch_controls.keep_free(_bag.closed_bar())
 
 
+func _on_told(line: Carrier.Line) -> void:
+	_bag.tell(Carrier.text_of(line))
+
+
 func _on_drop_pressed(item: ItemKind) -> void:
-	if piles != null:
+	if shared_map != null:
 		_drop_dialog.open(item, _inventory.total(item), not _menu.is_phone())
 
 
 func _on_drop_chosen(item: ItemKind, amount: int) -> void:
-	if not piles.drop(item, amount):
-		_bag.tell("No room here")
+	shared_map.ask(PlayerAsk.drop(item, amount))
 
 
 # Pressing on the map
@@ -235,8 +242,7 @@ func _connect_map() -> void:
 	_map_press.is_for_map = _is_for_map
 	if block_work == null:
 		return
-	block_work.watch(player, _inventory, _hotbar)
-	block_work.refused.connect(_bag.tell.bind("No room here"))
+	block_work.refused.connect(_on_told.bind(Carrier.Line.NO_ROOM))
 	_map_press.pressed.connect(_on_map_pressed)
 	_map_press.held.connect(_on_map_held)
 	_map_press.released.connect(block_work.release)
@@ -246,7 +252,7 @@ func _connect_map() -> void:
 ## The joystick and the jump button let presses go on to the map, and an NPC gets them only
 ## after it.
 func _is_for_map(at: Vector2, is_finger: bool) -> bool:
-	if block_work == null or _is_together or not _is_free() or (is_finger and _touch_controls.takes(at)):
+	if block_work == null or not _is_free() or (is_finger and _touch_controls.takes(at)):
 		return false
 	var point: Vector2 = _in_level(at)
 	for npc: Npc in npcs:
@@ -276,7 +282,7 @@ func _connect_save() -> void:
 		return
 	saved_level.trouble_changed.connect(_on_save_trouble_changed)
 	saved_level.loaded.connect(_on_level_loaded)
-	saved_level.watch(_inventory, _hotbar, npcs)
+	saved_level.watch(npcs)
 	if saved_level.is_loading():
 		_cover.show()
 		_update_controls()
@@ -403,8 +409,6 @@ func _connect_session() -> void:
 	_show_session()
 	if _is_together:
 		_top_bar.show_chat_button(false)
-		if piles != null:
-			piles.set_enabled(false)
 		_update_chat_field()
 		_update_controls()
 	if _session.is_host():
@@ -443,9 +447,9 @@ func _show_session() -> void:
 			page.show_together(_session.code(), names, _session.is_host())
 
 
-## Together the code and the number of players, otherwise what is wrong with the save.
+## What is wrong with the save, or else the code and the number of players.
 func _show_note() -> void:
-	if _session.is_together():
+	if _session.is_together() and _save_line.is_empty():
 		_top_bar.set_note("%s, %d of %d" % [
 			_session.code(), _session.players().size(), GameSession.TUNING.most_players,
 		])

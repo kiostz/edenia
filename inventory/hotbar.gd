@@ -55,27 +55,44 @@ func has_tool(which: Tool) -> bool:
 	return _selected == null and _tool == which
 
 
-## Selects the tool, or changes to the other one if it was selected.
-func toggle_tool() -> void:
+## The tool that a press on its place asks for: the one shown, or the other one if it is
+## selected already.
+func next_tool() -> Tool:
 	if _selected != null:
-		_select(null)
-		return
-	_tool = Tool.WRENCH if _tool == Tool.PUNCH else Tool.PUNCH
-	selected_changed.emit()
+		return _tool
+	return Tool.WRENCH if _tool == Tool.PUNCH else Tool.PUNCH
+
+
+## Selects the tool `which`.
+func hold(which: Tool) -> void:
+	if _selected != null or _tool != which:
+		_selected = null
+		_tool = which
+		selected_changed.emit()
+
+
+func has(item: ItemKind) -> bool:
+	return item != null and item in _items
+
+
+## False if every place is locked and `item` isn't in one.
+func can_enter(item: ItemKind) -> bool:
+	return item in _items or null in _items or _oldest() != NOWHERE
 
 
 ## Selects `item` and puts it in the bar, unless it is there. When the bar is full, the
 ## oldest unlocked item leaves. False if every place is locked.
 func choose(item: ItemKind) -> bool:
 	var has_room: bool = item in _items or _enter(item)
-	_select(item)
+	select(item)
 	return has_room
 
 
-## Selects the item in `place`, or the tool if it was selected.
-func toggle(place: int) -> void:
-	if _items[place] != null:
-		_select(null if _selected == _items[place] else _items[place])
+## Selects `item` without putting it in the bar. Null for the tool.
+func select(item: ItemKind) -> void:
+	if item != _selected:
+		_selected = item
+		selected_changed.emit()
 
 
 ## False for a free place, which can't be locked.
@@ -92,16 +109,17 @@ func toggle_lock(place: int) -> bool:
 ## Selects the tool if the selected item isn't in the bar.
 func forget_missing() -> void:
 	if not _selected in _items:
-		_select(null)
+		select(null)
 
 
-## The places in the order their items entered: 0 for the oldest.
+## The places in the order their items entered: 0 for the oldest, and for a free place.
 func order() -> PackedInt32Array:
 	var order_now: PackedInt32Array = PackedInt32Array()
 	for place: int in PLACES:
 		var older: int = 0
 		for other: int in PLACES:
-			older += 1 if _entered[other] < _entered[place] else 0
+			if _items[place] != null and _items[other] != null and _entered[other] < _entered[place]:
+				older += 1
 		order_now.append(older)
 	return order_now
 
@@ -133,6 +151,20 @@ func put_back(
 	selected_changed.emit()
 
 
+## Becomes like `other`, once the bag is. Reports only what differs.
+func take_over(other: Hotbar) -> void:
+	_entries = other._entries
+	if _items != other._items or _locked != other._locked or _entered != other._entered:
+		_items.assign(other._items)
+		_locked.assign(other._locked)
+		_entered = other._entered.duplicate()
+		changed.emit()
+	if _selected != other._selected or _tool != other._tool:
+		_selected = other._selected
+		_tool = other._tool
+		selected_changed.emit()
+
+
 func _enter(item: ItemKind) -> bool:
 	var place: int = _items.find(null)
 	if place == NOWHERE:
@@ -162,14 +194,8 @@ func _oldest() -> int:
 
 func _leave(place: int) -> void:
 	if _selected == _items[place]:
-		_select(null)
+		select(null)
 	_items[place] = null
-
-
-func _select(item: ItemKind) -> void:
-	if item != _selected:
-		_selected = item
-		selected_changed.emit()
 
 
 func _on_total_changed(item: ItemKind) -> void:
@@ -177,7 +203,7 @@ func _on_total_changed(item: ItemKind) -> void:
 	if _inventory.total(item) == 0:
 		if place == NOWHERE:
 			if _selected == item:
-				_select(null)
+				select(null)
 		elif not _locked[place]:
 			_leave(place)
 	if place != NOWHERE:

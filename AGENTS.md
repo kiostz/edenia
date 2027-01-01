@@ -15,7 +15,7 @@ For everyone working on edenia, people and AI tools alike. Keep this file short;
 - The whole game on one page (layers, who owns which data, missing decisions): `docs/architecture.md`; a new feature or ADR updates it in the same change.
 - Hard to undo, so decided in an ADR (`docs/adr/`) before building: save format, scene and autoload structure, renderer, physics engine, input map.
 - Gameplay formulas and state machines get boundary tests.
-- Low-end run on a Mac for every slice: `--rendering-method gl_compatibility` (what phones run), `--frame-delay <ms>`, `--single-threaded-scene`, a phone-sized `--resolution`, `--max-fps`. A run on a real phone (heat included) closes each milestone.
+- Low-end run on a Mac for every slice: `--rendering-method gl_compatibility` (what phones run), `--frame-delay <ms>`, `--single-threaded-scene`, a phone-sized `--resolution`, `--max-fps`; without `--fixed-fps`, which cancels the delay. A run on a real phone (heat included) closes each milestone.
 
 ## Folder layout
 

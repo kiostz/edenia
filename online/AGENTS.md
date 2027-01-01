@@ -17,8 +17,8 @@ Playing together: a friend joins with a code, and both walk on one map. A player
 
 ## How it works
 
-- Try it on one computer: start the Worker (`npm run dev` in `online/worker`), then the game twice with `-- --introducer=ws://127.0.0.1:8787`. `--no-direct-link` shows what happens when a router is in the way. Both work in debug builds only.
-- While `introducer` in `online_tuning.tres` is empty, hosting and joining say that the code service can't be reached.
+- The introducer runs at Cloudflare; its address is `introducer` in `online_tuning.tres`, no secret. A game with an older address can't host or join once that address is gone. While it is empty, hosting and joining say that the code service can't be reached.
+- Try it on one computer: start the game twice. To try a changed Worker, start it (`npm run dev` in `online/worker`), and the game with `-- --introducer=ws://127.0.0.1:8787`. `--no-direct-link` shows what happens when a router is in the way. Both work in debug builds only.
 - Joining: the Worker finds the host of a code and passes on what both need for a direct link. The visitor then says version and name over that link, and the host answers with "come in" or a reason. Only then does the visitor's level load anew.
 - `Session` reports `entered` and `left`; the level loads itself anew for both ([0014](../docs/adr/0014-session-autoload.md)). `take_notice()` gives the new level the reason it ended.
 - A visitor's place is 10 bytes, all places together 2 and 12 more for each player, 20 times a second, also when standing still. Lost ones aren't sent again.

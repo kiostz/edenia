@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1")
+introducer = "wss://edenia-introducer.pempathfinder.workers.dev"

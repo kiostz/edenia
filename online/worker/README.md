@@ -15,6 +15,10 @@ JSON over a WebSocket. `/host` opens a code (`/host?again=K7PM2X` asks for the s
 | `name`, `offer`, `answer`, `ice`, `failed` with `data` | the other side | passed on unread; the host adds the visitor's `id` |
 | `end`, `reason` | both | `no_map`, `host_left`, `too_many`, `busy`, `bad_message` or `time_up`; then it closes, with the same reason |
 
+## Online
+
+`npm run deploy` puts this version online, after `npx wrangler login` in the owner's Cloudflare account. For the first minutes at a new address some connections fail. `npx wrangler delete` takes it offline, and nobody can host or join then.
+
 ## Run it on this computer
 
 Needs Node 22.19 or newer, and no account.

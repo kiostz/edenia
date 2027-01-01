@@ -67,6 +67,7 @@ func _run() -> void:
 	_check_tap_and_drag()
 	_check_limits()
 	_check_chat_button()
+	_check_note()
 	_check_ignored_events()
 	_check_lost_focus()
 	_check_lowest()
@@ -285,6 +286,17 @@ func _check_chat_button() -> void:
 	_expect(_chat_pressed == 0, "a drag from the button fired it")
 	_expect(not _typing.visible, "a drag from the button opened the field")
 	_expect_height(before + 7.0, "dragged from the button")
+
+
+## A long line in the bar hides the grip it would run through.
+func _check_note() -> void:
+	var grip: Panel = _bar.get_node(^"Grip")
+	_top_bar.set_note("KX4PT, 2 of 16")
+	_expect(grip.visible, "a short note hides the grip")
+	_top_bar.set_note(GameSave.text_of(GameSave.Trouble.NEWER))
+	_expect(not grip.visible, "the grip lies on a long note")
+	_top_bar.set_note("")
+	_expect(grip.visible, "the grip doesn't come back")
 
 
 func _check_ignored_events() -> void:

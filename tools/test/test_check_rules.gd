@@ -16,6 +16,7 @@ func _ready() -> void:
 	_check_autoloads()
 	_check_ai_add_on()
 	_check_network()
+	_check_save()
 	_check_strings()
 	_finished = true
 	print("check rules: %d checks done" % _checks)
@@ -116,6 +117,15 @@ func _check_network() -> void:
 	_expect([socket], ["1 network"], "a WebSocket among the links", "res://online/direct_links.gd")
 	_expect([socket], [], "the introducer", "res://online/introducer.gd")
 	_expect([link], [], "a test of the network", "res://online/test/test_a.gd")
+
+
+func _check_save() -> void:
+	var made: String = "var a: SaveFile = SaveFile.new(\"a\")"
+	_expect([made], ["1 save"], "a file of its own")
+	_expect([made], [], "the save", "res://save/game_save.gd")
+	_expect([made], [], "a test of the save", "res://save/test/test_a.gd")
+	_expect(["var a: Variant = bytes_to_var_with_objects(b)"], ["1 save"], "reading objects", "res://save/game_save.gd")
+	_expect(["var a: Variant = bytes_to_var(b)"], [], "reading without objects")
 
 
 func _check_strings() -> void:

@@ -95,6 +95,44 @@ func forget_missing() -> void:
 		_select(null)
 
 
+## The places in the order their items entered: 0 for the oldest.
+func order() -> PackedInt32Array:
+	var order_now: PackedInt32Array = PackedInt32Array()
+	for place: int in PLACES:
+		var older: int = 0
+		for other: int in PLACES:
+			older += 1 if _entered[other] < _entered[place] else 0
+		order_now.append(older)
+	return order_now
+
+
+## The selected place, or NOWHERE for the tool and for an item that isn't in the bar.
+func selected_place() -> int:
+	return NOWHERE if _selected == null else _items.find(_selected)
+
+
+## Fills the places as they were saved, once the bag is filled. Leaves out what the rules
+## don't allow: an item twice, and one the player doesn't have in an unlocked place.
+func put_back(
+	items: Array[ItemKind], locked: PackedInt32Array, entered: PackedInt32Array, place: int, held: int
+) -> void:
+	_items.fill(null)
+	_locked.fill(false)
+	_entered.fill(0)
+	for index: int in mini(PLACES, items.size()):
+		var is_locked_now: bool = index < locked.size() and locked[index] == 1
+		var item: ItemKind = items[index]
+		if item != null and not item in _items and (is_locked_now or _inventory.total(item) > 0):
+			_items[index] = item
+			_locked[index] = is_locked_now
+			_entered[index] = entered[index] if index < entered.size() else 0
+			_entries = maxi(_entries, _entered[index])
+	_tool = Tool.WRENCH if held == Tool.WRENCH else Tool.PUNCH
+	_selected = _items[place] if place >= 0 and place < PLACES else null
+	changed.emit()
+	selected_changed.emit()
+
+
 func _enter(item: ItemKind) -> bool:
 	var place: int = _items.find(null)
 	if place == NOWHERE:

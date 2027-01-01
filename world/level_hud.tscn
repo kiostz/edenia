@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://inventory/bag_panel.tscn" id="13_bag"]
 [ext_resource type="PackedScene" path="res://inventory/drop_dialog.tscn" id="14_drop"]
 [ext_resource type="Script" path="res://building/map_press.gd" id="15_map"]
+[ext_resource type="Script" path="res://world/loading_cover.gd" id="16_cover"]
 
 [node name="LevelHud" type="Node" unique_id=1701815755]
 script = ExtResource("1_4rb02")
@@ -94,3 +95,27 @@ blocked = ExtResource("12_words")
 [node name="DropDialog" parent="." instance=ExtResource("14_drop")]
 
 [node name="GameMenu" parent="." unique_id=217317339 instance=ExtResource("6_menu")]
+
+[node name="LoadingCover" type="CanvasLayer" parent="."]
+layer = 5
+visible = false
+script = ExtResource("16_cover")
+
+[node name="Color" type="ColorRect" parent="LoadingCover"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.11, 0.12, 0.14, 1)
+
+[node name="Text" type="Label" parent="LoadingCover"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 24
+text = "Loading the map…"
+horizontal_alignment = 1
+vertical_alignment = 1

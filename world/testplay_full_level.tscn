@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://inventory/piles.gd" id="p1"]
 [ext_resource type="Script" path="res://online/other_players.gd" id="o1"]
 [ext_resource type="Script" path="res://building/block_work.gd" id="b1"]
+[ext_resource type="Script" path="res://world/saved_level.gd" id="s1"]
 [ext_resource type="Resource" path="res://building/building_tuning.tres" id="b2"]
 [ext_resource type="Resource" path="res://items/item_catalog.tres" id="b3"]
 [ext_resource type="Script" path="res://inventory/pile_start.gd" id="p2"]
@@ -208,6 +209,13 @@ objects = NodePath("../Sorted/Objects")
 sorted = NodePath("../Sorted")
 piles = NodePath("../Piles")
 
+[node name="SavedLevel" type="Node" parent="." node_paths=PackedStringArray("player", "piles", "block_work")]
+script = ExtResource("s1")
+player = NodePath("../Sorted/Player")
+piles = NodePath("../Piles")
+block_work = NodePath("../BlockWork")
+catalog = ExtResource("b3")
+
 [node name="OtherPlayers" type="Node" parent="." node_paths=PackedStringArray("player", "sorted")]
 script = ExtResource("o1")
 player = NodePath("../Sorted/Player")
@@ -219,8 +227,9 @@ layers = [NodePath("../Ground"), NodePath("../Sorted/Objects")]
 player = NodePath("../Sorted/Player")
 piles = NodePath("../Piles")
 
-[node name="LevelHud" parent="." unique_id=1701815755 node_paths=PackedStringArray("player", "npcs", "piles", "block_work") instance=ExtResource("5_3e8q6")]
+[node name="LevelHud" parent="." unique_id=1701815755 node_paths=PackedStringArray("player", "npcs", "piles", "block_work", "saved_level") instance=ExtResource("5_3e8q6")]
 player = NodePath("../Sorted/Player")
 npcs = [NodePath("../Sorted/Kiostz")]
 piles = NodePath("../Piles")
 block_work = NodePath("../BlockWork")
+saved_level = NodePath("../SavedLevel")

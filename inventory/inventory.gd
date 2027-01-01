@@ -83,6 +83,20 @@ func move(from: int, to: int) -> void:
 	_set_slot(to, item, amount)
 
 
+## Fills the slots as they were saved. What is in more slots than there are now goes where
+## there is room.
+func put_back(items: Array[ItemKind], amounts: PackedInt32Array) -> void:
+	for kind: ItemKind in _totals.keys():
+		take(kind, total(kind))
+	for index: int in items.size():
+		if items[index] != null and index < size():
+			_set_slot(index, items[index], amounts[index])
+			_change_total(items[index], amounts[index])
+	for index: int in range(size(), items.size()):
+		if items[index] != null:
+			add(items[index], amounts[index])
+
+
 func _set_slot(index: int, item: ItemKind, amount: int) -> void:
 	_items[index] = item if amount > 0 else null
 	_amounts[index] = amount

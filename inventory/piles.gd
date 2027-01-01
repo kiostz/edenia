@@ -5,6 +5,10 @@ extends Node
 
 ## The player touched a pile, and not all of it fitted in the bag.
 signal did_not_fit
+## A pile came, went or has another amount.
+signal changed
+
+enum Lies { ON_GROUND, ON_BLOCK, UNDER_BLOCK }
 
 ## Everything that blocks: tall and low objects, water, the map's edge and NPCs.
 const BLOCKING: int = 31
@@ -96,6 +100,7 @@ func lay(item: ItemKind, amount: int, at: Vector2) -> Pile:
 	var pile: Pile = _same_kind(item, at)
 	if pile != null:
 		pile.set_amount(pile.amount + amount)
+		changed.emit()
 		return pile
 	return _lay_new(item, amount, at)
 
@@ -106,6 +111,7 @@ func put_broken(item: ItemKind, square: Vector2i) -> void:
 	var pile: Pile = _same_kind(item, middle)
 	if pile != null:
 		pile.set_amount(pile.amount + 1)
+		changed.emit()
 		pile.fly_from(pile.resting_middle())
 		return
 	var place: Vector2 = middle
@@ -123,14 +129,7 @@ func put_broken(item: ItemKind, square: Vector2i) -> void:
 func settle(square: Vector2i) -> void:
 	var object: Vector2i = _squares.object_on(square)
 	for pile: Pile in on_square(square):
-		pile.height_over = 0.0
-		if object == MapSquares.NOWHERE:
-			pile.height = 0.0
-			pile.sort_at(_ground_line(pile.box.get_center()))
-		else:
-			var tall: float = _squares.height_of(object)
-			pile.height_over = tall if tall < HeightRules.CLIMB_LIMIT else 0.0
-			pile.sort_at(_squares.sort_line_of(object) + IN_FRONT)
+		_settle_pile(pile, object)
 	for pile: Pile in on_square(square):
 		_show_top_amount(pile.box.get_center())
 
@@ -154,6 +153,50 @@ func drop(item: ItemKind, amount: int) -> bool:
 		if _touches(pile):
 			_let_wait(pile)
 	return true
+
+
+## Every pile, in the order they are drawn where their sort lines are the same.
+func all() -> Array[Pile]:
+	var found: Array[Pile] = []
+	for child: Node in sorted.get_children():
+		var pile: Pile = child as Pile
+		if pile != null:
+			found.append(pile)
+	return found
+
+
+func lies_of(pile: Pile) -> Lies:
+	if pile.height > 0.0:
+		return Lies.ON_BLOCK
+	if is_equal_approx(pile.position.y, _ground_line(pile.box.get_center())):
+		return Lies.ON_GROUND
+	return Lies.UNDER_BLOCK
+
+
+func clear() -> void:
+	for pile: Pile in all():
+		_remove(pile)
+
+
+## Lays a pile of a saved map with its middle at `at`, whatever lies there already. False
+## outside the map, on water and on pits.
+func put_back(item: ItemKind, amount: int, at: Vector2, lies: Lies) -> bool:
+	var square: Vector2i = _squares.square_at(at)
+	if not _squares.is_ground(square):
+		return false
+	var pile: Pile = _lay_new(item, amount, at)
+	if lies == Lies.UNDER_BLOCK or (lies == Lies.ON_GROUND and pile.height > 0.0):
+		pile.height = 0.0
+		_settle_pile(pile, _squares.object_on(square))
+		_show_top_amount(at)
+	return true
+
+
+## Leaves what lies under the player alone until they stepped off it.
+func wait_under_player() -> void:
+	for pile: Pile in all():
+		if _touches(pile):
+			_let_wait(pile)
 
 
 ## How many stacks lie on `square`, of all kinds together.
@@ -210,7 +253,20 @@ func _lay_new(item: ItemKind, amount: int, at: Vector2) -> Pile:
 	here.append(pile)
 	sorted.add_child(pile)
 	_show_top_amount(at)
+	changed.emit()
 	return pile
+
+
+## `object` is what stands on the pile's square now, or NOWHERE.
+func _settle_pile(pile: Pile, object: Vector2i) -> void:
+	pile.height = 0.0 if object == MapSquares.NOWHERE else pile.height
+	pile.height_over = 0.0
+	if object == MapSquares.NOWHERE:
+		pile.sort_at(_ground_line(pile.box.get_center()))
+		return
+	var tall: float = _squares.height_of(object)
+	pile.height_over = tall if tall < HeightRules.CLIMB_LIMIT else 0.0
+	pile.sort_at(_squares.sort_line_of(object) + IN_FRONT)
 
 
 ## Where a pile on the ground with its middle at `at` is sorted.
@@ -222,7 +278,9 @@ func _ground_line(at: Vector2) -> float:
 func _collect(pile: Pile) -> bool:
 	var left: int = _inventory.add(pile.item, pile.amount)
 	if left > 0:
-		pile.set_amount(left)
+		if left != pile.amount:
+			pile.set_amount(left)
+			changed.emit()
 		_let_wait(pile)
 		return false
 	_remove(pile)
@@ -237,6 +295,7 @@ func _remove(pile: Pile) -> void:
 	sorted.remove_child(pile)
 	_spare.append(pile)
 	_show_top_amount(pile.box.get_center())
+	changed.emit()
 
 
 ## Of piles lying on each other around `at`, only the one drawn on top shows its amount.

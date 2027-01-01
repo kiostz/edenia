@@ -14,12 +14,14 @@ const FOUND: String = "check_rules: found"
 ## Bytes read at once from a hook's input.
 const READ_SIZE: int = 1_000_000
 
-## Classes that only one script may name: the class, the script, the rule, and what to use
-## instead (decision records 0008, 0009 and 0013).
+## What only one script may name, or none: the name, the script, the rule, and what to use
+## instead (decision records 0008, 0009, 0012 and 0013).
 const KEPT_CLASSES: Array[Array] = [
 	["LocalAi", "res://npc/ai_replier.gd", "ai-add-on", "a Replier"],
 	["WebRTC\\w+", "res://online/direct_links.gd", "network", "DirectLinks"],
 	["WebSocket\\w*", "res://online/introducer.gd", "network", "Introducer"],
+	["SaveFile\\.new", "res://save/game_save.gd", "save", "GameSave"],
+	["(?:bytes_to_var|var_to_bytes)_with_objects", "", "save", "it without objects"],
 ]
 
 const SNAKE: String = "^(_*[a-z][a-z0-9_]*|_+)$"
@@ -202,8 +204,9 @@ static func _base_of(type: String) -> String:
 
 
 static func _kept_hit(line: int, rule: Array, named: String) -> Hit:
-	return Hit.new(line, str(rule[2]),
-			"only %s names %s; use %s instead" % [str(rule[1]).get_file(), named, rule[3]])
+	var keeper: String = str(rule[1]).get_file()
+	return Hit.new(line, str(rule[2]), "%s names %s; use %s instead" % [
+			"nobody" if keeper.is_empty() else "only " + keeper, named, rule[3]])
 
 
 static func _all(text: String, pattern: String) -> Array[RegExMatch]:

@@ -40,6 +40,7 @@ What the player carries: the bag, the hotbar, and the piles of items lying on th
 - Piles of one kind that would lie on each other become one, however many stacks that is. A pile never moves once it lies.
 - A block may be placed on piles, or broken under them: `settle()` keeps them in their place, in front of the block, or puts those that lay on top on the ground. Items under a low block can be picked up from on top of it too.
 - A `Pile` is sorted at its upper edge, so a player who touches it is drawn in front of it. On an object it is sorted just in front of that object, and drawn higher.
+- For a saved map, `Inventory`, `Hotbar` and `Piles` each have `put_back()`. The bag comes before the hotbar, which leaves out an unlocked item the bag doesn't hold. A pile is put back as it lay (`Lies`): on the ground, on a block, or under one; otherwise one under a table would end up on it.
 - A level gets a `Piles` node with its `ground`, `objects`, `sorted` node and first piles, and gives it to its `LevelHud`. Without one, nothing can be dropped. `set_enabled(false)` leaves the piles lying and picks nothing up, as while playing together.
 
 ## Used by other features

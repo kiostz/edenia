@@ -31,12 +31,13 @@ Breaking and placing the 8 blocks on the map, by pressing a square with the mous
 - The preview shows only once a real mouse moved, never for a finger. What it finds is kept until the square, the block or the map changes.
 - The cracks are pixels of the block's own picture, made once per tile and amount of damage.
 - Smoke comes with every hit, more when the block breaks. Used `BlockSmoke` nodes wait out of the tree for the next hit.
+- `BlockWork` remembers the tile each square had before its first change, so `changed_squares()` gives only what differs from the map as it was made. `take_away()` and `put_back()` are for a saved map: they ask no reach, bag or NPC, and make no item.
 - A changed tile is in the map data at once; what blocks the player follows at the end of the frame.
 - A level gets a `BlockWork` node with its layers, its `sorted` node and its `Piles`, and gives it to its `LevelHud`. Without one, a press on the map does nothing.
 
 ## Used by other features
 
-- `world/level_hud.tscn` holds the `MapPress`; `world/testplay_full_level.tscn` has the `BlockWork`.
+- `world/level_hud.tscn` holds the `MapPress`; `world/testplay_full_level.tscn` has the `BlockWork`. `SavedLevel` there saves what it changed.
 - Uses the blocks of [items](../items/AGENTS.md), the bag, hotbar and piles of [inventory](../inventory/AGENTS.md), `MapSquares` of [world](../world/AGENTS.md), and the feet of [player](../player/AGENTS.md).
 
 ## Decisions

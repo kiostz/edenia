@@ -166,7 +166,10 @@ func _update() -> void:
 	_again.visible = _view == View.FAILED
 	_together.visible = _view == View.TOGETHER
 	_host.visible = not _is_phone
-	_note.text = "For now the map starts over when you %s or leave." % ("join" if _is_phone else "host, join")
+	_note.text = (
+		"For now you play together on the map as it was at the start."
+		+ " Your own map is saved and comes back afterwards."
+	)
 	_note.visible = _can_play
 	_missing.visible = not _can_play
 	_update_buttons()

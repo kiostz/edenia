@@ -39,6 +39,7 @@ var _on_button: bool = false
 
 @onready var _cap: ColorRect = $Cap
 @onready var _bar: Panel = $Bar
+@onready var _grip: Panel = $Bar/Grip
 @onready var _buttons: HBoxContainer = $Bar/Buttons
 @onready var _menu_button: Button = $Bar/Buttons/MenuButton
 @onready var _chat_button: Button = $Bar/Buttons/ChatButton
@@ -64,6 +65,7 @@ func _ready() -> void:
 	_bar.gui_input.connect(_on_bar_gui_input)
 	_menu_button.pressed.connect(menu_pressed.emit)
 	_chat_button.pressed.connect(chat_pressed.emit)
+	_note.resized.connect(_update_grip)
 	get_viewport().size_changed.connect(_on_view_size_changed)
 	_on_view_size_changed()
 
@@ -86,6 +88,7 @@ func set_lowest(lowest: float) -> void:
 ## A line of text beside the menu button.
 func set_note(text: String) -> void:
 	_note.text = text
+	_update_grip()
 
 
 func show_chat_button(is_shown: bool) -> void:
@@ -132,6 +135,14 @@ func _layout(changed: bool = false) -> void:
 	_shown = shown
 	_bar.position.y = _insets.y + _shown
 	moved.emit()
+
+
+## A note as long as half the bar would run through the grip.
+func _update_grip() -> void:
+	var font: Font = _note.get_theme_font(&"font")
+	var font_size: int = _note.get_theme_font_size(&"font_size")
+	var width: float = font.get_string_size(_note.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+	_grip.visible = _note.global_position.x + width < _grip.global_position.x
 
 
 func _fitting(height: float) -> float:

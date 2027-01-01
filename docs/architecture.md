@@ -12,10 +12,10 @@ How the whole game fits together. How one feature works is on its own page, `<fe
 |---|---|---|---|
 | Engine | (Godot), `addons/` | nodes, servers, resources; the AI model add-on, the WebRTC add-on | none |
 | Shared | `settings/`, `items/` | the player's choices; what items and blocks exist | engine |
+| Shared | `save/` | the map's save file; the level hands it what it needs | `items/`, engine |
 | Features | `player/`, `inventory/`, `building/`, `npc/`, `chat/`, `ui/` | one feature's scenes, scripts, `Resource` files and tests | shared, engine, and the features its page names |
 | Level | `world/` | the map and its rules (`HeightRules`, `MapSquares`), the test levels, and `LevelHud`, which connects the features on screen | all above |
 | Features | `online/` | the connection, the messages, other players, and the Worker | shared, engine, `player/` and `HeightRules` |
-| *Planned* | `save/` | the map's save file | shared, engine; the level hands it what it needs |
 
 `MapSquares` and `HeightRules` are in `world/` and used by `building/`, `inventory/` and `player/`. They hold rules without nodes of their own, so this makes no circle between scenes.
 
@@ -25,17 +25,17 @@ Each piece of game state has one owner; others read it through the owner's signa
 
 | Data | Owner (feature / node) | Decided by | Saved? | Read by |
 |---|---|---|---|---|
-| Ground and objects | `world/`, the level's `Ground` and `Objects` layers, changed by `BlockWork` | host | *planned:* differences only | player, building, inventory |
+| Ground and objects | `world/`, the level's `Ground` and `Objects` layers, changed by `BlockWork` | host | differences only | player, building, inventory |
 | Damage to blocks | `building/`, `BlockHits` | host | no | building |
-| Items on the ground | `inventory/`, `Piles` | host | *planned* | building, level |
-| Bag, hotbar and locks | `inventory/`, `Inventory` and `Hotbar`, one pair per player | host | *planned* | bag panel, building |
+| Items on the ground | `inventory/`, `Piles` | host | yes | building, level |
+| Bag, hotbar and locks | `inventory/`, `Inventory` and `Hotbar`, one pair per player | host | yes | bag panel, building |
 | Place and height of a player | `player/`, `Player` with `JumpMotion` | that player's device, checked by the host | no | camera, piles, building, NPCs |
 | Which items exist | `items/`, `ItemCatalog` | the game's files | no | inventory, building, save |
 | Chat messages | `chat/`, `ChatPanel` | *planned:* host passes them on | no | none |
 | A talk with an NPC | `npc/`, `NpcTalk` | that player's device | no | level, chat |
 | Keys, touch controls, the player's name | `settings/`, `Settings` | each device | yes, own file ([0005](adr/0005-settings-file-and-autoload.md)) | ui, player, world |
 | Who is here, host or visitor | `online/`, `Session` | host | no | ui, level |
-| *Planned:* the save file | `save/`, `GameSave` | host | is the file ([0012](adr/0012-game-save.md)) | level |
+| The save file | `save/`, `GameSave` | host | is the file ([0012](adr/0012-game-save.md)) | level |
 
 ## How systems talk
 
@@ -53,6 +53,8 @@ Cross-feature signals:
 - `Inventory.slot_changed`, `total_changed`: inventory → `BagPanel`, `Hotbar`
 - `BagPanel.drop_pressed`, `DropDialog.chosen`: inventory → `LevelHud`, `Piles`
 - `MapPress.pressed`, `held`, `released`: building → `LevelHud`, `BlockWork`
+- `BlockWork.map_changed`, `Piles.changed`, `Hotbar.changed`: building and inventory → `SavedLevel`
+- `SavedLevel.loaded`, `trouble_changed`: world → `LevelHud`
 - `TopBar.menu_pressed`, `chat_pressed`, `moved`: ui → `LevelHud`
 - `PlayTogetherPage.host_chosen`, `join_chosen`, `leave_chosen`: ui → `LevelHud`, then `Session`
 - `Session.entered`, `left`, `failed`, `players_changed`: online → `LevelHud`, `OtherPlayers`
@@ -72,7 +74,7 @@ Every item of `AGENTS.md`'s hard-to-undo list, plus what multiplayer adds.
 | Choice | ADR | Needed before |
 |---|---|---|
 | Save format, settings | [0005](adr/0005-settings-file-and-autoload.md) | done |
-| Save format, map and bags | [0012](adr/0012-game-save.md) | saving |
+| Save format, map and bags | [0012](adr/0012-game-save.md) | done |
 | Scene structure: map objects | [0002](adr/0002-map-objects-as-tiles.md) | done |
 | Autoload structure | [0005](adr/0005-settings-file-and-autoload.md), [0014](adr/0014-session-autoload.md) | playing together |
 | Who hosts, and how devices connect | [0013](adr/0013-player-hosted-multiplayer.md) | playing together |

@@ -2,7 +2,7 @@ class_name LevelHud
 extends Node
 ## The on-screen controls of a level: top bar, menu, chat, touch controls, bag, talking with
 ## NPCs and playing together. Connects them to each other, to the player, the piles, the
-## blocks, the NPCs and the session.
+## blocks, the NPCs, the session and the save.
 ## A level gives it the player and stands it below the player in the scene, so the player is
 ## ready first.
 
@@ -10,7 +10,7 @@ extends Node
 ## appeared or went away. Not sent for the first value; ask `covered_top()` at the start.
 signal covered_top_changed(height: float)
 
-## Seconds for which the bar says that a visitor couldn't connect.
+## Seconds for which the bar says what happened, such as that a visitor couldn't connect.
 const NEWS_TIME: float = 6.0
 
 @export var player: Player
@@ -20,6 +20,8 @@ const NEWS_TIME: float = 6.0
 @export var piles: Piles
 ## Breaking and placing on the level's map. Without it a press on the map does nothing.
 @export var block_work: BlockWork
+## Keeps the map and the bag. Without it every start is a new one.
+@export var saved_level: SavedLevel
 
 var _is_typing: bool = false
 ## The menu shows the real touch controls below its touch page.
@@ -35,6 +37,8 @@ var _hotbar: Hotbar
 var _is_together: bool = false
 ## The last try was to join, so it can be tried again.
 var _was_joining: bool = false
+## What the bar says about the save. Empty when all is well.
+var _save_line: String = ""
 
 @onready var _settings: GameSettings = get_node(^"/root/Settings")
 @onready var _session: GameSession = get_node(^"/root/Session")
@@ -48,6 +52,7 @@ var _was_joining: bool = false
 @onready var _bag: BagPanel = $BagPanel
 @onready var _drop_dialog: DropDialog = $DropDialog
 @onready var _map_press: MapPress = $MapPress
+@onready var _cover: LoadingCover = $LoadingCover
 
 
 func _ready() -> void:
@@ -65,6 +70,7 @@ func _ready() -> void:
 	_connect_talk()
 	_connect_bag()
 	_connect_map()
+	_connect_save()
 	_connect_session()
 	# The bar found its place before anything was connected.
 	_on_top_bar_moved()
@@ -146,9 +152,10 @@ func _on_touch_page_changed(open: bool) -> void:
 	_update_touch_controls.call_deferred()
 
 
-## Typing, which a talk is too, the menu and the drop dialog each keep the controls off.
+## Loading, typing, which a talk is too, the menu and the drop dialog each keep the controls
+## off.
 func _is_free() -> bool:
-	return not _is_typing and not _menu.is_open() and not _drop_dialog.visible
+	return not (_cover.visible or _is_typing or _menu.is_open() or _drop_dialog.visible)
 
 
 ## The one place that switches the controls.
@@ -259,6 +266,40 @@ func _on_map_held(at: Vector2) -> void:
 
 func _in_level(at: Vector2) -> Vector2:
 	return player.get_canvas_transform().affine_inverse() * at
+
+
+# The save
+
+
+func _connect_save() -> void:
+	if saved_level == null:
+		return
+	saved_level.trouble_changed.connect(_on_save_trouble_changed)
+	saved_level.loaded.connect(_on_level_loaded)
+	saved_level.watch(_inventory, _hotbar, npcs)
+	if saved_level.is_loading():
+		_cover.show()
+		_update_controls()
+
+
+func _on_level_loaded() -> void:
+	if _cover.visible:
+		_cover.hide()
+		_update_controls()
+
+
+func _on_save_trouble_changed(trouble: GameSave.Trouble) -> void:
+	_save_line = GameSave.text_of(trouble)
+	_show_note()
+	if trouble == GameSave.Trouble.OLDER or trouble == GameSave.Trouble.DAMAGED:
+		get_tree().create_timer(NEWS_TIME).timeout.connect(_end_save_line.bind(_save_line))
+
+
+## Unless the bar says something else about the save by now.
+func _end_save_line(line: String) -> void:
+	if _save_line == line:
+		_save_line = ""
+		_show_note()
 
 
 # Talking with NPCs
@@ -388,7 +429,7 @@ func _on_join_chosen(player_name: String, code: String) -> void:
 
 func _show_session() -> void:
 	var page: PlayTogetherPage = _menu.together_page()
-	_top_bar.set_note("")
+	_show_note()
 	match _session.state():
 		GameSession.State.ALONE:
 			page.show_form()
@@ -400,9 +441,16 @@ func _show_session() -> void:
 			var names: Array[String] = []
 			names.assign(_session.players().values())
 			page.show_together(_session.code(), names, _session.is_host())
-			_top_bar.set_note(
-				"%s, %d of %d" % [_session.code(), names.size(), GameSession.TUNING.most_players]
-			)
+
+
+## Together the code and the number of players, otherwise what is wrong with the save.
+func _show_note() -> void:
+	if _session.is_together():
+		_top_bar.set_note("%s, %d of %d" % [
+			_session.code(), _session.players().size(), GameSession.TUNING.most_players,
+		])
+	else:
+		_top_bar.set_note(_save_line)
 
 
 func _on_session_failed(reason: GameSession.Reason) -> void:

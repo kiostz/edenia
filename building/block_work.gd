@@ -6,6 +6,8 @@ extends Node
 
 ## The selected block can't stand where the player pressed.
 signal refused
+## A block was placed or taken away.
+signal map_changed
 
 const NOWHERE: Vector2i = MapSquares.NOWHERE
 const HIT_SOUND: AudioStream = preload("res://building/punch_hit.wav")
@@ -30,6 +32,10 @@ var _inventory: Inventory
 var _hotbar: Hotbar
 var _squares: MapSquares
 var _source: TileSetAtlasSource
+## The block that each tile shows: asking the catalog each time takes too long for a whole map.
+var _blocks: Dictionary[Vector2i, BlockKind] = {}
+## The tile that each square had before it was changed for the first time.
+var _made: Dictionary[Vector2i, Vector2i] = {}
 var _hits: BlockHits
 var _is_enabled: bool = true
 ## The square under a press that hits. NOWHERE for one that places.
@@ -62,6 +68,11 @@ func _ready() -> void:
 	_squares = MapSquares.new(ground, objects)
 	_source = objects.tile_set.get_source(MapSquares.SOURCE) as TileSetAtlasSource
 	_hits = BlockHits.new(tuning)
+	for kind: ItemKind in catalog.kinds:
+		var block: BlockKind = kind as BlockKind
+		if block != null:
+			for tile: Vector2i in [block.tile] + block.also_tiles:
+				_blocks[tile] = block
 	_query.shape = _base_shape
 	_query.collision_mask = STANDING
 	_hit_sound = PunchSound.new(HIT_SOUND, tuning.punch_volume)
@@ -166,9 +177,21 @@ func is_in_reach(square: Vector2i) -> bool:
 	return maxi(away.x, away.y) <= tuning.reach
 
 
+func square_at(point: Vector2) -> Vector2i:
+	return _squares.square_at(point)
+
+
+## `point` if a circle of `radius` fits there, or else the middle of the nearest square where
+## it does, not on or beside one of `taken`.
+func free_place_near(point: Vector2, radius: float, taken: Array[Vector2i]) -> Vector2:
+	if _squares.is_free(Rect2(point, Vector2.ZERO).grow(radius)):
+		return point
+	return _squares.middle_of(_squares.free_square_near(_squares.square_at(point), radius, taken))
+
+
 ## The block whose tile is at `cell`, or null for anything that can't be broken.
 func block_at(cell: Vector2i) -> BlockKind:
-	return catalog.block_of(objects.get_cell_atlas_coords(cell))
+	return _blocks.get(objects.get_cell_atlas_coords(cell))
 
 
 ## Whether `block` can stand with its tile on `square`.
@@ -191,9 +214,39 @@ func break_block(cell: Vector2i) -> void:
 	var covered: Rect2i = _squares.squares_under(_squares.base_at(cell, objects.get_cell_atlas_coords(cell)))
 	_hits.forget(cell)
 	_remove_cracks(cell)
+	_remember(cell)
 	objects.erase_cell(cell)
 	_settle(covered)
 	piles.put_broken(block, cell)
+	map_changed.emit()
+
+
+## What differs from the map as it was made: the block whose tile is on each square now, or
+## null where one is gone.
+func changed_squares() -> Dictionary[Vector2i, BlockKind]:
+	var changed: Dictionary[Vector2i, BlockKind] = {}
+	for square: Vector2i in _made:
+		if objects.get_cell_atlas_coords(square) != _made[square]:
+			changed[square] = block_at(square)
+	return changed
+
+
+## Takes a block off the map without leaving an item, for a saved map. False if there is none.
+func take_away(square: Vector2i) -> bool:
+	if block_at(square) == null:
+		return false
+	_remember(square)
+	objects.erase_cell(square)
+	_seen_square = NOWHERE
+	return true
+
+
+## Puts a block of a saved map back. False if it can't stand there.
+func put_back(block: BlockKind, square: Vector2i) -> bool:
+	if not _is_bare(block, square):
+		return false
+	_put(block.tile, square)
+	return true
 
 
 ## Shows the selected block on `square` if it can be placed there now.
@@ -248,15 +301,22 @@ func _is_on_feet(block: BlockKind, square: Vector2i) -> bool:
 	return feet.distance_to(feet.clamp(base.position, base.end)) < _player.feet_radius()
 
 
-## Whether the squares `block` would stand on are ground, without an object or an NPC.
-func _is_open(block: BlockKind, square: Vector2i) -> bool:
-	var base: Rect2 = _squares.base_at(square, block.tile)
-	var covered: Rect2i = _squares.squares_under(base)
+## Whether the squares `block` would stand on are ground, without an object.
+func _is_bare(block: BlockKind, square: Vector2i) -> bool:
+	var covered: Rect2i = _squares.squares_under(_squares.base_at(square, block.tile))
 	for x: int in range(covered.position.x, covered.end.x):
 		for y: int in range(covered.position.y, covered.end.y):
 			var under: Vector2i = Vector2i(x, y)
 			if not _squares.is_ground(under) or _squares.object_on(under) != NOWHERE:
 				return false
+	return true
+
+
+## The same, and without an NPC.
+func _is_open(block: BlockKind, square: Vector2i) -> bool:
+	if not _is_bare(block, square):
+		return false
+	var base: Rect2 = _squares.base_at(square, block.tile)
 	_base_shape.size = base.size - Vector2.ONE * EDGE * 2.0
 	_query.transform = Transform2D(0.0, base.get_center())
 	for found: Dictionary in ground.get_world_2d().direct_space_state.intersect_shape(_query):
@@ -285,8 +345,15 @@ func _work() -> void:
 
 
 func _put(tile: Vector2i, square: Vector2i) -> void:
+	_remember(square)
 	objects.set_cell(square, MapSquares.SOURCE, tile)
 	_settle(_squares.squares_under(_squares.base_at(square, tile)))
+	map_changed.emit()
+
+
+func _remember(square: Vector2i) -> void:
+	if not _made.has(square):
+		_made[square] = objects.get_cell_atlas_coords(square)
 
 
 ## The piles on these squares lie in front of what stands there now.

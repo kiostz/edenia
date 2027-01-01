@@ -40,7 +40,7 @@ Playing together: a friend joins with a code, and both walk on one map. A player
 ## Decisions
 
 - The [WebRTC add-on](../addons/webrtc_native/README.md) is version 1.2.2, unchanged, over 1.2.1 and over a build of our own: the makers' newest, with newer connection fixes. Cost if wrong: one address and one fingerprint. (2027-01-02)
-- Default: the map starts over when someone hosts, joins or leaves, because changes to it can't be sent yet. Everything but walking is off while together. Cost if wrong: none, both go once the map is shared. (2027-01-02)
+- Default: together everyone stands on the map as it was made, because changes to it can't be sent yet; each player's own is saved before and comes back afterwards. Everything but walking is off while together. Cost if wrong: none, both go once the map is shared. (2027-01-02)
 - Default: the host checks name, version and room over the direct link, so the rules are in one place. The name also passes through the Worker, unread and not kept, or the host couldn't read "Tom couldn't connect". Cost if wrong: one message. (2027-01-02)
 - Default: visitors can't send to each other through the host. Cost if wrong: one setting. (2027-01-02)
 - Default: others are drawn two packets late, so one lost packet isn't seen and two in a row are a short stop. Cost if wrong: one number. (2027-01-02)

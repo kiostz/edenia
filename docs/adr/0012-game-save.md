@@ -56,7 +56,7 @@ The user ruled that visitors' bags are in the host's save, that map and bags are
 
 | Cost | Number | Measured or estimated | How |
 |---|---|---|---|
-| Frame time | 0.24 ms at 1,440 squares and 16 bags, 0.87 ms at 5,760, once per write (budget 16.6 ms desktop). Mobile (33.3 ms): NOT MEASURED | measured | a throwaway script without a window on a Mac, middle of 50 runs; the real load test follows |
+| Frame time | 0.24 ms at 1,440 squares and 16 bags, 0.87 ms at 5,760, once per write (budget 16.6 ms desktop). Mobile (33.3 ms): NOT MEASURED | measured | a throwaway script without a window on a Mac, middle of 50 runs. In the game the whole frame that collects took at most 4.3 and 5.6 ms: [the page of `save/`](../../save/AGENTS.md) |
 | Memory | about the size of the file while writing, 43 to 194 KB (budget 1.5 GB) | estimated | from the file sizes |
 | Build size | a few scripts (budget: none) | estimated | none |
 
@@ -71,7 +71,7 @@ The user ruled that visitors' bags are in the host's save, that map and bags are
 
 ## Validation
 
-Checks with missing, damaged, half-written, newer and impossible files, an unknown item, and a stop between the two renames. A load test at 1,440 and 5,760 squares. Both when saving is built.
+Checks with missing, damaged, half-written, newer and impossible files, an unknown item, and a stop between the two renames. A load test at 1,440 and 5,760 squares. Both are in `save/test/` and `world/test/test_saved_level.tscn` (2027-01-02). The layout of the file is on [the page of `save/`](../../save/AGENTS.md).
 
 ## Depends on / Supersedes
 

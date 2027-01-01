@@ -53,6 +53,27 @@ func is_free(box: Rect2) -> bool:
 	return object_in(box) == NOWHERE
 
 
+## The square nearest to `from` where a circle of `radius` in its middle stands on open
+## ground. None of `taken`, or beside them. `from` itself if the whole map is built over.
+func free_square_near(from: Vector2i, radius: float, taken: Array[Vector2i]) -> Vector2i:
+	var size: Vector2i = _ground.get_used_rect().size
+	for ring: int in maxi(size.x, size.y):
+		var found: Vector2i = NOWHERE
+		for x: int in range(-ring, ring + 1):
+			# Only the edge: what is inside was looked at before.
+			for y: int in range(-ring, ring + 1, 1 if absi(x) == ring else maxi(1, ring * 2)):
+				var square: Vector2i = from + Vector2i(x, y)
+				if (
+					(found == NOWHERE or (square - from).length_squared() < (found - from).length_squared())
+					and is_free(Rect2(middle_of(square), Vector2.ZERO).grow(radius))
+					and not taken.any(_is_beside.bind(square))
+				):
+					found = square
+		if found != NOWHERE:
+			return found
+	return from
+
+
 ## The square of the tile whose base meets `box`, the highest one of several, or NOWHERE. A
 ## large object covers squares besides its own.
 func object_in(box: Rect2) -> Vector2i:
@@ -104,6 +125,10 @@ func height_of(cell: Vector2i) -> float:
 ## The line below which the player is drawn in front of that object.
 func sort_line_of(cell: Vector2i) -> float:
 	return middle_of(cell).y + _objects.get_cell_tile_data(cell).y_sort_origin * _objects.scale.y
+
+
+func _is_beside(square: Vector2i, other: Vector2i) -> bool:
+	return maxi(absi(square.x - other.x), absi(square.y - other.y)) <= 1
 
 
 ## The base of the tile at `cell` in the level. Without a tile or a shape it is empty and far

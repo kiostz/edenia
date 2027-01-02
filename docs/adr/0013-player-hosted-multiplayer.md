@@ -60,6 +60,7 @@ The user ruled all of this on 2026-12-31, for the best speed and without rent.
 | Memory | 99 MB with 16 players, 102 MB with 64 (budget 1.5 GB); phone NOT MEASURED | measured 2027-01-02, desktop | same load test |
 | Host's upload | 0.7 Mbit/s with 16 players | measured 2027-01-02, 16 copies on one Mac | the system's counter, `nettop` |
 | Building together | 1.1 to 1.7 ms for the host with 16 players and 2.2 to 4.0 ms with 64; 16 and 190 KB a second more to send | measured 2027-01-02, without the network | `world/test/test_load_together.tscn` |
+| Talking together | 3.7 to 4.0 ms for the host with 16 players and 9.3 ms with 64; 26 and 375 KB a second more to send | measured 2027-01-02, without the network | `world/test/test_load_talk.tscn` |
 | Build size | NOT MEASURED (budget: none). The add-on's download is 37 MB for all platforms together | measured, download only | release page |
 
 ## Rules it adds

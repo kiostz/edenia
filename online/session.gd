@@ -36,6 +36,7 @@ var introducer: Introducer = Introducer.new(TUNING.introducer_limit)
 var links: DirectLinks = DirectLinks.new()
 var moves: Moves
 var changes: Changes
+var talks: Talks
 
 var _line: LateLine
 var _state: State = State.ALONE
@@ -99,6 +100,10 @@ func _ready() -> void:
 	changes.line = _line
 	changes.name = "Changes"
 	add_child(changes)
+	talks = Talks.new()
+	talks.line = _line
+	talks.name = "Talks"
+	add_child(talks)
 	moves.place_came.connect(func(id: int, _bytes: PackedByteArray) -> void: _hear(id))
 	moves.all_came.connect(func(_bytes: PackedByteArray) -> void: _hear(HOST))
 	introducer.told.connect(_on_told)

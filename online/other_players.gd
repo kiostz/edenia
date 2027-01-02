@@ -32,6 +32,7 @@ var _ticks: int = 0
 @warning_ignore("integer_division")
 var _ticks_apart: int = Engine.physics_ticks_per_second / TUNING.places_per_second
 var _start: MovePose = MovePose.new()
+var _top_margin: float = 0.0
 
 @onready var _session: GameSession = get_node(^"/root/Session")
 
@@ -81,6 +82,24 @@ func _physics_process(_delta: float) -> void:
 ## Where everyone starts.
 func start_place() -> Vector2:
 	return _start.place
+
+
+func say(id: int, text: String) -> void:
+	if _others.has(id) and _others[id].figure.is_node_ready():
+		_others[id].figure.say(text)
+
+
+func hush(id: int) -> void:
+	if _others.has(id) and _others[id].figure.is_node_ready():
+		_others[id].figure.hush()
+
+
+## Keeps everyone's bubble below a strip of `margin` pixels at the top of the view.
+func set_bubble_top_margin(margin: float) -> void:
+	_top_margin = margin
+	for id: int in _others:
+		if _others[id].figure.is_node_ready():
+			_others[id].figure.set_bubble_top_margin(margin)
 
 
 ## On the host: the last good place of a visitor. Null if they aren't here.
@@ -145,13 +164,18 @@ func _add(id: int, player_name: String) -> void:
 	other.figure = OTHER_PLAYER.instantiate()
 	other.figure.hide()
 	sorted.add_child.call_deferred(other.figure)
-	other.figure.ready.connect(other.figure.show_name.bind(player_name))
+	other.figure.ready.connect(_on_figure_ready.bind(other.figure, player_name))
 	if _session.is_host():
 		other.check = StepCheck.new(
 			TUNING, player.tuning, player.get_world_2d().direct_space_state, [player.get_rid()]
 		)
 		other.check.start(_start)
 	_others[id] = other
+
+
+func _on_figure_ready(figure: OtherPlayer, player_name: String) -> void:
+	figure.show_name(player_name)
+	figure.set_bubble_top_margin(_top_margin)
 
 
 # On the host

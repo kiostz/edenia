@@ -21,7 +21,10 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - `test/test_height_rules.tscn`, `test/test_height_rules.gd`: automatic checks of the rules, the jump maths, the tile data and the real player on `testplay_small_map.tscn`. A wrong result prints an error.
 - `test/test_collision_outline.tscn`: the ` key goes through its views on both maps without an error; not the look.
 - `test/test_level_rules.tscn`, `test/test_level_rules.gd`: the same for the full level: every drawing is on the map or in a pile, the piles lie on free squares, what blocks, landing on each low object, drawing order, camera and bubble.
-- `test/test_level_together.tscn`, `test/test_level_together.gd`: the same for what works while playing together: breaking, picking up and the bag, but not chat and talking. Each has to work alone first.
+- `shared_talk.gd`: `SharedTalk`, in `level_hud.tscn`: shares what players say; on the host it decides who talks with which NPC and passes the lines of visitors on. It keeps the muted names.
+- `test/test_level_together.tscn`, `test/test_level_together.gd`: the same for what works while playing together: breaking, picking up, the bag, chat and talking. Each is tried alone first.
+- `test/test_shared_talk.tscn`: a host and three visitors talk, with late messages: chat, turns, answers that grow, silence, mute, nonsense, coming and leaving.
+- `test/test_load_talk.tscn`: load test of talking together as the host; `--count` is everybody on the map. Run as the one below.
 - `test/test_shared_map.tscn`: a host and up to 2 visitors, each a whole level in the same game, with messages that take their time: joining, placing, hitting, picking up, leaving at any moment, and a change while someone is still receiving the map. `test/test_random_play.tscn`: 1,000 random actions by 4 players, and nothing is lost or copied; `-- --seed=<n>` makes another run. `test/made_up_group.gd` holds the levels and the links between them; the real link isn't covered.
 - `test/test_load_together.tscn`: load test of building together; `--count` is everybody on the map, `--squares` 1440 or 5760, `--side` host or visitor: `"$GODOT" --path edenia --position -6000,-6000 --disable-vsync --fixed-fps 60 res://world/test/test_load_together.tscn -- --count=16 --squares=1440 --side=host`.
 - `test/test_saved_level.tscn`, `test/test_saved_level.gd`: the same for saving: all is there again after closing and opening, and nothing is lost or copied. They use files of their own.
@@ -52,7 +55,7 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - A tile larger than one square is placed on the square that touches the ground (the long table: its left one). `texture_origin` moves the drawing there; positive moves it up and left.
 - `LevelHud` is the only one that switches the player's controls: on when neither the cover, the chat field, the menu nor the drop dialog is there; a talk with an NPC counts as typing. The Talk button and the hotbar go with them. It also turns the chat field off behind the menu and the dialog, quits the game, and makes Android's back button work like Esc, one step back at a time: the dialog, the bag, the menu's pages (Quit On Go Back is off in `project.godot`).
 - For a talk, `LevelHud` carries messages from the chat field to `NpcTalk` and its replies to the NPC's bubble and the chat panel. It shows the player's keys anew when the player comes near an NPC, because `testplay_phone.gd` says "phone" only after it is ready.
-- `LevelHud` looks once, when the level loads, whether the player is together with others, and loads the level anew when that changes (`entered`, `left`). Together, chat and the Talk button are off, because they aren't sent yet.
+- `LevelHud` looks once, when the level loads, whether the player is together with others, and loads the level anew when that changes (`entered`, `left`).
 - Everything a player wants is a `PlayerAsk` given to `SharedMap.ask()`. Alone and on the host the rules (`BlockRules`, `PileRules`, `Carrier`) decide at once; on a visitor's device the ask goes to the host. There is no second set of rules.
 - `HostShare` has a `Carrier` for each visitor, standing where the last good step brought them. Each tick it does what they asked for, lets them pick up, and sends what changed. Picking up is never asked for.
 - `VisitorShare` shows at once what can be shown: a see-through block, and changes of the own bag. Each answer brings the bag as the host has it, and what isn't answered yet is done again on top, so a wrong one corrects itself.
@@ -63,6 +66,10 @@ The map: ground and objects as tiles, and the rules for which objects stop the p
 - A host reads and writes the own map as alone. On a visitor's device `SavedLevel` puts back the host's map under the cover in the same way, and writes nothing; the own map was written when its level closed, and comes back after leaving.
 - The host picks where a newcomer starts, and sends it before the map.
 - A level below a scene in a `test/` folder has no save unless the check sets `path`, so no check touches the player's.
+- `SharedTalk` reports only what others say; the own lines show at once. Alone it sends nothing and gives every turn. `LevelHud` shows both the same way.
+- For a talk, `LevelHud` asks `SharedTalk` for the turn, and opens the field when it comes. By then the player may have walked away or opened the menu; then the turn goes back.
+- The chat field is also closed under the cover.
+- Mute hides a player's messages, questions and answers on this device only. It goes by name, and ends with the level.
 - While the menu's touch page is open, `LevelHud` shows the joystick, the jump button and the hotbar, which takes no presses there, and hides the top bar and the chat panel. The bar keeps the panel's height meanwhile. The player ignores the jump button there, because the menu keeps the controls off.
 - Otherwise the joystick and jump button hide while typing, and behind the menu and the drop dialog. They hide at the end of the frame, because a joystick hidden in the middle of a touch lets go of the finger holding it.
 - The bar and the chat panel only cover them. A `TouchScreenButton` also reacts to a press on something above it, so `set_covered()` cuts the covered part out of the jump button's shape. `set_taken()` does the same for the hotbar and the open bag. Its action stays: taken away under a finger, the jump would stay pressed.
@@ -137,6 +144,17 @@ Building together, load test on a Mac with Apple M5, without the network. Everyb
 | Low-end, slowest frame while joining, host and visitor | 11.7 and 27.3 ms | 17.1 and 56.8 ms |
 
 Memory: 101 to 108 MB. The host's slowest frame isn't the joining, which stays under 5 ms at 16 players: it came at another moment in each run. A visitor's slowest frame is under the cover. The host's upload breaks first: each change goes to every visitor. Above 32 players, send only what is near. Phones, two networks, and the time the graphics card takes: NOT MEASURED.
+
+Talking together, the same way, as the host with the chat panel open. Everybody but the own player walks and says 80 characters every second, and one talks with the NPC.
+
+| | 16 players | 64 players |
+|---|---|---|
+| Median and 95% of frames | 3.7 to 4.0 ms, 5.6 ms | 9.3 ms, 12.2 ms |
+| Slowest frame | 12.0 to 31.7 ms | 22.3 ms |
+| Host sends for talking | 26 KB a second | 375 KB a second |
+| Low-end, median and 95% | 4.8 ms, 6.7 ms | 9.7 ms, 11.2 ms |
+
+Memory: 105 to 117 MB. Laying out the texts of the panel and the bubbles takes the time, and the host's upload grows with the square of the players. Above 32, send bubbles only to those near.
 
 Dropping an item asks `MapSquares` only about the squares around the player, whatever the size of the map.
 

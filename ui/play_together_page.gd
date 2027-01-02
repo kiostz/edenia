@@ -10,6 +10,8 @@ signal join_chosen(player_name: String, code: String)
 signal cancel_chosen
 ## Stop hosting, or leave the host's map.
 signal leave_chosen
+## Hide what this player says on this device, or show it again.
+signal mute_chosen(id: int, is_muted: bool)
 signal back_chosen
 ## The page has to be this much higher, in game pixels, to stay above a phone's keyboard.
 signal lift_changed(pixels: float)
@@ -20,11 +22,17 @@ enum View { FORM, WAITING, FAILED, TOGETHER }
 const KEYBOARD_GAP: float = 16.0
 ## Seconds for which the Copy button says that it worked.
 const COPIED_TIME: float = 2.0
+const ROW_HEIGHT: float = 56.0
+const ROW_GAP: float = 8.0
+const MUTE_WIDTH: float = 140.0
+## The list is at most this many rows high. The half one shows that it goes on.
+const MOST_ROWS: float = 3.5
 
 var _view: View = View.FORM
 var _is_phone: bool = false
 var _can_play: bool = true
 var _lift: float = 0.0
+var _rows: Dictionary[int, Row] = {}
 
 @onready var _form: Control = $Form
 @onready var _name: LineEdit = $Form/NameRow/Name
@@ -39,7 +47,8 @@ var _lift: float = 0.0
 @onready var _together: Control = $Together
 @onready var _shown_code: Label = $Together/CodeRow/Code
 @onready var _copy: Button = $Together/CodeRow/Copy
-@onready var _players: Label = $Together/Players
+@onready var _scroll: ScrollContainer = $Together/Scroll
+@onready var _list: VBoxContainer = $Together/Scroll/Rows
 @onready var _leave: Button = $Together/Leave
 @onready var _back: Button = $Back
 @onready var _copied: Timer = $Copied
@@ -115,9 +124,12 @@ func show_failure(text: String, can_try_again: bool) -> void:
 	_again.visible = can_try_again
 
 
-func show_together(code: String, names: Array[String], is_host: bool) -> void:
+## `players` is everyone by number, in the order to show.
+func show_together(
+	code: String, players: Dictionary[int, String], own_id: int, muted: Array[int], is_host: bool
+) -> void:
 	_shown_code.text = code
-	_players.text = "Here: " + ", ".join(names)
+	_show_players(players, own_id, muted)
 	_leave.text = "Stop hosting" if is_host else "Leave"
 	_show(View.TOGETHER)
 
@@ -157,6 +169,32 @@ func _show(view: View) -> void:
 	# What was highlighted is hidden now.
 	if had_focus and changed and is_visible_in_tree():
 		first().grab_focus()
+
+
+## A row stays while its player is here, so the highlight and the scrolling stay too.
+func _show_players(players: Dictionary[int, String], own_id: int, muted: Array[int]) -> void:
+	var lost_focus: bool = false
+	for id: int in _rows.keys():
+		if not players.has(id):
+			lost_focus = lost_focus or _rows[id].mute.has_focus(true)
+			_rows[id].queue_free()
+			_rows.erase(id)
+	for id: int in players:
+		if not _rows.has(id):
+			_rows[id] = Row.new()
+			_rows[id].mute.visible = id != own_id
+			_rows[id].mute.pressed.connect(_on_mute_pressed.bind(id))
+			_list.add_child(_rows[id])
+		_rows[id].label.text = players[id] + (" (you)" if id == own_id else "")
+		_rows[id].show_muted(id in muted)
+	var shown: float = minf(_rows.size(), MOST_ROWS)
+	_scroll.custom_minimum_size.y = shown * ROW_HEIGHT + (ceilf(shown) - 1.0) * ROW_GAP
+	if lost_focus and is_visible_in_tree():
+		first().grab_focus()
+
+
+func _on_mute_pressed(id: int) -> void:
+	mute_chosen.emit(id, not _rows[id].is_muted)
 
 
 func _update() -> void:
@@ -226,3 +264,24 @@ func _set_lift(pixels: float) -> void:
 	if not is_equal_approx(pixels, _lift):
 		_lift = pixels
 		lift_changed.emit(pixels)
+
+
+class Row extends HBoxContainer:
+	var is_muted: bool = false
+	var label: Label = Label.new()
+	var mute: Button = Button.new()
+
+	func _init() -> void:
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		custom_minimum_size.y = ROW_HEIGHT
+		mouse_filter = Control.MOUSE_FILTER_PASS
+		mute.custom_minimum_size = Vector2(MUTE_WIDTH, ROW_HEIGHT)
+		# A finger that starts on the button can still scroll the list.
+		mute.mouse_filter = Control.MOUSE_FILTER_PASS
+		add_child(label)
+		add_child(mute)
+
+	func show_muted(on: bool) -> void:
+		is_muted = on
+		mute.text = "Unmute" if on else "Mute"

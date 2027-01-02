@@ -36,8 +36,26 @@ func say(text: String) -> void:
 	_bubble.hold(text)
 
 
+func is_speaking() -> bool:
+	return _bubble.visible
+
+
+func is_saying(text: String) -> bool:
+	return _bubble.held_text() == text
+
+
 func stop_saying() -> void:
 	_bubble.let_go()
+
+
+## What is said stays for its time, or until something else is said.
+func finish_saying() -> void:
+	_bubble.release()
+
+
+## Takes everything away at once.
+func hush() -> void:
+	_bubble.hush()
 
 
 ## Whether a press at `point` in the level is for this NPC.

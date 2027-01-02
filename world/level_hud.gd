@@ -12,6 +12,8 @@ signal covered_top_changed(height: float)
 
 ## Seconds for which the bar says what happened, such as that a visitor couldn't connect.
 const NEWS_TIME: float = 6.0
+## What an NPC says until the first word of an answer.
+const THINKING: String = "…"
 
 @export var player: Player
 ## Everyone in the level who can be talked to.
@@ -35,9 +37,10 @@ var _talking_to: Npc
 var _own: Carrier
 var _inventory: Inventory
 var _hotbar: Hotbar
-## Playing together when this level was loaded; it is loaded anew when that changes. Chat and
-## talking are off then: they aren't sent to the others yet.
-var _is_together: bool = false
+## For each NPC the other player whose answer it shows or showed last.
+var _answered: Dictionary[Npc, int] = {}
+## An AI answer came from another player's device.
+var _has_heard_ai: bool = false
 ## The last try was to join, so it can be tried again.
 var _was_joining: bool = false
 ## What the bar says about the save. Empty when all is well.
@@ -52,6 +55,7 @@ var _save_line: String = ""
 @onready var _menu: GameMenu = $GameMenu
 @onready var _talk_button: TalkButton = $TalkButton
 @onready var _talk: NpcTalk = $NpcTalk
+@onready var _shared_talk: SharedTalk = $SharedTalk
 @onready var _bag: BagPanel = $BagPanel
 @onready var _drop_dialog: DropDialog = $DropDialog
 @onready var _map_press: MapPress = $MapPress
@@ -59,7 +63,6 @@ var _save_line: String = ""
 
 
 func _ready() -> void:
-	_is_together = _session.is_together()
 	_covered = covered_top()
 	_chat_field.typing_changed.connect(_on_chat_typing_changed)
 	_chat_field.message_posted.connect(_on_chat_message_posted)
@@ -112,6 +115,8 @@ func _on_top_bar_moved() -> void:
 	player.set_bubble_top_margin(covered_top())
 	for npc: Npc in npcs:
 		npc.set_bubble_top_margin(covered_top())
+	if shared_map != null and shared_map.other_players != null:
+		shared_map.other_players.set_bubble_top_margin(covered_top())
 	_talk_button.top_margin = covered_top()
 	_touch_controls.set_covered(_top_bar.bottom())
 	if covered_top() != _covered:
@@ -143,7 +148,7 @@ func _on_drop_dialog_opened_changed(_open: bool) -> void:
 
 
 func _update_chat_field() -> void:
-	_chat_field.set_enabled(not (_is_together or _menu.is_open() or _drop_dialog.visible))
+	_chat_field.set_enabled(not (_cover.visible or _menu.is_open() or _drop_dialog.visible))
 
 
 func _on_touch_page_changed(open: bool) -> void:
@@ -165,7 +170,7 @@ func _is_free() -> bool:
 func _update_controls() -> void:
 	var is_free: bool = _is_free()
 	player.set_controls_enabled(is_free)
-	_talk_button.set_enabled(is_free and not _is_together)
+	_talk_button.set_enabled(is_free)
 	if block_work != null:
 		block_work.set_enabled(is_free)
 	if not is_free:
@@ -175,8 +180,13 @@ func _update_controls() -> void:
 
 
 func _on_chat_message_posted(_sender_id: int, text: String) -> void:
+	_show_own(text)
+	_shared_talk.say(text)
+
+
+func _show_own(text: String) -> void:
 	player.say(text)
-	_chat_panel.add_message(ChatPanel.LOCAL_NAME, text)
+	_chat_panel.add_message(_shared_talk.own_name(), text)
 
 
 ## Shown on the touch page. Otherwise hidden while typing, behind the menu and the drop
@@ -285,12 +295,14 @@ func _connect_save() -> void:
 	saved_level.watch(npcs)
 	if saved_level.is_loading():
 		_cover.show()
+		_update_chat_field()
 		_update_controls()
 
 
 func _on_level_loaded() -> void:
 	if _cover.visible:
 		_cover.hide()
+		_update_chat_field()
 		_update_controls()
 
 
@@ -318,7 +330,7 @@ func _connect_talk() -> void:
 		npc.player_came.connect(_on_player_came)
 		npc.tapped.connect(_on_npc_tapped)
 	_talk_button.watch(player, npcs)
-	_talk_button.chosen.connect(_start_talk)
+	_talk_button.chosen.connect(_on_talk_chosen)
 	_chat_field.talk_message_posted.connect(_on_talk_message_posted)
 	_chat_field.talk_ended.connect(_on_talk_ended)
 	_talk.reply_changed.connect(_on_reply_changed)
@@ -326,6 +338,11 @@ func _connect_talk() -> void:
 	_talk.summary_written.connect(_on_summary_written)
 	_talk.ai_changed.connect(_on_ai_changed)
 	_on_ai_changed(_talk.uses_ai())
+	_shared_talk.setup(npcs.size())
+	_shared_talk.turn_given.connect(_on_turn_given)
+	_shared_talk.turn_lost.connect(_on_turn_lost)
+	_shared_talk.turn_changed.connect(_on_turn_changed)
+	_shared_talk.heard.connect(_on_heard)
 
 
 ## The player's keys, on the Talk button and in what NPCs know. Phones have no keys.
@@ -341,21 +358,88 @@ func _on_player_came(npc: Npc) -> void:
 	_show_keys()
 
 
-func _start_talk(npc: Npc) -> void:
-	if _chat_field.open_talk(npc.sheet.npc_name):
-		_talking_to = npc
-		_talk.begin(npc)
+func _on_talk_chosen(npc: Npc) -> void:
+	_shared_talk.want_turn(npcs.find(npc))
 
 
 func _on_npc_tapped(npc: Npc) -> void:
 	if _talk_button.can_reach(npc):
-		_start_talk(npc)
+		_on_talk_chosen(npc)
+
+
+## The answer takes a moment while playing together. By now the player may have walked away or
+## opened the menu.
+func _on_turn_given(index: int) -> void:
+	var npc: Npc = npcs[index]
+	if not _talk_button.can_reach(npc) or not _chat_field.open_talk(npc.sheet.npc_name):
+		_shared_talk.end_talk()
+		return
+	_talking_to = npc
+	_talk.begin(npc)
+
+
+func _on_turn_lost(index: int) -> void:
+	if _talking_to == null:
+		return
+	# Closes the field, which ends the talk.
+	_chat_field.toggle()
+	_tell_news("%s stopped waiting." % npcs[index].sheet.npc_name)
+
+
+func _on_turn_changed(index: int) -> void:
+	_talk_button.show_busy(npcs[index], _shared_talk.other_talker(index))
+
+
+## What another player said, or an NPC said to them.
+func _on_heard(line: TalkLine) -> void:
+	var who: String = _shared_talk.name_of(line.sender)
+	if line.kind == TalkLine.Kind.SAID:
+		_show_other(line.sender, who, line.text)
+		return
+	var npc: Npc = npcs[line.npc]
+	match line.kind:
+		TalkLine.Kind.ASKED:
+			_show_other(line.sender, who, line.text)
+			_answered[npc] = line.sender
+			npc.say(THINKING)
+		TalkLine.Kind.GROWING, TalkLine.Kind.ANSWERED:
+			_answered[npc] = line.sender
+			npc.say(line.text)
+			if line.is_by_ai and not _has_heard_ai:
+				_has_heard_ai = true
+				_on_ai_changed(_talk.uses_ai())
+			if line.kind == TalkLine.Kind.ANSWERED:
+				_chat_panel.add_message(npc.sheet.npc_name, line.text)
+		TalkLine.Kind.ENDED:
+			if npc.is_saying(THINKING):
+				npc.stop_saying()
+			else:
+				npc.finish_saying()
+
+
+func _show_other(id: int, player_name: String, text: String) -> void:
+	if shared_map != null and shared_map.other_players != null:
+		shared_map.other_players.say(id, text)
+	_chat_panel.add_message(player_name, text)
+
+
+## Takes away what a muted player still shows.
+func _on_mute_chosen(id: int, is_muted: bool) -> void:
+	_shared_talk.set_muted(id, is_muted)
+	if is_muted:
+		if shared_map != null and shared_map.other_players != null:
+			shared_map.other_players.hush(id)
+		for npc: Npc in npcs:
+			if npc != _talking_to and _answered.get(npc, TalkLine.NOBODY) == id:
+				npc.hush()
+	_show_session()
 
 
 func _on_talk_message_posted(text: String) -> void:
-	player.say(text)
-	_chat_panel.add_message(ChatPanel.LOCAL_NAME, text)
-	_talking_to.say("…")
+	_show_own(text)
+	_shared_talk.ask(text)
+	_talking_to.say(THINKING)
+	_answered.erase(_talking_to)
 	_chat_field.set_can_send(false)
 	# May answer at once.
 	_talk.send(text)
@@ -363,10 +447,12 @@ func _on_talk_message_posted(text: String) -> void:
 
 func _on_reply_changed(text: String) -> void:
 	_talking_to.say(text)
+	_shared_talk.answer(text, false, _talk.uses_ai())
 
 
 func _on_reply_finished(text: String) -> void:
 	_talking_to.say(text)
+	_shared_talk.answer(text, true, _talk.uses_ai())
 	_chat_panel.add_message(_talking_to.sheet.npc_name, text)
 	_chat_field.set_can_send(true)
 
@@ -374,6 +460,7 @@ func _on_reply_finished(text: String) -> void:
 func _on_talk_ended() -> void:
 	# A reply that is cut off is reported now, so who it came from is still needed.
 	_talk.end()
+	_shared_talk.end_talk()
 	_talking_to.stop_saying()
 	_talking_to = null
 
@@ -386,7 +473,7 @@ func _on_summary_written(npc: Npc, text: String) -> void:
 
 func _on_ai_changed(on: bool) -> void:
 	for npc: Npc in npcs:
-		npc.show_ai(on)
+		npc.show_ai(on or _has_heard_ai)
 
 
 # Playing together
@@ -400,6 +487,7 @@ func _connect_session() -> void:
 	page.join_chosen.connect(_on_join_chosen)
 	page.cancel_chosen.connect(_session.leave)
 	page.leave_chosen.connect(_session.leave)
+	page.mute_chosen.connect(_on_mute_chosen)
 	_session.state_changed.connect(_show_session)
 	_session.players_changed.connect(_show_session)
 	_session.failed.connect(_on_session_failed)
@@ -407,10 +495,6 @@ func _connect_session() -> void:
 	_session.entered.connect(_load_anew)
 	_session.left.connect(_load_anew)
 	_show_session()
-	if _is_together:
-		_top_bar.show_chat_button(false)
-		_update_chat_field()
-		_update_controls()
 	if _session.is_host():
 		# The next thing a host does is giving the code to a friend.
 		_menu.open_together()
@@ -442,9 +526,11 @@ func _show_session() -> void:
 		GameSession.State.JOINING:
 			page.show_waiting("Connecting…")
 		_:
-			var names: Array[String] = []
-			names.assign(_session.players().values())
-			page.show_together(_session.code(), names, _session.is_host())
+			var muted: Array[int] = []
+			muted.assign(_session.players().keys().filter(_shared_talk.is_muted))
+			page.show_together(
+				_session.code(), _session.players(), _session.own_id(), muted, _session.is_host()
+			)
 
 
 ## What is wrong with the save, or else the code and the number of players.
@@ -470,7 +556,11 @@ func _show_failure(reason: GameSession.Reason, can_try_again: bool) -> void:
 
 
 func _on_someone_failed(player_name: String) -> void:
-	_top_bar.set_note("%s couldn't connect" % player_name)
+	_tell_news("%s couldn't connect" % player_name)
+
+
+func _tell_news(text: String) -> void:
+	_top_bar.set_note(text)
 	get_tree().create_timer(NEWS_TIME).timeout.connect(_show_session)
 
 

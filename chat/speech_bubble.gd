@@ -144,6 +144,20 @@ func let_go() -> void:
 		advance(0.0)
 
 
+## The held message gets an end time, as if it was said now.
+func release() -> void:
+	if _held != null:
+		_held.age = 0.0
+		_held = null
+
+
+## Takes every message away.
+func hush() -> void:
+	while not _shown.is_empty():
+		_take_away(0)
+	advance(0.0)
+
+
 ## Moves the time on by `delta` seconds: fades and removes messages, and places the rest.
 func advance(delta: float) -> void:
 	for index: int in range(_shown.size() - 1, -1, -1):
@@ -203,6 +217,10 @@ func _place() -> void:
 	var view: Rect2 = get_viewport_rect().grow_side(SIDE_TOP, -top_margin)
 	var screen: Rect2 = get_canvas_transform().affine_inverse() * view
 	var tip: Vector2 = global_position
+	# Made unseen this way, so that the time of the messages goes on.
+	modulate.a = 1.0 if _is_near(get_canvas_transform().affine_inverse() * get_viewport_rect()) else 0.0
+	if modulate.a == 0.0:
+		return
 	var out: float = _tail_size.y - TAIL_OVERLAP
 	_choose_side(tip.y - screen.position.y, screen.end.y - tip.y - below, height + out)
 
@@ -219,6 +237,12 @@ func _place() -> void:
 		message.box.position = Vector2(kept_inside(wanted, screen).x, top) - tip
 		top += box.y + GAP
 	_place_tail(oldest.box if _is_below else newest.box)
+
+
+func _is_near(screen: Rect2) -> bool:
+	var nearest: Vector2 = global_position.clamp(screen.position, screen.end)
+	var away: Vector2 = (global_position - nearest).abs()
+	return maxf(away.x, away.y) <= tuning.edge_reach
 
 
 ## Above the head unless there is no room and more of it below.

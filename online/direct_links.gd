@@ -13,6 +13,8 @@ const FIND_ADDRESS: String = "stun:stun.cloudflare.com:3478"
 ## The most milliseconds a host waits for the visitors to hang up.
 const LAST_WAIT: int = 300
 const WAIT_STEP: int = 5
+## One more channel, for `Talks`. What is sent on it is lost unless both sides ask for it.
+const CHANNELS: Array = [MultiplayerPeer.TRANSFER_MODE_RELIABLE]
 
 ## For trying out what happens when a router is in the way.
 var is_blocked: bool = false
@@ -29,14 +31,14 @@ func is_available() -> bool:
 func start_host() -> MultiplayerPeer:
 	close()
 	_peer = WebRTCMultiplayerPeer.new()
-	return _peer if _peer.create_server() == OK else null
+	return _peer if _peer.create_server(CHANNELS) == OK else null
 
 
 ## The side of the visitor with this number, who starts the link. Null if it can't be made.
 func start_visitor(id: int) -> MultiplayerPeer:
 	close()
 	_peer = WebRTCMultiplayerPeer.new()
-	if _peer.create_client(id) != OK or not add(HOST):
+	if _peer.create_client(id, CHANNELS) != OK or not add(HOST):
 		return null
 	return _peer if _links[HOST].connection.create_offer() == OK else null
 

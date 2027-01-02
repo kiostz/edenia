@@ -3,7 +3,7 @@ extends Resource
 ## Numbers of playing together.
 
 ## Raise it with every change to what is sent: only equal versions can play together.
-@export var version: int = 2
+@export var version: int = 3
 ## Address of the introducer. Empty until it is online.
 @export var introducer: String = ""
 ## The host included.
@@ -27,6 +27,14 @@ extends Resource
 @export var map_piece: int = 16384
 ## The most asks in one message.
 @export var most_asks: int = 32
+
+@export_group("Talking")
+## Seconds between two messages or questions of one player.
+@export var line_pace: float = 1.0
+## The most of them that wait for their time. More are dropped.
+@export var most_lines_waiting: int = 5
+## How often a growing answer is sent, at most.
+@export var answers_per_second: int = 10
 
 @export_group("The host's check of a step")
 ## How much faster than the rules of walking a visitor may be, as a part: places are rounded.

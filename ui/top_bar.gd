@@ -91,10 +91,6 @@ func set_note(text: String) -> void:
 	_update_grip()
 
 
-func show_chat_button(is_shown: bool) -> void:
-	_chat_button.visible = is_shown
-
-
 func panel_height() -> float:
 	return _shown
 

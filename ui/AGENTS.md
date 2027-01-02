@@ -32,7 +32,8 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - `PlayTogetherPage` only shows what it is told and reports what was pressed; `world/level_hud.gd` connects it with [online](../online/AGENTS.md). Changed text in a `LineEdit` is reported at the end of the frame.
 - `GameMenu` lifts its window while a phone's keyboard is open, so the field being typed in stays visible.
 - While playing together the top bar's text is the code and the number of players; trouble with the save replaces it until it is solved, and the code is still on the Play together page.
-- `set_note()` shows a text in the top bar, and hides the grip when the text reaches it, and `show_chat_button()` hides its chat button: both for playing together.
+- `set_note()` shows a text in the top bar, and hides the grip when the text reaches it.
+- The Play together page lists the players in one column that scrolls, with Mute beside each but the own one. A row stays while its player is here, so highlight and scrolling do too. Its buttons have mouse filter Pass, so a finger that starts on one can scroll. With a mouse as the finger the first drag from a button doesn't: the press highlights it, and Godot then ends the drag.
 - Esc and Start (`menu`) open and close it, from unhandled input: a text field being typed in uses up Esc itself, so the first Esc only closes the field. Esc is also in `ui_cancel`, so `menu` is tested first.
 - A press outside the window closes it when let go, by the same finger. Closed on the way down, the same press reached the menu button and opened it again.
 - Opened by key or gamepad, Resume has the focus. Opened by mouse or finger nothing has, so Enter presses nothing until Up, Down or Tab. Godot moves the highlight and presses the button with the `ui_*` actions.
@@ -64,6 +65,7 @@ The dark bar across the top of the screen, and the menu in the middle. Dragging 
 - 40 pixels high, with a chat button of 80 by 30, after the user played it at 64. The button takes a press over the bar's full height. That is about 24 points on a phone, below the 44 to 48 phone makers advise. Cost if wrong, seen as missed presses on a phone: one number and the button's picture. (2026-12-29)
 - A tap is under 12 pixels of movement. Cost if wrong: one number. (2026-12-29)
 - A tall panel shrinks while typing and then returns to its height. The player can read while answering. Cost if wrong: remove the limit. (2026-12-29)
+- The players with Mute are one scrolling column. Cost if wrong: one layout. (2027-01-02)
 - Default: dragging or tapping the bar while typing keeps the text; the chat button cancels. Cost if wrong: one connection. (2026-12-29)
 - Default: heights below 40 are not remembered for the next tap. Cost if wrong: one number. (2026-12-29)
 - The menu is a window in the middle, with Resume, Play together, Controls and Quit; Esc, the menu button and Start open it; the game keeps running; Quit doesn't ask. Cost if wrong: small changes; a pause only works for a single player. (2026-12-29)

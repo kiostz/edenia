@@ -12,6 +12,8 @@ var _feet: float = 0.0
 var _is_rising: bool = false
 
 @onready var _look: PlayerLook = $Look
+@onready var _bubble: SpeechBubble = $SpeechBubble
+@onready var _bubble_ground_y: float = _bubble.position.y
 
 
 func _ready() -> void:
@@ -22,8 +24,22 @@ func show_name(player_name: String) -> void:
 	_look.show_name(player_name)
 
 
+func say(text: String) -> void:
+	_bubble.show_message(text)
+
+
+func hush() -> void:
+	_bubble.hush()
+
+
+## Keeps the bubble below a strip of `margin` pixels at the top of the view.
+func set_bubble_top_margin(margin: float) -> void:
+	_bubble.top_margin = margin
+
+
 func show_pose(pose: MovePose) -> void:
 	position = pose.place
+	_bubble.position.y = _bubble_ground_y - pose.feet
 	# Nobody sends that a jump began; it shows in the feet.
 	var is_rising: bool = _is_rising
 	if absf(pose.feet - _feet) > LEAST_RISE:

@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://inventory/drop_dialog.tscn" id="14_drop"]
 [ext_resource type="Script" path="res://building/map_press.gd" id="15_map"]
 [ext_resource type="Script" path="res://world/loading_cover.gd" id="16_cover"]
+[ext_resource type="Script" path="res://world/shared_talk.gd" id="17_share"]
+[ext_resource type="Resource" uid="uid://cd71luyejp5mu" path="res://chat/chat_tuning.tres" id="18_chat"]
 
 [node name="LevelHud" type="Node" unique_id=1701815755]
 script = ExtResource("1_4rb02")
@@ -83,6 +85,12 @@ script = ExtResource("9_talk")
 tuning = ExtResource("10_tune")
 ai_tuning = ExtResource("11_tune")
 blocked = ExtResource("12_words")
+
+[node name="SharedTalk" type="Node" parent="."]
+script = ExtResource("17_share")
+chat_tuning = ExtResource("18_chat")
+ai_tuning = ExtResource("11_tune")
+npc_tuning = ExtResource("10_tune")
 
 [node name="BagPanel" parent="." instance=ExtResource("13_bag")]
 

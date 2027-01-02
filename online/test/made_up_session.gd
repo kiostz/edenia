@@ -14,6 +14,7 @@ func _init(as_state: State, count: int) -> void:
 	_counted.visitors = count - 1
 	moves = _counted
 	changes = CountedChanges.new()
+	talks = CountedTalks.new()
 	for id: int in range(HOST, count + 1):
 		_players[id] = "Player %d" % id
 
@@ -21,6 +22,7 @@ func _init(as_state: State, count: int) -> void:
 func _ready() -> void:
 	add_child(moves)
 	add_child(changes)
+	add_child(talks)
 
 
 func _process(_delta: float) -> void:
@@ -89,4 +91,16 @@ class CountedChanges extends Changes:
 		bytes_sent += bytes.size()
 
 	func send_own(_id: int, bytes: PackedByteArray) -> void:
+		bytes_sent += bytes.size()
+
+
+class CountedTalks extends Talks:
+	var to_host: Array[PackedByteArray] = []
+	var bytes_sent: int = 0
+
+	func send_to_host(bytes: PackedByteArray) -> void:
+		to_host.append(bytes)
+		bytes_sent += bytes.size()
+
+	func send_to_visitor(_id: int, bytes: PackedByteArray) -> void:
 		bytes_sent += bytes.size()

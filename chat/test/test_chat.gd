@@ -87,6 +87,8 @@ func _run() -> void:
 	await _check_stack()
 	await _check_flip()
 	await _check_bubble_corners()
+	await _check_far_away()
+	await _check_held()
 	_check_drawing()
 	_check_map_panel()
 	await _check_panel_count()
@@ -550,6 +552,58 @@ func _expect_whole(what: String) -> void:
 			_expect(boxes[n].position.y >= boxes[n - 1].get_rect().end.y, "%s: boxes overlap" % what)
 	var end: PanelContainer = boxes.front() if _tail.flip_v else boxes.back()
 	_expect(end.get_global_rect().grow(0.01).intersects(_tail_rect()), "%s: the tail is loose" % what)
+
+
+## Someone outside the screen: at its edge up to `edge_reach`, then not at all.
+func _check_far_away() -> void:
+	_expect(TUNING.edge_reach == 128.0, "a bubble stays for 2 squares")
+	_place(OPEN_GROUND)
+	_bubble.top_level = true
+	_bubble.global_position = OPEN_GROUND
+	await _say("hi")
+	var screen: Rect2 = _bubble.get_canvas_transform().affine_inverse() * get_viewport_rect()
+	var middle: Vector2 = screen.get_center()
+	for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		var edge: Vector2 = middle + side * screen.size * 0.5
+		for away: float in [0.0, 128.0, 129.0]:
+			_bubble.global_position = edge + side * away
+			_bubble.advance(0.0)
+			_expect((_bubble.modulate.a > 0.0) == (away < 129.0), "%s, %s outside" % [side, away])
+			if away == 128.0:
+				_expect(screen.grow(0.01).encloses(_boxes()[0].get_global_rect()), "%s: not at the edge" % side)
+	_bubble.advance(4.0)
+	_bubble.global_position = middle
+	_bubble.advance(0.0)
+	_expect(_bubble.modulate.a == 1.0, "back in time, and it doesn't show")
+	_bubble.global_position = middle + Vector2(5000.0, 0.0)
+	_bubble.advance(2.0)
+	_expect(not _bubble.visible, "its time stands still far away")
+	_bubble.top_level = false
+	_bubble.position = Vector2(0.0, -66.0)
+	_place(OPEN_GROUND)
+	_clear()
+
+
+func _check_held() -> void:
+	_bubble.hold("one")
+	for frame: int in SHOW_FRAMES:
+		await get_tree().process_frame
+	_bubble.advance(60.0)
+	_expect(_texts() == (["one"] as Array[String]), "a held text has no end")
+	_bubble.release()
+	_bubble.advance(4.9)
+	_expect(_texts() == (["one"] as Array[String]), "let go of, it goes too early")
+	_bubble.advance(1.0)
+	_expect(_texts().is_empty(), "let go of, it stays")
+	_bubble.hold("two")
+	_player.say("three")
+	for frame: int in SHOW_FRAMES:
+		await get_tree().process_frame
+	_bubble.hush()
+	_expect(not _bubble.visible and _bubble.held_text() == "", "something is left")
+	_bubble.hold("four")
+	_expect(_bubble.held_text() == "four", "nothing can be held any more")
+	_bubble.hush()
 
 
 ## Near the top of the screen the messages go below the player, with the tail on top.

@@ -1,6 +1,6 @@
 # online
 
-Playing together: a friend joins with a code, and both walk and build on the host's map. A player's PC hosts, over direct links ([0013](../docs/adr/0013-player-hosted-multiplayer.md)). Chat and talks with NPCs aren't shared yet.
+Playing together: a friend joins with a code, and both walk, build and talk on the host's map. A player's PC hosts, over direct links ([0013](../docs/adr/0013-player-hosted-multiplayer.md)).
 
 ## Files
 
@@ -9,13 +9,15 @@ Playing together: a friend joins with a code, and both walk and build on the hos
 - `direct_links.gd`: `DirectLinks`, the links between host and visitors. The only script that names WebRTC.
 - `moves.gd`: `Moves`, a child of `Session` with the messages about places.
 - `changes.gd`: `Changes`, a child of `Session` with the messages about the map and the bags, as bytes. `change_packet.gd`: `ChangePacket`, what those bytes mean; it refuses a wrong message whole. `map_parcel.gd`: `MapParcel`, a whole map in pieces. What is done with them is in [world](../world/AGENTS.md).
+- `talks.gd`: `Talks`, a child of `Session` with what players say, as bytes, on a channel of its own. `talk_line.gd`: `TalkLine`, one message, question or answer. `talk_packet.gd`: `TalkPacket`, its bytes; it refuses a wrong one whole and cuts a long text. `talk_queue.gd`: `TalkQueue`, the pace of one player's lines. `talk_turns.gd`: `TalkTurns`, who talks with which NPC. What is done with them is in [world](../world/AGENTS.md).
 - `late_line.gd`: `LateLine`, holds messages back to try a slow connection.
-- `other_players.gd`: `OtherPlayers`, stands in a level: sends this device's place, draws the others, and on the host checks each step. `other_player.tscn`, `other_player.gd`: `OtherPlayer`, one of them, without a body.
+- `other_players.gd`: `OtherPlayers`, stands in a level: sends this device's place, draws the others and their bubbles, and on the host checks each step. `other_player.tscn`, `other_player.gd`: `OtherPlayer`, one of them, without a body.
 - `join_code.gd`, `join_check.gd`, `move_pose.gd`, `move_packet.gd`, `step_check.gd`, `late_places.gd`: the rules for codes, names and letting in, places as bytes, the host's check of a step, and drawing others a little late. No nodes, input or drawing.
 - `online_tuning.gd` / `online_tuning.tres`: all numbers, the version, and the introducer's address. Change them here, never in code.
 - `worker/`: the introducer, in JavaScript, with its own [README](worker/README.md). Godot skips it.
 - `test/test_join_rules.tscn`, `test/test_moving.tscn`, `test/test_session.tscn`: automatic checks of the rules, of the host's check with the real `Player` walking at random, and of every way joining can go wrong. `made_up_net.gd` and `made_up_session.gd` stand in for the network. A wrong result prints an error. The real add-on and network aren't covered.
 - `test/test_changes.tscn`: each message there and back, cut short, and made of random bytes. Building together is checked in [world](../world/AGENTS.md).
+- `test/test_talk_rules.tscn`: the same for what players say, with its pace and the turns.
 - `test/test_load_players.tscn`: load test; `--count` is everybody on the map, `--side` is host or visitor. Run from the folder that holds `edenia/`: `"$GODOT" --path edenia --position -6000,-6000 --disable-vsync --fixed-fps 60 res://online/test/test_load_players.tscn -- --count=16 --side=host`.
 
 ## How it works
@@ -30,6 +32,10 @@ Playing together: a friend joins with a code, and both walk and build on the hos
 - What a player asks for goes out with the next place, so the host judges reach from where they really were. The asks are numbered; each answer says which was the last one done. Answers go out in the tick they are made.
 - The host sends how things are now ("this square is a crate"), not what was done. The same twice changes nothing, and several changes in one tick become one.
 - Map, bags and "put back" share one reliable channel, so a new block always arrives before the "put back" it causes. Before a "put back", `putting_back` lets waiting changes go first.
+- `DirectLinks` asks for one more reliable channel, number 1, for `Talks`. Both sides have to, or what is sent on it is lost without a word.
+- A line says who it is from by number only, and the host takes that number from the link. Names come from the list of players, so nobody speaks in another's name.
+- One message or question a second for each player. One that comes too early waits, at most 5 of them, on the player's device and again on the host, because a slow connection pushes lines together. Nothing overtakes: an answer stays behind its question.
+- Godot prints an error for text that isn't UTF-8, so `TalkPacket` looks at the bytes first.
 - A newcomer's level says it is ready; then the map comes, one piece of 16 KB with each place, and what changed meanwhile after it.
 - `StepCheck` knows two things the physics doesn't: a block placed in the last ticks, and one just gone from under someone, who may go on standing there for `gone_block_time`.
 - Godot sends an empty byte array as a message without an argument and then refuses it, so `Changes.READY` has one byte.
@@ -42,8 +48,9 @@ Playing together: a friend joins with a code, and both walk and build on the hos
 
 ## Used by other features
 
-- `world/level_hud.gd` connects `Session` with the menu's `PlayTogetherPage` and the top bar, and switches off what isn't shared yet ([world](../world/AGENTS.md), [ui](../ui/AGENTS.md)). `world/host_share.gd` and `world/visitor_share.gd` use `Changes` and `ChangePacket`. `world/testplay_full_level.tscn` has the `OtherPlayers`.
+- `world/level_hud.gd` connects `Session` with the menu's `PlayTogetherPage` and the top bar ([world](../world/AGENTS.md), [ui](../ui/AGENTS.md)). `world/host_share.gd` and `world/visitor_share.gd` use `Changes` and `ChangePacket`, `world/shared_talk.gd` `Talks` and the rules for talking. `world/testplay_full_level.tscn` has the `OtherPlayers`.
 - Uses `Player`, `PlayerLook`, `JumpMotion` and the tuning of [player](../player/AGENTS.md), and `HeightRules` of [world](../world/AGENTS.md).
+- The text of a line is cleaned by `ChatMessage` of [chat](../chat/AGENTS.md).
 - The player's name is in [settings](../settings/AGENTS.md).
 
 ## Decisions
@@ -51,7 +58,9 @@ Playing together: a friend joins with a code, and both walk and build on the hos
 - The [WebRTC add-on](../addons/webrtc_native/README.md) is version 1.2.2, unchanged, over 1.2.1 and over a build of our own: the makers' newest, with newer connection fixes. Cost if wrong: one address and one fingerprint. (2027-01-02)
 - Hosting opens the host's own saved map, and it goes on being saved. A visitor sees that map with the bag they had there; their own map waits. Cost if wrong: one condition. (2027-01-02)
 - Default: an ask waits for the next place, 25 milliseconds on average. Without it, filling a row while walking is often refused. Cost if wrong: one function. (2027-01-02)
-- Default: map and bags use Godot's built-in reliable channel. Chat still gets its own. Cost if wrong: one number. (2027-01-02)
+- Default: map and bags use Godot's built-in reliable channel; talking has its own. Cost if wrong: one number. (2027-01-02)
+- Default: a line that comes too early waits instead of being dropped. Cost if wrong: one function. (2027-01-02)
+- Default: a growing answer is sent whole, at most 10 times a second. Cost if wrong: one number. (2027-01-02)
 - Default: a bag is sent whole, about 100 bytes, each time it changes. Cost if wrong: one function. (2027-01-02)
 - Default: who stood on a block that is gone may go on standing for 1 second; 0.5 is too short at 400 milliseconds of delay. Cost if wrong: one number. (2027-01-02)
 - Default: the host checks name, version and room over the direct link, so the rules are in one place. The name also passes through the Worker, unread and not kept, or the host couldn't read "Tom couldn't connect". Cost if wrong: one message. (2027-01-02)
@@ -71,7 +80,7 @@ Load test on the desktop PC, time per frame, median, without the network itself:
 
 With 16 real copies of the game on one computer, the host sent 88 KB a second, about 0.7 Mbit/s, with everything the link adds.
 
-Building adds to that what stands in [world](../world/AGENTS.md).
+Building and talking add to that what stands in [world](../world/AGENTS.md).
 
 The host's upload breaks first: it grows with the square of the players, to an estimated 12 Mbit/s at 64. Above 32 players, send a visitor only those nearby. Two networks, a phone and failed links: NOT MEASURED.
 

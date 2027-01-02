@@ -1,7 +1,6 @@
 extends Node2D
 ## Automatic checks of what works in the full test level while playing together: breaking,
-## picking up and the bag, but not chat and talking. Each is tried alone first, where it has to
-## work. A wrong result prints an error.
+## picking up, the bag, chat and talking. Each is tried alone first. A wrong result prints an error.
 
 const LEVEL: PackedScene = preload("res://world/testplay_full_level.tscn")
 const SQUARE: float = 64.0
@@ -51,12 +50,13 @@ func _check(state: GameSession.State) -> void:
 	var map: SharedMap = _level.get_node(^"SharedMap")
 	if state == GameSession.State.VISITING:
 		_expect(_hud._cover.visible, "no cover before the map is here")
+		_press(&"chat")
+		_expect(not _hud._is_typing, "chat opens under the cover")
 		_send_map(session, map)
 		for count: int in 5:
 			await _wait()
 		_expect(not _hud._cover.visible, "the map never arrives")
 	var decides: bool = state != GameSession.State.VISITING
-	var works: bool = state == GameSession.State.ALONE
 	var who: String = str(GameSession.State.keys()[state])
 
 	await _stand(TABLE + Vector2i(0, 1))
@@ -78,20 +78,24 @@ func _check(state: GameSession.State) -> void:
 	await _wait()
 	_press(&"interact")
 	await _wait()
-	_expect((_hud._talking_to != null) == works, "%s: talking" % who)
-	if _hud._talking_to != null:
-		_press(&"ui_cancel")
-		await _wait()
+	if state == GameSession.State.VISITING:
+		_expect(_hud._talking_to == null, "a visitor talks without asking")
+		var turn: TalkLine = TalkLine.in_talk(TalkLine.Kind.TURN_OF, 0)
+		turn.sender = session.own_id()
+		session.talks.host_line_came.emit(TalkPacket.new(80, 160).from_host(turn))
+	_expect(_hud._talking_to == npc, "%s: talking" % who)
+	_press(&"ui_cancel")
+	await _wait()
+	_expect(_hud._talking_to == null, "%s: the talk doesn't end" % who)
 
 	_press(&"chat")
 	await _wait()
-	_expect(_hud._is_typing == works, "%s: chat" % who)
-	_expect(_hud._top_bar._chat_button.visible == works, "%s: the chat button" % who)
+	_expect(_hud._is_typing, "%s: chat" % who)
+	_expect(_hud._top_bar._chat_button.visible, "%s: the chat button" % who)
 
 	var start: Vector2 = _player.position
-	if works:
-		_press(&"ui_cancel")
-		await _wait()
+	_press(&"ui_cancel")
+	await _wait()
 	Input.action_press(&"move_down")
 	await _wait()
 	Input.action_release(&"move_down")

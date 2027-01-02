@@ -13,6 +13,9 @@ extends Resource
 ## Widest bubble in pixels, margins included. Longer text wraps.
 @export var bubble_max_width: float = 240.0
 @export var bubble_text_size: int = 20
+## How far outside the screen a head can be, in pixels, for its bubble to stay at the edge.
+## Further away it doesn't show.
+@export var edge_reach: float = 128.0
 ## Most messages kept in the panel. One more removes the oldest.
 @export var panel_messages: int = 100
 @export var panel_text_size: int = 20

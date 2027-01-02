@@ -5,7 +5,7 @@ Characters the computer plays. Kiostz stands on the full test level: the player 
 ## Files
 
 - `npc.tscn`, `npc.gd`: `Npc`, the character: body, picture, name label, bubble, the area that notices the player and the one that takes clicks. Place it under `Sorted`, set `sheet` and `replies`, and add it to `npcs` of the level's `LevelHud`.
-- `talk_button.tscn`, `talk_button.gd`: `TalkButton`, the button over the nearest NPC in reach, and the `interact` key.
+- `talk_button.tscn`, `talk_button.gd`: `TalkButton`, the button over the nearest NPC in reach, and the `interact` key. While another player talks with the NPC it says so and does nothing.
 - `npc_talk.gd`: `NpcTalk`, the rules of a talk: what is sent and shown, the wait, blocked words, the summary, the change to written replies.
 - `replier.gd`: `Replier`, what `NpcTalk` knows of whoever answers. `ai_replier.gd`: `AiReplier`, the AI model; the only script that names the add-on `LocalAi`. `written_replier.gd`: `WrittenReplier`, our own lines.
 - `npc_sheet.gd` / `kiostz.tres`: `NpcSheet`, what the model is told. `written_replies.gd` / `kiostz_replies.tres`: `WrittenReplies`, the lines and the words that call for them.
@@ -17,6 +17,9 @@ Characters the computer plays. Kiostz stands on the full test level: the player 
 ## How it works
 
 - `LevelHud` connects everything ([world](../world/AGENTS.md)): `Npc` and `TalkButton` say who, `ChatField` brings the messages, `NpcTalk` says what to show.
+- While playing together an NPC talks with one player at a time, and everybody sees the questions and the answers being written. `SharedTalk` of [world](../world/AGENTS.md) asks the host for the turn before the field opens; `NpcTalk` knows nothing of it. Each player's own device writes the answers to them.
+- While the NPC says something, the grey button hides, and Talk is below the feet: over the head it would cover the answer.
+- The label says "(AI)" also after an AI answer from another player's device.
 - The model loads when the player first comes near an NPC, and stays until the level closes.
 - The model may still be busy with an old reply or a summary. So `NpcTalk` writes down what is wanted, and `_go_on()` hands over one step each time the replier is ready. Words that arrive when nothing was asked are ignored.
 - Only whole words are shown, each checked first, so a blocked word is never seen in part.
@@ -45,6 +48,9 @@ Characters the computer plays. Kiostz stands on the full test level: the player 
 - Default: how freely the model picks words stays at 0.3. At 0.7 it made up facts. Cost if wrong: one number. (2026-12-30)
 - Default: a blocked word counts only as a whole word, with simple disguises. Cost if wrong: some get through; a release needs a stronger check. (2026-12-30)
 - Default: below 1,500 MB of available memory, written replies. Cost if wrong: one number. (2026-12-30)
+- An NPC talks with one player at a time, until that player ends the talk, over one question per turn and over several answers at once. Everybody sees the answer being written. Cost if wrong: `TalkTurns`. (2027-01-02)
+- Default: 60 seconds without a question, or without more of an answer, end a talk while together. Typing doesn't count, so a changed game can't keep the NPC that way. Cost if wrong: one number. (2027-01-02)
+- Default: a question with a blocked word shows to everyone, like a chat message. Cost if wrong: one condition. (2027-01-02)
 
 ## Scaling
 
@@ -55,6 +61,7 @@ Characters the computer plays. Kiostz stands on the full test level: the player 
 | Replies growing | 0.57 (0.72) ms | 0.66 (1.04) ms |
 
 - Measured without the model. The small model on the PC (i7-14700F): first word 0.08 s median, whole reply 0.5 s median and 1.1 s at most, the program at most 1,058 MB. Budgets for frame time and memory: `.claude/rules/performance.md`; reply time has none. Phones NOT MEASURED. Bubbles whose text changes break first, and only one NPC talks at a time.
+- Players who want the same NPC: with 2 the wait is short, with 8 it can be minutes. More NPCs help, as each has a turn of its own.
 - Exchanges the model sees: 6. At 24, reading the talk again after a drop takes about 2 seconds on the PC.
 - Knowledge: about 300 words. Past about 1,000, send only what fits the question.
 - Models in memory: one, about 1 GB, however many NPCs.

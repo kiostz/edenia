@@ -31,8 +31,10 @@ Each piece of game state has one owner; others read it through the owner's signa
 | Bag, hotbar and locks | `inventory/`, `Inventory` and `Hotbar` in a `Carrier`, one per player | host | yes | bag panel, building |
 | Place and height of a player | `player/`, `Player` with `JumpMotion` | that player's device, checked by the host | no | camera, piles, building, NPCs |
 | Which items exist | `items/`, `ItemCatalog` | the game's files | no | inventory, building, save |
-| Chat messages | `chat/`, `ChatPanel` | *planned:* host passes them on | no | none |
+| Chat messages | `chat/`, `ChatPanel` | host passes them on | no | none |
 | A talk with an NPC | `npc/`, `NpcTalk` | that player's device | no | level, chat |
+| Who talks with which NPC | `online/`, `TalkTurns` | host | no | level |
+| Who is muted | `world/`, `SharedTalk` | each device | no | level, ui |
 | Keys, touch controls, the player's name | `settings/`, `Settings` | each device | yes, own file ([0005](adr/0005-settings-file-and-autoload.md)) | ui, player, world |
 | Who is here, host or visitor | `online/`, `Session` | host | no | ui, level |
 | The save file | `save/`, `GameSave` | host | is the file ([0012](adr/0012-game-save.md)) | level |
@@ -58,8 +60,9 @@ Cross-feature signals:
 - `Piles.changed`, `Inventory.slot_changed`, `Hotbar.changed`: inventory → `SharedMap`
 - `SharedMap.changed`, `guest_left`, `map_came`: world → `SavedLevel`; `told` → `LevelHud`
 - `SavedLevel.loaded`, `trouble_changed`: world → `LevelHud`
+- `SharedTalk.heard`, `turn_given`, `turn_lost`, `turn_changed`: what others say and whose turn it is → `LevelHud`, then bubbles, panel, `TalkButton`
 - `TopBar.menu_pressed`, `chat_pressed`, `moved`: ui → `LevelHud`
-- `PlayTogetherPage.host_chosen`, `join_chosen`, `leave_chosen`: ui → `LevelHud`, then `Session`
+- `PlayTogetherPage.host_chosen`, `join_chosen`, `leave_chosen`, `mute_chosen`: ui → `LevelHud`, then `Session`, `SharedTalk`
 - `Session.entered`, `left`, `failed`, `players_changed`: online → `LevelHud`, `OtherPlayers`
 
 A change to the map or a bag, alone or together:
@@ -92,7 +95,7 @@ Linked, not copied: the table in `.claude/rules/performance.md`. Systems expecte
 
 - The AI model: about 1 GB, the largest part of the memory budget. Measured on the PC only.
 - Many map squares changed in one frame. Measured in `building/test/test_load_blocks.tscn`; a loaded or received map is spread over frames.
-- 16 players on one map: little frame time; the host's upload grows with the square of the players. Measured in `online/test/test_load_players.tscn` and, with building, `world/test/test_load_together.tscn` at 16 and 64.
+- 16 players on one map: little frame time; the host's upload grows with the square of the players. Measured in `online/test/test_load_players.tscn` and, with building, `world/test/test_load_together.tscn`, with talking, `world/test/test_load_talk.tscn`, at 16 and 64.
 
 ## Open questions
 

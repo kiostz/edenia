@@ -16,6 +16,8 @@ var most_late: int = 0
 var always_late: int = 0
 var put_backs: int = 0
 var ticks: int = 0
+## Seconds that talking is ahead of the rest, so a check needn't wait out a silence.
+var skipped: float = 0.0
 
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 var _messages: Array[Message] = []
@@ -76,6 +78,8 @@ func add(player_name: String, save_path: String = "") -> Copy:
 	copy.saved = copy.level.get_node(^"SavedLevel")
 	copy.others = copy.level.get_node(^"OtherPlayers")
 	copy.others.clock = func() -> float: return ticks * TICK
+	(copy.hud.get_node(^"SharedTalk") as SharedTalk).clock = func() -> float:
+		return ticks * TICK + skipped
 	copy.saved.path = save_path
 	copy.view.add_child(copy.level)
 	add_child(copy.view)
@@ -245,10 +249,12 @@ class MadeUpLink extends GameSession:
 		_players[as_id] = player_name
 		moves = LinkedMoves.new(group, as_id)
 		changes = LinkedChanges.new(group, as_id)
+		talks = LinkedTalks.new(group, as_id)
 
 	func _ready() -> void:
 		add_child(moves)
 		add_child(changes)
+		add_child(talks)
 
 	func _process(_delta: float) -> void:
 		pass
@@ -319,3 +325,22 @@ class LinkedChanges extends Changes:
 	func send_own(id: int, bytes: PackedByteArray) -> void:
 		sent += bytes.size()
 		_group.send(HOST, id, _group.link(id).changes.own_came.emit.bind(bytes))
+
+
+class LinkedTalks extends Talks:
+	var sent: int = 0
+	var _group: MadeUpGroup
+	var _id: int
+
+	func _init(group: MadeUpGroup, id: int) -> void:
+		_group = group
+		_id = id
+
+	func send_to_host(bytes: PackedByteArray) -> void:
+		sent += bytes.size()
+		_group.send(_id, HOST, func() -> void: _group.link(HOST).talks.visitor_line_came.emit(_id, bytes))
+
+	func send_to_visitor(id: int, bytes: PackedByteArray) -> void:
+		sent += bytes.size()
+		if _group.link(id) != null:
+			_group.send(HOST, id, _group.link(id).talks.host_line_came.emit.bind(bytes))

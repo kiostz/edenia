@@ -14,6 +14,7 @@ var _code: LineEdit
 var _host: Button
 var _join: Button
 var _reported: Array[String] = []
+var _muted: Array[String] = []
 
 
 func _ready() -> void:
@@ -30,9 +31,11 @@ func _ready() -> void:
 	)
 	_page.cancel_chosen.connect(func() -> void: _reported.append("cancel"))
 	_page.leave_chosen.connect(func() -> void: _reported.append("leave"))
+	_page.mute_chosen.connect(func(id: int, on: bool) -> void: _muted.append("%d %s" % [id, on]))
 	await get_tree().process_frame
 	await _check_form()
 	await _check_views()
+	await _check_mute()
 	await _check_missing()
 	_finished = true
 	print("play together page: %d checks done" % _checks)
@@ -126,9 +129,9 @@ func _check_views() -> void:
 	_expect(_node("Form").visible and _page.visible, "Back from a reason goes to the form")
 	_page.show_failure("The host closed the map.", false)
 	_expect(not _node("Again").visible, "Try again without a try")
-	_page.show_together("K7PM2X", ["Tom", "Mia"] as Array[String], true)
+	_page.show_together("K7PM2X", {1: "Tom", 2: "Mia"}, 1, [], true)
 	await get_tree().process_frame
-	_expect((_node("Together/Players") as Label).text == "Here: Tom, Mia", "who is here")
+	_expect(_rows() == "Tom (you) | Mia Mute", "who is here: " + _rows())
 	_expect((_node("Together/Leave") as Button).text == "Stop hosting", "the host's button")
 	_press(_node("Together/Leave") as Button)
 	_expect_reported("leave")
@@ -139,6 +142,53 @@ func _check_views() -> void:
 	_expect(_menu.is_open() and _page.visible, "straight to the page")
 	_menu.close()
 	_expect(not _page.visible, "the page stays after closing")
+
+
+func _rows() -> String:
+	var found: PackedStringArray = PackedStringArray()
+	for id: int in _page._rows:
+		var row: PlayTogetherPage.Row = _page._rows[id]
+		found.append(row.label.text + (" " + row.mute.text if row.mute.visible else ""))
+	return " | ".join(found)
+
+
+func _check_mute() -> void:
+	_menu.open_together()
+	var players: Dictionary[int, String] = {1: "Ann"}
+	_page.show_together("K7PM2X", players, 1, [], true)
+	_expect(_rows() == "Ann (you)", "alone: " + _rows())
+	for id: int in range(2, 17):
+		players[id] = "Player %d" % id
+	_page.show_together("K7PM2X", players, 5, [3], false)
+	for frame: int in 3:
+		await get_tree().process_frame
+	_expect(_rows().contains("Player 3 Unmute | Player 4 Mute | Player 5 (you) |"), "16 players: " + _rows())
+	_expect(_page.get_global_rect().end.y <= get_viewport().get_visible_rect().size.y, "the page is too high")
+	_press(_page._rows[2].mute)
+	_press(_page._rows[3].mute)
+	_expect(_muted == ["2 true", "3 false"], "muting: %s" % [_muted])
+	_muted.clear()
+	_page._rows[16].mute.grab_focus()
+	for frame: int in 2:
+		await get_tree().process_frame
+	var scroll: ScrollContainer = _node("Together/Scroll")
+	_expect(
+		scroll.get_global_rect().grow(1.0).encloses(_page._rows[16].mute.get_global_rect()),
+		"the highlighted button is out of sight"
+	)
+	var at: int = scroll.scroll_vertical
+	players.erase(2)
+	_page.show_together("K7PM2X", players, 5, [3, 16], false)
+	for frame: int in 2:
+		await get_tree().process_frame
+	_expect(_page._rows[16].mute.has_focus() and scroll.scroll_vertical >= at - 64, "the place in the list is lost")
+	_press(_page._rows[16].mute)
+	_expect(_muted == ["16 false"], "after someone left: %s" % [_muted])
+	_page._rows[16].mute.grab_focus()
+	players.erase(16)
+	_page.show_together("K7PM2X", players, 5, [3], false)
+	_expect(_page._copy.has_focus(), "nothing is highlighted any more")
+	_menu.close()
 
 
 func _check_missing() -> void:
